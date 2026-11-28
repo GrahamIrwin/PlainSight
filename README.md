@@ -4,7 +4,7 @@ Search Magic: The Gathering cards by describing them in plain English
 ("cheap green elves that ramp"), with filters for color identity, card type,
 mana value, format, price and set. Or paste a Commander deck (a Moxfield or
 Archidekt link, or a decklist) to see which cards similar decks play that
-yours doesn't, browse every commander's decks and what's trending, and see
+yours doesn't and how many lands it wants for its curve and ramp, browse every commander's decks and what's trending, and see
 which cards' decks win more in cEDH tournaments, and which cards' prices are rising
 or falling, with every printing's price history since 2020. Dark mode by
 default. On a computer every scrollbar is a spindown (`site/spindown.js`): the page's, each dialog's
@@ -171,6 +171,22 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
      ![The packages of Derevi decks that a pasted Derevi deck runs, linked as on the commander page; two it runs only part of have a badge saying how many of their cards it has](docs/images/screenshot-deck-packages.webp)
 
+   - **Lands** (`view=lands`) says how many lands the deck wants, for a deck you paste or link (not a
+     tournament list or average deck looked at as yours: those have no basic lands). It's Frank Karsten's
+     formula for 99-card decks, 31.42 + 3.13 × the average mana value of the cards that aren't lands − 0.28 ×
+     the ramp and card draw costing 2 or less, with ramp, rituals and card draw from Scryfall Tagger's `ramp`,
+     `ritual`, `card-advantage` and `cantrip` tags (`landAdvice()` in `site/deck.js`). Fast mana (ramp costing 0
+     or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of one: over
+     142,000 public decks in the corpus, with fast mana at Karsten's 0.28 cEDH decks played 5 lands under the
+     formula and casual ones 2, and at 3/4 every bracket is about as far under it (1 to 2 lands). Each part of the
+     sum opens to the cards it counts. Under it, what decks typically play (`medianLands()`, the middle of their
+     land counts; basic lands are what's left of 100 after the commander and the other cards): the decks most
+     like yours, the commander's decks, and its top-cut tournament lists when it has enough. A note at the top
+     of the results ("34 lands · 36 suggested") opens it. Decklists keep how many copies of each card they
+     have, for the basic lands.
+
+     ![The Lands section for a cEDH Ob Nixilis deck: 25 lands suggested against its 24, adding up 31.42 to start, +5.72 for an average mana value of 1.83, −6.75 for 9 fast mana (opened: Sol Ring, Mana Vault, Lotus Petal, the moxes) and −5.04 for 18 cheap ramp and card draw; the decks most like it typically play 25](docs/images/screenshot-deck-lands.webp)
+
    ![Deck recommendations for a Derevi deck compared with top-cut tournament decks: cards to add, each with how many of the most alike top-cut decks play it](docs/images/screenshot-deck.webp)
 
    Card-overlap similarity was checked against a "functional" similarity over
@@ -183,7 +199,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    sections, shown one at a time (`view=` in the address bar), each with a line on what it is and
    the details under "How these are worked out" at the bottom (`pageSections()`): Prices, a
    commander's page, Trends (commanders, cards), Tournaments (commanders, pilots, cards) and a
-   deck's recommendations (against a list, cards to add and cut, combos, packages, tournament check, similar
+   deck's recommendations (against a list, cards to add and cut, lands, combos, packages, tournament check, similar
    decks, what it's worth). A section with nothing to show has no button.
    **Price tags read the same everywhere** (`priceTag()`): the price now, its change (green up, red
    down), and under it the printing (set, foil) and what it cost then, saying when ("$80.96 30 days
