@@ -1211,6 +1211,8 @@ function loadDeckData() {
   return deckData;
 }
 const commanderNames = (key, names) => key.split("-").map(n => names[n]).join(" & ");
+// The same, short: each up to a comma or its back face ("Derevi", "Gwen Stacy"), where there's little room
+const shortNames = (key, names) => key.split("-").map(n => names[n].split(" // ")[0].split(", ")[0]).join(" & ");
 const typeOf = card => index.types[index.columns.kind[card]] ?? "Other";
 const cardButton = (card, names, label = names[card]) =>
   el("button", { type: "button", className: "term", textContent: label, onclick: async () => openCard((await cardInfo(card)).id, card) });
@@ -1519,10 +1521,10 @@ async function findSimilar(key) {
         .map(c => ({ card: c.card, type: "Land", detail: `in ${percent(c.share)} of similar decks`, bar: c.share, ...tournamentNote(c.card) }))
       : [];
     await showLands(lands, { expected: 100 - commanders.length, picks, typical: [
-      [`${poolDecks[0].toUpperCase()}${poolDecks.slice(1)} most like yours`,
+      [`${poolDecks[0].toUpperCase()}${poolDecks.slice(1)} like yours`,
         medianLands(matched, similar.slice(0, neighbors).map(r => r.deck), leaders, frontIsLand), poolDecks],
-      [`${lead} decks`, medianLands(shard, shard.decks, leaders, frontIsLand), "decks"],
-      ...(topCut ? [["Top-cut tournament lists", medianLands(topCut, topCut.decks, leaders, frontIsLand), "lists"]] : []),
+      [`${shortNames(key, names)} decks`, medianLands(shard, shard.decks, leaders, frontIsLand), "decks"],
+      ...(topCut ? [["Top-cut lists", medianLands(topCut, topCut.decks, leaders, frontIsLand), "lists"]] : []),
     ] });
   }
 
@@ -1677,7 +1679,7 @@ function showLands(advice, { expected, typical, picks }) {
   $("lands-lede").textContent = "How many lands your deck wants for its mana curve and the cheap ramp and card draw it plays."
     + (advice.cards !== expected ? ` Your list has ${advice.cards} cards besides the commander, not ${expected}, so this is for what's there.` : "");
   $("lands-stats").replaceChildren(
-    statTile("Suggested", landsText(suggested), "for its curve, ramp and card draw"),
+    statTile("Suggested", landsText(suggested), "for its curve and ramp"),
     statTile("Your deck", landsText(lands), off ? `${Math.abs(off)} ${off < 0 ? "fewer" : "more"} than suggested` : "just as suggested"),
     ...typical.filter(([, t]) => t.decks).map(([label, t, noun]) =>
       statTile(label, landsText(Math.round(t.median)), `typical of ${t.decks.toLocaleString()} ${noun}`)));
