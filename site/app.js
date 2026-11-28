@@ -1405,10 +1405,6 @@ async function findSimilar(key) {
   } else if (guessed && key === ownKey) {
     note("Guessed your commander. Mark it with *CMDR* if that's wrong.");
   }
-  if (lands) {
-    summary.push(el("button", { type: "button", className: "term", onclick: () => deckSections("lands"),
-      textContent: `${lands.lands} lands · ${lands.suggested} suggested` }));
-  }
   if (parsed.unknown.length) {
     summary.push(el("span", { className: "muted", title: parsed.unknown.join("\n"),
       textContent: `${parsed.unknown.length} unrecognized ${parsed.unknown.length === 1 ? "line" : "lines"}` }));
@@ -1659,9 +1655,12 @@ const landsHow = () => Object.assign(document.createElement("span"), { innerHTML
   + `<math display="block"><mtext>lands</mtext><mo>=</mo><mn>31.42</mn><mo>+</mo><mn>3.13</mn><mspace width="0.2em"/>${mBar}`
   + '<mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mi>f</mi><mo>−</mo><mn>0.28</mn><mspace width="0.2em"/><mi>c</mi>'
   + "<mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>s</mi></math>"
-  + `where <math>${mBar}</math> is the average mana value of the cards that aren't lands, <math><mi>f</mi></math> the fast `
-  + "mana (ramp costing 0 or 1, rituals aside), <math><mi>c</mi></math> the other ramp and card draw costing 2 or less, and "
-  + "<math><mi>s</mi></math> the spells with a land on the back, rounded to a whole land. Karsten counts fast mana as 0.28 "
+  + '<span class="formula-terms">'
+  + `<math>${mBar}</math><span>the average mana value of the cards that aren't lands</span>`
+  + "<math><mi>f</mi></math><span>fast mana: ramp costing 0 or 1, rituals aside</span>"
+  + "<math><mi>c</mi></math><span>the other ramp and card draw costing 2 or less</span>"
+  + "<math><mi>s</mi></math><span>spells with a land on the back</span></span>"
+  + "Rounded to a whole land. Karsten counts fast mana as 0.28 "
   + "like any cheap ramp: over 142,000 public decks, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, "
   + "and at ¾ every bracket is about as far under it. Ramp and card draw are Scryfall Tagger's tags. What decks typically "
   + "play is the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards). "

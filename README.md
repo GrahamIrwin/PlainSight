@@ -180,9 +180,12 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      \text{lands} = 31.42 + 3.13\,\bar{m} - \tfrac{3}{4}f - 0.28\,c - \tfrac{1}{2}s
      ```
 
-     where $\bar{m}$ is the average mana value of the cards that aren't lands, $f$ the fast mana (ramp costing 0
-     or 1, rituals aside), $c$ the other ramp and card draw costing 2 or less, and $s$ the spells with a land on
-     the back, rounded to a whole land; ramp, rituals and card draw are Scryfall Tagger's `ramp`, `ritual`,
+     - $\bar{m}$: the average mana value of the cards that aren't lands
+     - $f$: fast mana, ramp costing 0 or 1 (rituals aside)
+     - $c$: the other ramp and card draw costing 2 or less
+     - $s$: spells with a land on the back
+
+     Rounded to a whole land. Ramp, rituals and card draw are Scryfall Tagger's `ramp`, `ritual`,
      `card-advantage` and `cantrip` tags. Karsten counts fast mana as 0.28 like any cheap ramp: over 142,000
      public decks in the corpus, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, and at
      3/4 every bracket is about as far under it (1 to 2 lands). It shows as
@@ -194,7 +197,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      tiles; then **where the number comes from**: the mana curve as a chart ("calls for about 41 lands on its own"),
      and the cards that stand in for lands (fast mana, cheap ramp and card draw, spells with a land on the back),
      a chip each over their tiles ("about 7 lands for these 9"). Numbers are rounded: whole lands, halves for what
-     the stand-ins are worth. A note at the top of the results ("34 lands · 36 suggested") opens it. Decklists keep
+     the stand-ins are worth. Decklists keep
      how many copies of each card they have, for the basic lands.
 
      ![The Lands section for a cEDH Ob Nixilis deck: tiles for 25 lands suggested, its 24 (1 fewer), and the 25 to 26 the decks most like it, Ob Nixilis decks and top-cut tournament lists typically play; then lands to add, the most played by the decks most like it first: Verdant Catacombs, Urza's Saga, Raucous Theater, Great Furnace, Exotic Orchard](docs/images/screenshot-deck-lands.webp)

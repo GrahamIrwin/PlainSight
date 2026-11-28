@@ -687,6 +687,9 @@
     .section-how p { margin: 10px 0 0; }
     .section-how p:empty { display: none; }
     .section-how math[display="block"] { margin: 14px 0; font-size: 1.25em; color: var(--ink); }
+    /* A formula's letters, one a line: the letter, then what it is */
+    .formula-terms { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 14px; width: fit-content; margin: 0 auto 14px; }
+    .formula-terms math { font-size: 1.15em; color: var(--ink); justify-self: end; }
     /* What a page's sections are narrowed to: a label, then its choices */
     .scope-rows { display: grid; gap: 8px; margin: 18px 0 16px; }
     .scope-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
