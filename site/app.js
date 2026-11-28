@@ -8,7 +8,7 @@ import {
   findBuilds, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
-  pairCounts, tournamentCommanders,
+  pairCounts, tournamentCommanders, landAdvice, medianLands,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -1348,6 +1348,8 @@ async function findSimilar(key) {
   const mine = [...parsed.cards].filter(c => !BASIC.test(names[c]) && !commanders.includes(c));
   if (!mine.length) return deckMessage("Couldn't find any card names in that list. Paste one card per line, like “1 Sol Ring”.");
 
+  // Lands, only for your own deck: a tournament list or average deck looked at as yours has no basic lands
+  const landTags = input !== borrowed ? getLandTags().catch(() => null) : null;
   const ownKey = commanders.length ? [...commanders].sort((a, b) => a - b).join("-") : null;
   const closest = closestCommanders(decks, signatures, mine, 8);
   key ??= files.has(ownKey) ? ownKey : closest[0]?.key;
@@ -1373,6 +1375,8 @@ async function findSimilar(key) {
   const poolDecks = { public: "decks", tournament: "tournament decks", topcut: "top-cut tournament decks" }[pool];
   const similar = similarDecks(matched, mine);
   const { adds, cuts, neighbors } = recommend(matched, similar, mine);
+  const tags = await landTags;
+  const lands = tags && landAdvice(new Map([...parsed.copies].filter(([c]) => !commanders.includes(c))), landFacts(tags));
 
   // Summary: which deck, whose decks it's compared with, and what wasn't recognized
   const lead = commanderNames(key, names);
@@ -1400,6 +1404,10 @@ async function findSimilar(key) {
     note("No commander found in your list. Mark it with *CMDR* to compare with its decks.");
   } else if (guessed && key === ownKey) {
     note("Guessed your commander. Mark it with *CMDR* if that's wrong.");
+  }
+  if (lands) {
+    summary.push(el("button", { type: "button", className: "term", onclick: () => deckSections("lands"),
+      textContent: `${lands.lands} lands · ${lands.suggested} suggested` }));
   }
   if (parsed.unknown.length) {
     summary.push(el("span", { className: "muted", title: parsed.unknown.join("\n"),
@@ -1502,6 +1510,18 @@ async function findSimilar(key) {
   await showCuts(rare.map(c => ({ card: c.card, type: typeOf(c.card), detail: `in ${percent(c.share)} of similar decks`,
     bar: c.share, ...tournamentNote(c.card) })));
 
+  // Lands: what the deck wants, and what decks like it play (top-cut tournament lists too, when there are enough)
+  $("deck-lands-panel").hidden = !lands;
+  if (lands) {
+    const leaders = key.split("-").length;
+    const topCut = totals?.[4] >= MIN_AVERAGE_DECKS ? (pool === "topcut" ? matched : await tournamentPool(key, true).catch(() => null)) : null;
+    showLands(lands, names, 100 - commanders.length, [
+      [`the ${neighbors} ${poolDecks} most like yours`, medianLands(matched, similar.slice(0, neighbors).map(r => r.deck), leaders, frontIsLand)],
+      [`${lead} decks`, medianLands(shard, shard.decks, leaders, frontIsLand)],
+      ...(topCut ? [["top-cut tournament lists", medianLands(topCut, topCut.decks, leaders, frontIsLand)]] : []),
+    ]);
+  }
+
   // The tournament check: your cards whose decks win less, and cards whose decks win more that you don't play
   $("deck-tournament").hidden = !tourney;
   if (tourney) {
@@ -1580,7 +1600,7 @@ async function findSimilar(key) {
   $("deck-results").hidden = false;
   deckSections = pageSections($("deck-results"), $("deck-views"), [["against", fromDeck?.average ? "Against the average deck"
     : "Against their list"], ["adds", "Cards to add"],
-    ["cuts", "Cards to cut"], ["combos", "Combos"], ["packages", "Packages & combos"], ["tournament", "Tournament check"], ["similar", "Similar decks"],
+    ["cuts", "Cards to cut"], ["lands", "Lands"], ["combos", "Combos"], ["packages", "Packages & combos"], ["tournament", "Tournament check"], ["similar", "Similar decks"],
     ["worth", "What it's worth"]], $("deck-how"), {
     against: "Their list against yours: what's in theirs and not yours, and in yours and not theirs, each ranked by how "
       + "the commander's tournament decks with it did against those without.",
@@ -1589,6 +1609,12 @@ async function findSimilar(key) {
       + "Tournament decks and Top cut (beside “compared with”) match it with the commander's cEDH tournament lists of "
       + "the last 2 years, or only those that made the top cut, instead of public decks.",
     cuts: "Your cards that the decks most like yours rarely play.",
+    lands: "Frank Karsten's formula for 99-card decks: 31.42 lands, plus 3.13 for each point of the average mana value "
+      + "of the cards that aren't lands, less 0.28 of a land for each ramp or card draw spell costing 2 or less. Here fast "
+      + "mana (ramp costing 0 or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of "
+      + "one: over 142,000 public decks, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, and at 3/4 "
+      + "every bracket is about as far under it. Ramp and card draw are Scryfall Tagger's tags. What decks typically play is "
+      + "the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards).",
     combos: "Combos from Commander Spellbook that this commander's decks play: in your deck, or one card away (a card "
       + "in your colors).",
     tournament: "How the commander's cEDH tournament decks with each card did against those without it.",
@@ -1601,6 +1627,55 @@ async function findSimilar(key) {
   }, fromDeck ? "against" : "adds", v => v === "packages" && drawPackages());
 }
 let deckShown = null; // the deck shown last, so what's loaded late for one shown before is dropped
+
+// What landAdvice needs to know of a card: whether its front is a land or it has one on its back, its
+// mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/, fetched once)
+const LAND_TAGS = ["tag:ramp", "tag:ritual", "tag:card-advantage", "tag:cantrip"];
+let landTagData = null;
+const getLandTags = () => (landTagData ??= Promise.all(LAND_TAGS.map(t => getJson(`index/t/${index.termIndex.get(t)}.json`)
+  .then(gaps => new Set(decodePosting(gaps))))).catch(err => { landTagData = null; throw err; }));
+const frontIsLand = card => typeOf(card) === "Land";
+const landFacts = ([ramp, ritual, advantage, cantrip]) => card => ({
+  land: frontIsLand(card), spellLand: !frontIsLand(card) && Boolean(index.columns.types[card] & (1 << index.types.indexOf("Land"))),
+  cmc: index.columns.cmc[card], ramp: ramp.has(card), ritual: ritual.has(card), draw: advantage.has(card) || cantrip.has(card),
+});
+
+// The Lands section: the count landAdvice suggests against the deck's, how it adds up (each part opening
+// to the cards it counts, with their mana values), and what other decks play: [[whose, medianLands()]]
+const LAND_ROWS = {
+  base: () => ["to start", ""],
+  curve: (r, a) => [`average mana value ${a.mv.toFixed(2)}, over ${r.n} cards that aren't lands`, "3.13 a point"],
+  fast: r => [`${r.n} fast mana: ramp costing 0 or 1`, "3/4 of a land each"],
+  cheap: r => [`${r.n} cheap ramp and card draw: costing 2 or less`, "0.28 each"],
+  spellLands: r => [`${r.n} ${r.n === 1 ? "spell" : "spells"} with a land on the back`, "half a land each"],
+};
+function showLands(advice, names, expected, typical) {
+  const { lands, suggested } = advice, off = lands - suggested;
+  $("lands-verdict").textContent = `Suggested: ${suggested} lands. Yours has ${lands}`
+    + (off ? `, ${Math.abs(off)} ${off < 0 ? "fewer" : "more"}.` : ", just that.");
+  $("lands-lede").textContent = "How many lands a deck wants for its mana curve and the cheap ramp and card draw it plays, "
+    + "fast mana counting for more. Open a line for its cards."
+    + (advice.cards !== expected ? ` Your list has ${advice.cards} cards besides the commander, not ${expected}, so this is for what's there.` : "");
+  const signed = x => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(2);
+  const parts = (amount, label, each) => [el("span", { className: "amount", textContent: amount }),
+    el("span", {}, label, ...(each ? [el("span", { className: "each", textContent: ` · ${each}` })] : []))];
+  const rows = advice.rows.filter(r => r.key === "base" || r.n).map(r => {
+    const [label, each] = LAND_ROWS[r.key](r, advice);
+    if (!r.cards.length) return el("li", {}, el("div", { className: "land-row" }, ...parts(r.amount.toFixed(2), label, each)));
+    return el("li", {}, el("details", {}, el("summary", { className: "land-row" }, ...parts(signed(r.amount), label, each)),
+      el("div", { className: "term-items" }, ...r.cards.map(c => {
+        const b = cardButton(c, names);
+        b.append(el("small", { textContent: String(index.columns.cmc[c]) }));
+        return b;
+      }))));
+  });
+  $("land-rows").replaceChildren(...rows,
+    el("li", {}, el("div", { className: "land-row total" }, ...parts(advice.total.toFixed(2), `suggested: ${suggested} lands`))));
+  // "The 40 decks most like yours typically play 34 lands, Derevi decks 33 (3,132 decks) and top-cut tournament lists 29 (85 decks)."
+  const told = typical.filter(([, t]) => t.decks).map(([whose, t], i) => (i ? `${whose} ${t.median} (${t.decks.toLocaleString()} decks)`
+    : `${whose[0].toUpperCase()}${whose.slice(1)} typically play ${t.median} lands`));
+  $("lands-others").textContent = told.length ? `${told.slice(0, -1).join(", ")}${told.length > 1 ? " and " : ""}${told.at(-1)}.` : "";
+}
 let deckSections = () => {}; // shows the deck's sections again, as one fills in later (its worth)
 
 // A gallery of cards with a type filter, PAGE_ADDS cards at a time. Returns a function that
@@ -1669,17 +1744,18 @@ function showSections(root, box, views, current, pick, attr = "view") {
 // A page's sections (showSections), the one in the URL (view=) shown and kept there. views:
 // [[name, label]], those with nothing in them (every panel hidden) left out; how: {name: text} for
 // howBox; first: the one shown first when it's there. Returns a function that shows them again,
-// for when a section's panels change. onShow(name): called once it shows, to draw what's drawn at its size
+// for when a section's panels change, or with a name, to show that one. onShow(name): called once it shows,
+// to draw what's drawn at its size
 function pageSections(page, box, views, howBox, how, first = null, onShow = () => {}) {
   let view = new URLSearchParams(location.search).get("view");
-  const draw = () => {
+  const draw = (pick = null) => {
+    if (pick) {
+      view = pick;
+      setParams({ view: pick });
+    }
     const shown = views.filter(([v]) => [...page.querySelectorAll(`[data-view="${v}"] .panel`)].some(p => !p.hidden));
     if (!shown.some(([v]) => v === view)) view = shown.some(([v]) => v === first) ? first : shown[0]?.[0];
-    showSections(page, box, shown, view, v => {
-      view = v;
-      setParams({ view: v });
-      draw();
-    });
+    showSections(page, box, shown, view, draw);
     howBox.textContent = how[view] ?? "";
     onShow(view);
   };

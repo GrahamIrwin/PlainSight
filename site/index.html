@@ -474,6 +474,23 @@
     .deck-list .deck-body { padding: 0 14px 12px; border-top: 1px solid var(--rule); }
     .deck-list .deck-body p { margin: 10px 0 6px; font-size: 15px; color: var(--ink-soft); }
     @media (max-width: 600px) { .deck-list summary { grid-template-columns: 3.4em 1fr; } .deck-list summary > a.open { grid-column: 2; } }
+    .lands-verdict { font-size: 19px; margin: 2px 0 6px; }
+    .land-rows { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+    .land-rows > li { border-bottom: 1px solid var(--rule); }
+    .land-row { display: grid; grid-template-columns: 4.6em 1fr auto; align-items: baseline; gap: 14px; padding: 10px 4px; }
+    summary.land-row { cursor: pointer; list-style: none; }
+    summary.land-row::-webkit-details-marker { display: none; }
+    summary.land-row:hover { color: var(--brass); }
+    summary.land-row::after {
+      content: ""; align-self: center; width: 7px; height: 7px; transform: rotate(45deg) translateY(-3px);
+      border-right: 2px solid var(--ink-faint); border-bottom: 2px solid var(--ink-faint); transition: transform .2s;
+    }
+    .land-rows details[open] > summary.land-row::after { transform: rotate(225deg) translateY(-1px); }
+    .land-row .amount { font: 20px/1 'Beleren Bold', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+    .land-row .each { color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
+    .land-row.total .amount { color: var(--accent); }
+    .land-rows .term-items { padding: 0 4px 14px calc(4.6em + 18px); }
+    @media (max-width: 600px) { .land-rows .term-items { padding-left: 4px; } }
     .combo-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
     .combo-list > li { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; min-width: 0; }
     .combo-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -1084,6 +1101,15 @@
             <div class="chips type-filter" id="cut-types" role="group" aria-label="Card type"></div>
             <div class="gallery" id="cuts"></div>
             <div class="more-wrap"><button id="more-cuts" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="lands">
+          <details class="panel" open id="deck-lands-panel" hidden>
+            <summary><h2 class="deck-heading">Lands</h2></summary>
+            <p class="lands-verdict" id="lands-verdict"></p>
+            <p class="muted deck-lede" id="lands-lede"></p>
+            <ul class="land-rows" id="land-rows"></ul>
+            <p class="muted deck-lede" id="lands-others"></p>
           </details>
           </div>
           <div data-view="combos">
