@@ -1617,13 +1617,7 @@ async function findSimilar(key) {
       + "Tournament decks and Top cut (beside “compared with”) match it with the commander's cEDH tournament lists of "
       + "the last 2 years, or only those that made the top cut, instead of public decks.",
     cuts: "Your cards that the decks most like yours rarely play.",
-    lands: "Frank Karsten's formula for 99-card decks: 31.42 lands, plus 3.13 for each point of the average mana value "
-      + "of the cards that aren't lands, less 0.28 of a land for each ramp or card draw spell costing 2 or less. Here fast "
-      + "mana (ramp costing 0 or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of "
-      + "one: over 142,000 public decks, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, and at 3/4 "
-      + "every bracket is about as far under it. Ramp and card draw are Scryfall Tagger's tags. What decks typically play is "
-      + "the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards). "
-      + "Lands to add are the ones the decks most like yours play that yours doesn't; lands to cut, yours they play least.",
+    lands: landsHow(),
     combos: "Combos from Commander Spellbook that this commander's decks play: in your deck, or one card away (a card "
       + "in your colors).",
     tournament: "How the commander's cEDH tournament decks with each card did against those without it.",
@@ -1658,6 +1652,20 @@ const STAND_INS = [ // [row key, chip, what they are, what each counts as]
   ["spellLands", "Spells with a land on the back", "Spells that can be played as a land instead", "half a land"],
 ];
 let landsWhy = "fast"; // the stand-ins shown
+// Lands' "How these are worked out", the formula in MathML (browsers draw it themselves)
+const mBar = '<mover accent="true"><mi>m</mi><mo>―</mo></mover>'; // ― (U+2015): the bar that shows over m
+const landsHow = () => Object.assign(document.createElement("span"), { innerHTML: "Frank Karsten's formula for 99-card decks, "
+  + "with fast mana and spells with a land on the back counting for more:"
+  + `<math display="block"><mtext>lands</mtext><mo>=</mo><mn>31.42</mn><mo>+</mo><mn>3.13</mn><mspace width="0.2em"/>${mBar}`
+  + '<mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mi>f</mi><mo>−</mo><mn>0.28</mn><mspace width="0.2em"/><mi>c</mi>'
+  + "<mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>s</mi></math>"
+  + `where <math>${mBar}</math> is the average mana value of the cards that aren't lands, <math><mi>f</mi></math> the fast `
+  + "mana (ramp costing 0 or 1, rituals aside), <math><mi>c</mi></math> the other ramp and card draw costing 2 or less, and "
+  + "<math><mi>s</mi></math> the spells with a land on the back, rounded to a whole land. Karsten counts fast mana as 0.28 "
+  + "like any cheap ramp: over 142,000 public decks, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, "
+  + "and at ¾ every bracket is about as far under it. Ramp and card draw are Scryfall Tagger's tags. What decks typically "
+  + "play is the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards). "
+  + "Lands to add are the ones the decks most like yours play that yours doesn't; lands to cut, yours they play least." });
 const LAND_PICKS = 12; // lands to add or cut: plenty for a deck a few lands off
 const landsText = n => `${n.toLocaleString()} ${n === 1 ? "land" : "lands"}`;
 // Lands to the nearest half, in words: "about 2½ lands"
@@ -1797,7 +1805,7 @@ function pageSections(page, box, views, howBox, how, first = null, onShow = () =
     const shown = views.filter(([v]) => [...page.querySelectorAll(`[data-view="${v}"] .panel`)].some(p => !p.hidden));
     if (!shown.some(([v]) => v === view)) view = shown.some(([v]) => v === first) ? first : shown[0]?.[0];
     showSections(page, box, shown, view, draw);
-    howBox.textContent = how[view] ?? "";
+    howBox.replaceChildren(how[view] ?? ""); // text, or a node (lands' formula)
     onShow(view);
   };
   draw();

@@ -173,12 +173,19 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
    - **Lands** (`view=lands`) says how many lands the deck wants, for a deck you paste or link (not a
      tournament list or average deck looked at as yours: those have no basic lands). It's Frank Karsten's
-     formula for 99-card decks, 31.42 + 3.13 × the average mana value of the cards that aren't lands − 0.28 ×
-     the ramp and card draw costing 2 or less, with ramp, rituals and card draw from Scryfall Tagger's `ramp`,
-     `ritual`, `card-advantage` and `cantrip` tags (`landAdvice()` in `site/deck.js`). Fast mana (ramp costing 0
-     or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of one: over
-     142,000 public decks in the corpus, with fast mana at Karsten's 0.28 cEDH decks played 5 lands under the
-     formula and casual ones 2, and at 3/4 every bracket is about as far under it (1 to 2 lands). It shows as
+     formula for 99-card decks, with fast mana and spells with a land on the back counting for more
+     (`landAdvice()` in `site/deck.js`):
+
+     ```math
+     \text{lands} = 31.42 + 3.13\,\bar{m} - \tfrac{3}{4}f - 0.28\,c - \tfrac{1}{2}s
+     ```
+
+     where $\bar{m}$ is the average mana value of the cards that aren't lands, $f$ the fast mana (ramp costing 0
+     or 1, rituals aside), $c$ the other ramp and card draw costing 2 or less, and $s$ the spells with a land on
+     the back, rounded to a whole land; ramp, rituals and card draw are Scryfall Tagger's `ramp`, `ritual`,
+     `card-advantage` and `cantrip` tags. Karsten counts fast mana as 0.28 like any cheap ramp: over 142,000
+     public decks in the corpus, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, and at
+     3/4 every bracket is about as far under it (1 to 2 lands). It shows as
      the other tabs do: stat tiles for the suggestion, the deck's count and what decks typically play
      (`medianLands()`, the middle of their land counts; basic lands are what's left of 100 after the commander
      and the other cards: the decks most like yours, the commander's decks, and its top-cut tournament lists when
