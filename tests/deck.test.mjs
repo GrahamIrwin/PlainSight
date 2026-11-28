@@ -636,6 +636,7 @@ test("lands a deck wants: Karsten's formula, fast mana at 3/4 of a land, spells 
   assert.equal(a.lands, 36);
   assert.equal(a.cards, 99);
   assert.equal(a.spells, 63);
+  assert.deepEqual(a.curve, [0, 3, 1, 2, 57, 0, 0, 0]);
   const mv = (1 + 1 + 2 + 1 + 3 + 3 + 57 * 4) / 63;
   assert.ok(Math.abs(a.mv - mv) < 1e-9);
   const rows = Object.fromEntries(a.rows.map(r => [r.key, r]));

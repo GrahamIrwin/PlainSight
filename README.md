@@ -178,14 +178,19 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      `ritual`, `card-advantage` and `cantrip` tags (`landAdvice()` in `site/deck.js`). Fast mana (ramp costing 0
      or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of one: over
      142,000 public decks in the corpus, with fast mana at Karsten's 0.28 cEDH decks played 5 lands under the
-     formula and casual ones 2, and at 3/4 every bracket is about as far under it (1 to 2 lands). Each part of the
-     sum opens to the cards it counts. Under it, what decks typically play (`medianLands()`, the middle of their
-     land counts; basic lands are what's left of 100 after the commander and the other cards): the decks most
-     like yours, the commander's decks, and its top-cut tournament lists when it has enough. A note at the top
-     of the results ("34 lands · 36 suggested") opens it. Decklists keep how many copies of each card they
-     have, for the basic lands.
+     formula and casual ones 2, and at 3/4 every bracket is about as far under it (1 to 2 lands). It shows as
+     the other tabs do: stat tiles for the suggestion, the deck's count and what decks typically play
+     (`medianLands()`, the middle of their land counts; basic lands are what's left of 100 after the commander
+     and the other cards: the decks most like yours, the commander's decks, and its top-cut tournament lists when
+     it has enough); then, for a deck short of it, **lands to add** (the lands the decks most like it play that it
+     doesn't, the most played first) or, over it, **lands to cut** (its lands they play least), 12 at most, as card
+     tiles; then **where the number comes from**: the mana curve as a chart ("calls for about 41 lands on its own"),
+     and the cards that stand in for lands (fast mana, cheap ramp and card draw, spells with a land on the back),
+     a chip each over their tiles ("about 7 lands for these 9"). Numbers are rounded: whole lands, halves for what
+     the stand-ins are worth. A note at the top of the results ("34 lands · 36 suggested") opens it. Decklists keep
+     how many copies of each card they have, for the basic lands.
 
-     ![The Lands section for a cEDH Ob Nixilis deck: 25 lands suggested against its 24, adding up 31.42 to start, +5.72 for an average mana value of 1.83, −6.75 for 9 fast mana (opened: Sol Ring, Mana Vault, Lotus Petal, the moxes) and −5.04 for 18 cheap ramp and card draw; the decks most like it typically play 25](docs/images/screenshot-deck-lands.webp)
+     ![The Lands section for a cEDH Ob Nixilis deck: tiles for 25 lands suggested, its 24 (1 fewer), and the 25 to 26 the decks most like it, Ob Nixilis decks and top-cut tournament lists typically play; then lands to add, the most played by the decks most like it first: Verdant Catacombs, Urza's Saga, Raucous Theater, Great Furnace, Exotic Orchard](docs/images/screenshot-deck-lands.webp)
 
    ![Deck recommendations for a Derevi deck compared with top-cut tournament decks: cards to add, each with how many of the most alike top-cut decks play it](docs/images/screenshot-deck.webp)
 

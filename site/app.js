@@ -1515,11 +1515,19 @@ async function findSimilar(key) {
   if (lands) {
     const leaders = key.split("-").length;
     const topCut = totals?.[4] >= MIN_AVERAGE_DECKS ? (pool === "topcut" ? matched : await tournamentPool(key, true).catch(() => null)) : null;
-    showLands(lands, names, 100 - commanders.length, [
-      [`the ${neighbors} ${poolDecks} most like yours`, medianLands(matched, similar.slice(0, neighbors).map(r => r.deck), leaders, frontIsLand)],
-      [`${lead} decks`, medianLands(shard, shard.decks, leaders, frontIsLand)],
-      ...(topCut ? [["top-cut tournament lists", medianLands(topCut, topCut.decks, leaders, frontIsLand)]] : []),
-    ]);
+    const off = lands.lands - lands.suggested, isLand = c => typeOf(c) === "Land";
+    const picks = off < 0
+      ? adds.filter(a => isLand(a.card) && (identity[a.card] & ~colors) === 0).sort((a, b) => b.decks - a.decks).slice(0, LAND_PICKS)
+        .map(a => ({ card: a.card, type: "Land", detail: `in ${a.decks} of ${neighbors} decks`, bar: a.decks / neighbors, ...tournamentNote(a.card) }))
+      : off > 0 ? cuts.filter(c => isLand(c.card)).slice(0, LAND_PICKS)
+        .map(c => ({ card: c.card, type: "Land", detail: `in ${percent(c.share)} of similar decks`, bar: c.share, ...tournamentNote(c.card) }))
+      : [];
+    await showLands(lands, { expected: 100 - commanders.length, picks, typical: [
+      [`${poolDecks[0].toUpperCase()}${poolDecks.slice(1)} most like yours`,
+        medianLands(matched, similar.slice(0, neighbors).map(r => r.deck), leaders, frontIsLand), poolDecks],
+      [`${lead} decks`, medianLands(shard, shard.decks, leaders, frontIsLand), "decks"],
+      ...(topCut ? [["Top-cut tournament lists", medianLands(topCut, topCut.decks, leaders, frontIsLand), "lists"]] : []),
+    ] });
   }
 
   // The tournament check: your cards whose decks win less, and cards whose decks win more that you don't play
@@ -1614,7 +1622,8 @@ async function findSimilar(key) {
       + "mana (ramp costing 0 or 1, rituals aside) counts as 3/4 of a land, and a spell with a land on its back as half of "
       + "one: over 142,000 public decks, at 0.28 cEDH decks played 5 lands under the formula and casual ones 2, and at 3/4 "
       + "every bracket is about as far under it. Ramp and card draw are Scryfall Tagger's tags. What decks typically play is "
-      + "the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards).",
+      + "the middle of their land counts (basic lands are what's left of 100 after the commander and the other cards). "
+      + "Lands to add are the ones the decks most like yours play that yours doesn't; lands to cut, yours they play least.",
     combos: "Combos from Commander Spellbook that this commander's decks play: in your deck, or one card away (a card "
       + "in your colors).",
     tournament: "How the commander's cEDH tournament decks with each card did against those without it.",
@@ -1640,41 +1649,71 @@ const landFacts = ([ramp, ritual, advantage, cantrip]) => card => ({
   cmc: index.columns.cmc[card], ramp: ramp.has(card), ritual: ritual.has(card), draw: advantage.has(card) || cantrip.has(card),
 });
 
-// The Lands section: the count landAdvice suggests against the deck's, how it adds up (each part opening
-// to the cards it counts, with their mana values), and what other decks play: [[whose, medianLands()]]
-const LAND_ROWS = {
-  base: () => ["to start", ""],
-  curve: (r, a) => [`average mana value ${a.mv.toFixed(2)}, over ${r.n} cards that aren't lands`, "3.13 a point"],
-  fast: r => [`${r.n} fast mana: ramp costing 0 or 1`, "3/4 of a land each"],
-  cheap: r => [`${r.n} cheap ramp and card draw: costing 2 or less`, "0.28 each"],
-  spellLands: r => [`${r.n} ${r.n === 1 ? "spell" : "spells"} with a land on the back`, "half a land each"],
-};
-function showLands(advice, names, expected, typical) {
+// The Lands section. Stat tiles: the count landAdvice suggests, the deck's, and what other decks typically play
+// (typical: [[label, medianLands(), "decks" or "lists"]]). Then the lands to add or to cut to get there (picks:
+// gallery tiles), and where the count comes from: the curve, and the cards that stand in for lands
+const STAND_INS = [ // [row key, chip, what they are, what each counts as]
+  ["fast", "Fast mana", "Ramp costing 0 or 1 (rituals aside)", "¾ of a land"],
+  ["cheap", "Cheap ramp and card draw", "Ramp and card draw costing 2 or less", "about ¼ of a land"],
+  ["spellLands", "Spells with a land on the back", "Spells that can be played as a land instead", "half a land"],
+];
+let landsWhy = "fast"; // the stand-ins shown
+const LAND_PICKS = 12; // lands to add or cut: plenty for a deck a few lands off
+const landsText = n => `${n.toLocaleString()} ${n === 1 ? "land" : "lands"}`;
+// Lands to the nearest half, in words: "about 2½ lands"
+function aboutLands(x) {
+  const h = Math.round(x * 2) / 2;
+  return h ? `about ${Math.floor(h) || ""}${h % 1 ? "½" : ""} ${h > 1 ? "lands" : "land"}` : "under half a land";
+}
+function showLands(advice, { expected, typical, picks }) {
   const { lands, suggested } = advice, off = lands - suggested;
-  $("lands-verdict").textContent = `Suggested: ${suggested} lands. Yours has ${lands}`
-    + (off ? `, ${Math.abs(off)} ${off < 0 ? "fewer" : "more"}.` : ", just that.");
-  $("lands-lede").textContent = "How many lands a deck wants for its mana curve and the cheap ramp and card draw it plays, "
-    + "fast mana counting for more. Open a line for its cards."
+  $("lands-lede").textContent = "How many lands your deck wants for its mana curve and the cheap ramp and card draw it plays."
     + (advice.cards !== expected ? ` Your list has ${advice.cards} cards besides the commander, not ${expected}, so this is for what's there.` : "");
-  const signed = x => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(2);
-  const parts = (amount, label, each) => [el("span", { className: "amount", textContent: amount }),
-    el("span", {}, label, ...(each ? [el("span", { className: "each", textContent: ` · ${each}` })] : []))];
-  const rows = advice.rows.filter(r => r.key === "base" || r.n).map(r => {
-    const [label, each] = LAND_ROWS[r.key](r, advice);
-    if (!r.cards.length) return el("li", {}, el("div", { className: "land-row" }, ...parts(r.amount.toFixed(2), label, each)));
-    return el("li", {}, el("details", {}, el("summary", { className: "land-row" }, ...parts(signed(r.amount), label, each)),
-      el("div", { className: "term-items" }, ...r.cards.map(c => {
-        const b = cardButton(c, names);
-        b.append(el("small", { textContent: String(index.columns.cmc[c]) }));
-        return b;
-      }))));
-  });
-  $("land-rows").replaceChildren(...rows,
-    el("li", {}, el("div", { className: "land-row total" }, ...parts(advice.total.toFixed(2), `suggested: ${suggested} lands`))));
-  // "The 40 decks most like yours typically play 34 lands, Derevi decks 33 (3,132 decks) and top-cut tournament lists 29 (85 decks)."
-  const told = typical.filter(([, t]) => t.decks).map(([whose, t], i) => (i ? `${whose} ${t.median} (${t.decks.toLocaleString()} decks)`
-    : `${whose[0].toUpperCase()}${whose.slice(1)} typically play ${t.median} lands`));
-  $("lands-others").textContent = told.length ? `${told.slice(0, -1).join(", ")}${told.length > 1 ? " and " : ""}${told.at(-1)}.` : "";
+  $("lands-stats").replaceChildren(
+    statTile("Suggested", landsText(suggested), "for its curve, ramp and card draw"),
+    statTile("Your deck", landsText(lands), off ? `${Math.abs(off)} ${off < 0 ? "fewer" : "more"} than suggested` : "just as suggested"),
+    ...typical.filter(([, t]) => t.decks).map(([label, t, noun]) =>
+      statTile(label, landsText(Math.round(t.median)), `typical of ${t.decks.toLocaleString()} ${noun}`)));
+
+  // Short of it: lands the decks most like it play; over it: its lands they play least
+  $("land-picks-box").hidden = !off;
+  if (off) {
+    const by = `${landsText(Math.abs(off))}`;
+    $("land-picks-heading").textContent = off < 0 ? "Lands to add" : "Lands to cut";
+    $("land-picks-lede").textContent = off < 0
+      ? `Your deck is ${by} short. ` + (picks.length ? "The lands the decks most like yours play that yours doesn't, "
+        + "the most played first. A basic land does the job too." : "The decks most like yours play no lands yours doesn't: add basic lands.")
+      : `Your deck has ${by} more than suggested. ` + (picks.length ? "Your lands the decks most like yours play least, "
+        + "the least played first. Or cut a basic land." : "Cut basic lands.");
+    showLandPicks(picks);
+  }
+
+  // Where it comes from: the curve calls for so many lands, and cheap ramp and card draw stand in for some
+  const curveLands = Math.round(advice.rows.filter(r => r.key === "base" || r.key === "curve").reduce((t, r) => t + r.amount, 0));
+  const standIn = curveLands - suggested;
+  $("lands-why-heading").textContent = `Where ${suggested} comes from`;
+  $("lands-curve-lede").textContent = `Its curve: the ${advice.spells} cards that aren't lands cost ${advice.mv.toFixed(1)} on average, `
+    + `which on its own calls for about ${landsText(curveLands)}.`;
+  const most = Math.max(...advice.curve, 1);
+  $("mana-curve").ariaLabel = "Cards that aren't lands by mana value: " + advice.curve.map((k, mv) => `${mv === 7 ? "7 or more" : mv}: ${k}`).join(", ");
+  $("mana-curve").replaceChildren(...advice.curve.map((k, mv) => el("div", { className: "col" },
+    el("span", { textContent: k || "" }),
+    el("span", { className: "bar", style: `height:calc(${k / most} * (100% - 40px))` }),
+    el("span", { className: "mv", textContent: mv === 7 ? "7+" : String(mv) }))));
+  const groups = STAND_INS.map(([key, label, what, each]) => ({ key, label, what, each, row: advice.rows.find(r => r.key === key) }))
+    .filter(g => g.row.n);
+  $("lands-why-lede").textContent = !groups.length ? "None of its cards is ramp or card draw costing 2 or less, so nothing stands in for a land."
+    : standIn > 0 ? `These cards stand in for ${standIn} of those, leaving ${suggested}:`
+    : "These cards stand in for less than one of those:";
+  if (!groups.some(g => g.key === landsWhy)) landsWhy = groups[0]?.key;
+  const pick = () => {
+    const g = groups.find(x => x.key === landsWhy);
+    chipRow($("lands-why-as"), groups.map(x => [x.key, withCount(x.label, x.row.n)]), landsWhy, k => { landsWhy = k; pick(); });
+    $("lands-group-lede").textContent = g ? `${g.what}. Each counts as ${g.each}: ${aboutLands(-g.row.amount)} for `
+      + `${g.row.n === 1 ? "this one" : `these ${g.row.n}`}.` : "";
+    return showLandsWhy(g ? g.row.cards.map(c => ({ card: c, type: typeOf(c), detail: `mana value ${index.columns.cmc[c]}` })) : []);
+  };
+  return pick();
 }
 let deckSections = () => {}; // shows the deck's sections again, as one fills in later (its worth)
 
@@ -1711,6 +1750,8 @@ const showAdds = typedGallery($("add-types"), $("adds"), $("more-adds"));
 const showCuts = typedGallery($("cut-types"), $("cuts"), $("more-cuts"));
 const showMineLess = typedGallery($("mine-less-types"), $("mine-less"), $("more-mine-less"));
 const showMissingMore = typedGallery($("missing-more-types"), $("missing-more"), $("more-missing-more"));
+const showLandPicks = typedGallery($("land-picks-types"), $("land-picks"), $("more-land-picks"));
+const showLandsWhy = typedGallery($("lands-why-types"), $("lands-why"), $("more-lands-why"));
 
 // === Commanders: every commander with decks, and what their decks play ===
 const PAGE_COMMANDERS = 30;

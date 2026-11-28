@@ -309,10 +309,12 @@ export function averageDeck(shard, members, lands) {
 export const LAND_BASE = 31.42, PER_MANA_VALUE = 3.13, CHEAP_SPELL = 0.28, FAST_MANA = 0.75, SPELL_LAND = 0.5;
 // copies: Map card -> copies, of the deck but its commanders. about(card): {land (its front is one),
 // spellLand (a spell with a land on its back), cmc, ramp, ritual, draw}. Returns { lands, cards, spells,
-// mv, rows: [{key, amount, n, cards}], total, suggested }: rows add up to total, cards most costly first
+// mv, curve: [cards that aren't lands at mana value 0, 1, ... 7 or more], rows: [{key, amount, n, cards}],
+// total, suggested }: rows add up to total, cards most costly first
 export function landAdvice(copies, about) {
   let lands = 0, cards = 0, spells = 0, mana = 0;
   const groups = { curve: [], fast: [], cheap: [], spellLands: [] };
+  const curve = new Array(8).fill(0);
   const count = list => list.reduce((s, c) => s + copies.get(c), 0);
   for (const [card, n] of copies) {
     const c = about(card);
@@ -320,6 +322,7 @@ export function landAdvice(copies, about) {
     if (c.land) { lands += n; continue; }
     spells += n;
     mana += n * c.cmc;
+    curve[Math.min(7, Math.floor(c.cmc))] += n;
     groups.curve.push(card);
     const group = c.spellLand ? "spellLands" : c.cmc > 2 ? null
       : c.ramp && !c.ritual && c.cmc <= 1 ? "fast" : c.ramp || c.draw ? "cheap" : null;
@@ -334,7 +337,7 @@ export function landAdvice(copies, about) {
       ({ key, amount: -each * count(groups[key]), n: count(groups[key]), cards: byCost(groups[key]) })),
   ];
   const total = rows.reduce((s, r) => s + r.amount, 0);
-  return { lands, cards, spells, mv, rows, total, suggested: Math.round(total) };
+  return { lands, cards, spells, mv, curve, rows, total, suggested: Math.round(total) };
 }
 
 // How many lands these decks (a shard's) play, the middle one: their cards leave out basic lands and
