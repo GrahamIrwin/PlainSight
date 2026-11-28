@@ -593,7 +593,9 @@ GitHub Actions rebuilds the index and redeploys twice a day (with **Crawl decks*
 Monday. To update right away (e.g. on a set's release day), open **Actions → Build and deploy → Run
 workflow**. Pages deploys a commit only once (deploying it again reports success and changes
 nothing), so each deploy is of a commit of its own: the run's files in a new commit on top of it that
-no branch points to. The deploy then waits for the live site to serve it, and fails if it doesn't.
+no branch points to. About one in eight of those fails at once ("deployment_failed", Pages' "try again
+later"), so the deploy tries again with a new commit, up to 3 times. It then waits for the live site to
+serve it, and fails if it doesn't.
 
 The deck corpus is too big for git, so it lives on the `deck-corpus` release.
 **Actions → Crawl decks** adds to it every day. It's scheduled for 22:17 UTC, but GitHub starts it

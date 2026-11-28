@@ -70,20 +70,31 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      # Then, as Pages has reported success while the site stayed as it was, it waits for the site to
-      # serve this deploy's index.html (Pages' CDN keeps a file up to 10 minutes)
+      # About one deploy in eight since they became commits of their own fails at once with
+      # "deployment_failed" (which Pages' own action reads as "try again later"), and a re-run, with a
+      # new commit, has always gone through. So it tries again itself, up to 3 times, each with a commit
+      # of its own. Then, as Pages has reported success while the site stayed as it was, it waits for the
+      # site to serve this deploy's index.html (Pages' CDN keeps a file up to 10 minutes)
       - id: deployment
         timeout-minutes: 30
         run: |
-          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
-          echo "::add-mask::$token"
-          url=$(gh api repos/$GITHUB_REPOSITORY/pages/deployments -F artifact_id=$ARTIFACT -f pages_build_version=$SHA -f oidc_token=$token --jq .page_url)
-          echo "page_url=$url" >> "$GITHUB_OUTPUT"
-          while sleep 10; do
-            status=$(gh api repos/$GITHUB_REPOSITORY/pages/deployments/$SHA --jq .status || true)
-            echo "$status"
-            case $status in succeed) break ;; deployment_*failed|deployment_cancelled|deployment_lost) exit 1 ;; esac
+          sha=$SHA
+          for try in 1 2 3; do
+            token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+            echo "::add-mask::$token"
+            url=$(gh api repos/$GITHUB_REPOSITORY/pages/deployments -F artifact_id=$ARTIFACT -f pages_build_version=$sha -f oidc_token=$token --jq .page_url)
+            while sleep 10; do
+              status=$(gh api repos/$GITHUB_REPOSITORY/pages/deployments/$sha --jq .status || true)
+              echo "$status"
+              case $status in succeed|deployment_failed) break ;; deployment_*failed|deployment_cancelled|deployment_lost) exit 1 ;; esac
+            done
+            [ "$status" = succeed ] && break
+            [ $try = 3 ] && exit 1
+            echo "Pages said $status: trying again with a new commit"
+            sleep 30
+            sha=$(gh api repos/$GITHUB_REPOSITORY/git/commits -f message="Deploy (run $GITHUB_RUN_ID, try $((try + 1)))" -f tree=$(git rev-parse 'HEAD^{tree}') -f "parents[]=$GITHUB_SHA" --jq .sha)
           done
+          echo "page_url=$url" >> "$GITHUB_OUTPUT"
           until curl -sf "$url" | grep -q "v=${SHA::8}"; do sleep 30; done
           echo "$url serves this deploy"
         env:
