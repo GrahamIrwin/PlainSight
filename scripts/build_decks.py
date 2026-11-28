@@ -789,10 +789,12 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #              from pooled()
 #   index.json  staples: the cards at least STAPLE of all decks play, which the site's packages need
 #              more than (Force of Will and Force of Negation say nothing about a commander).
-#              commanders: every commander with a file: [file name, deck count, signature cards], where the
-#              signature cards are what its decks play far more often than other decks do. Used to
-#              find decks with other commanders, and for commanders without enough decks.
-#              Also windows (days) and since: the date each window starts (null: not known yet).
+#              commanders: every commander with a file: [file name, deck count]. Also windows (days) and
+#              since: the date each window starts (null: not known yet). Nearly every page reads it, so
+#              it's kept small.
+#   signatures.json  {file name: the SIGNATURE cards its decks play far more often than other decks do},
+#              only for a pasted deck: to find decks with other commanders, and for commanders without
+#              enough decks.
 #   trends.json  themes (tag names); every commander with a file, most decks first: [file name,
 #              decks made [ever, in each window], price, bracket, theme numbers]; and everything:
 #              [decks made, gaps between the cards they play, [how many play each card, per window]]
@@ -1358,7 +1360,7 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
                         for k, f in enumerate(flags):
                             row[k] += f
 
-    commanders, trends = [], []
+    commanders, trends, signatures = [], [], {}
     # Every deck of the commanders in trends.json, exactly: what Trends shows until a filter is picked
     every_count, every_play = [0] * (len(WINDOWS) + 1), defaultdict(lambda: [0] * (len(WINDOWS) + 1))
     for chunk in corpus():
@@ -1413,11 +1415,13 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
             if key in standings:
                 write_json(os.path.join(out_dir, "results", f"{key}.json"), {k: v for k, v in standings[key].items() if k not in ("lists", "refs")})
                 write_json(os.path.join(out_dir, "results", "lists", f"{key}.json"), standings[key]["lists"])
-            commanders.append([key, counts[0], signature[:SIGNATURE]])
+            commanders.append([key, counts[0]])
+            signatures[key] = signature[:SIGNATURE]
     commanders.sort(key=lambda c: (-c[1], c[0]))
     write_json(os.path.join(out_dir, "index.json"),
                {"decks": total, "commanders": commanders, "windows": WINDOWS, "since": since,
                 "staples": sorted(c for c, k in everywhere.items() if k >= STAPLE * total)})
+    write_json(os.path.join(out_dir, "signatures.json"), signatures)
     trends.sort(key=lambda c: (-c[1][0], c[0]))
     names = sorted({t for c in trends for t in c[4]})
     for c in trends:

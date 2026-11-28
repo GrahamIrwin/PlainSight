@@ -192,7 +192,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [shard["cards"][p] for p in positions] == [2, 98]  # no commander, no basic land
     with open(os.path.join(out, "index.json"), encoding="utf-8") as f:
         index = json.load(f)
-    assert index["decks"] == 5 and index["commanders"][0][:2] == ["0", 5]
+    assert index["decks"] == 5 and index["commanders"][0] == ["0", 5]
+    with open(os.path.join(out, "signatures.json"), encoding="utf-8") as f:
+        assert json.load(f)["0"][:1] == [shard["signature"][0]]  # kept out of index.json, which every page reads
     assert index["since"] == ["2026-07-06", "2026-09-04", "2026-09-27"], index["since"]  # the 90, 30 and 7 day windows
     assert index["staples"][:2] == [2, 3] and len(index["staples"]) == 97  # every card these few decks play is in 4 or 5 of 5
     assert shard["price"] == 300 and shard["bracket"] == 3  # basic lands are left out of the price

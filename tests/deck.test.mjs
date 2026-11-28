@@ -101,8 +101,9 @@ test("recommendations: what similar decks play that you don't; cuts: what they d
 });
 
 test("closest commanders by signature cards", () => {
-  const index = { commanders: [["1", 300, [5, 6, 7]], ["2", 50, [5, 6, 8]], ["3", 900, [9]]] };
-  assert.deepEqual(closestCommanders(index, [5, 6, 8]).map(c => c.key), ["2", "1"]);
+  const index = { commanders: [["1", 300], ["2", 50], ["3", 900], ["4", 10]] }; // 4: no signatures yet
+  const signatures = { 1: [5, 6, 7], 2: [5, 6, 8], 3: [9] };
+  assert.deepEqual(closestCommanders(index, signatures, [5, 6, 8]).map(c => c.key), ["2", "1"]);
 });
 
 test("builds: decks that play different cards split apart, and are named for them", () => {

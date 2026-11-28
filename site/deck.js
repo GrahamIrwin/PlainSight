@@ -513,11 +513,11 @@ export function buildName(shard, members, skip = new Set()) {
 }
 
 // Commanders whose decks look most like this one, by how many of their signature cards it plays
-// (decks/index.json: [file name, deck count, signature cards])
-export function closestCommanders(index, deckCards, n = 6) {
+// (decks/index.json: [file name, deck count]; decks/signatures.json: {file name: signature cards})
+export function closestCommanders(index, signatures, deckCards, n = 6) {
   const mine = new Set(deckCards);
   return index.commanders
-    .map(([key, decks, signature]) => ({ key, decks, overlap: signature.reduce((k, c) => k + mine.has(c), 0) }))
+    .map(([key, decks]) => ({ key, decks, overlap: (signatures[key] ?? []).reduce((k, c) => k + mine.has(c), 0) }))
     .filter(c => c.overlap > 0)
     .sort((a, b) => b.overlap - a.overlap || b.decks - a.decks)
     .slice(0, n);

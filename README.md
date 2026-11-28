@@ -116,8 +116,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      card index, which comes to about 100 bytes per deck over the wire.
      It also counts the decks made each month over all of the commander's decks, not just the
      10,000 kept (`months`).
-     `index.json` lists every commander with its "signature" cards, the ones
-     its decks play far more often than other decks do.
+     `index.json` lists every commander and its deck count (nearly every page reads it, so it's
+     kept small); `signatures.json`, read only for a pasted deck, has each one's "signature"
+     cards, the ones its decks play far more often than other decks do.
    - In the browser (`site/deck.js`), decks are compared by cosine similarity
      over the cards they play, each weighted by how rare it is among that
      commander's decks (IDF), so Sol Ring and Command Tower count for almost

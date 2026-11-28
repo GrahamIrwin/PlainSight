@@ -1331,7 +1331,7 @@ async function findSimilar(key) {
   const deck = await readDeck(input);
   if (deck.error) return deckMessage(deck.error);
   deckMessage("Loading decks…");
-  const { names, lookup, decks, files } = await loadDeckData();
+  const [{ names, lookup, decks, files }, signatures] = await Promise.all([loadDeckData(), getJson("decks/signatures.json")]);
   const parsed = parseDecklist(deck.list, lookup);
   // The commander: as marked in the list, or else the most-played commander among its cards
   let commanders = parsed.commanders;
@@ -1349,7 +1349,7 @@ async function findSimilar(key) {
   if (!mine.length) return deckMessage("Couldn't find any card names in that list. Paste one card per line, like “1 Sol Ring”.");
 
   const ownKey = commanders.length ? [...commanders].sort((a, b) => a - b).join("-") : null;
-  const closest = closestCommanders(decks, mine, 8);
+  const closest = closestCommanders(decks, signatures, mine, 8);
   key ??= files.has(ownKey) ? ownKey : closest[0]?.key;
   if (!key) return deckMessage("Couldn't find any decks like this one yet.");
   const count = decks.commanders.find(c => c[0] === key)[1];
@@ -1987,7 +1987,7 @@ async function showCommander(key) {
       ? "What these decks play far more than other commanders' decks."
       : `What this build plays far more than other ${lead} decks`
         + (g.tags?.length ? `: ${g.tags.map(t => tagLabel(t).toLowerCase()).join(", ")}.` : ".");
-    showSignature((all ? (shard.signature ?? entry[2]).map(c => shard.position.get(c)).filter(p => p !== undefined)
+    showSignature((all ? shard.signature.map(c => shard.position.get(c)).filter(p => p !== undefined)
       : distinctive(shard, g.members, { n: SIGNATURE_SHOWN, ignore: lands })).slice(0, SIGNATURE_SHOWN).map(tile));
 
     showPlayed([...counts.keys()].filter(p => counts[p]).sort((a, b) => counts[b] - counts[a] || a - b).map(tile));
