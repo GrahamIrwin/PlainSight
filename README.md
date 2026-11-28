@@ -18,6 +18,11 @@ time, a few KB after that).
 
 **Live site:** https://grahamirwin.github.io/PlainSight/
 
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, nothing personal
+kept): https://plainsight.goatcounter.com. Each page load counts with its address, so
+`?commander=2961` and `?trends` show up separately; filters and sorting within a page don't.
+Visits from `localhost` aren't counted.
+
 The site's own address is a landing page of its own (no header or search): the name, a line on what
 the site is, and a tile for each part (Find cards at `?search`, Deck recommendations, Commanders, Trends, Prices and Tournaments),
 each with a card's art (hard-coded Scryfall art crops, so the page needs no data of its own).
