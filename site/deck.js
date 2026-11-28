@@ -337,12 +337,12 @@ export function landAdvice(copies, about) {
   return { lands, cards, spells, mv, rows, total, suggested: Math.round(total) };
 }
 
-// How many lands these decks (numbers in shard.decks) play, the middle one: their cards leave out
-// basic lands and commanders, so it's 100 less the commanders and the cards that aren't lands
-// (isLand(card): its front is one). Returns { median, decks }
-export function medianLands(shard, members, leaders, isLand) {
+// How many lands these decks (a shard's) play, the middle one: their cards leave out basic lands and
+// commanders, so it's 100 less the commanders and the cards that aren't lands (isLand(card): its front
+// is one). Returns { median, decks }
+export function medianLands(shard, decks, leaders, isLand) {
   const spell = shard.cards.map(c => !isLand(c));
-  const counts = members.map(d => 100 - leaders - shard.decks[d].cards.reduce((k, p) => k + spell[p], 0)).sort((a, b) => a - b);
+  const counts = decks.map(d => 100 - leaders - d.cards.reduce((k, p) => k + spell[p], 0)).sort((a, b) => a - b);
   const mid = counts.length >> 1;
   return { median: counts.length % 2 ? counts[mid] : (counts[mid - 1] + counts[mid]) / 2, decks: counts.length };
 }

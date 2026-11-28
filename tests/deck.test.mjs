@@ -655,6 +655,6 @@ test("lands a deck wants: Karsten's formula, fast mana at 3/4 of a land, spells 
 test("the lands decks play: 100 less commanders and the cards that aren't lands", () => {
   const shard = decodeShard({ cards: [10, 11, 12], decks: [["a", "", "", [0, 1, 1]], ["b", "", "", [1]], ["c", "", "", [0]]] });
   const isLand = c => c === 10;
-  assert.deepEqual(medianLands(shard, [0, 1, 2], 1, isLand), { median: 98, decks: 3 });
-  assert.deepEqual(medianLands(shard, [0, 1], 2, isLand), { median: 96.5, decks: 2 });
+  assert.deepEqual(medianLands(shard, shard.decks, 1, isLand), { median: 98, decks: 3 });
+  assert.deepEqual(medianLands(shard, shard.decks.slice(0, 2), 2, isLand), { median: 96.5, decks: 2 });
 });
