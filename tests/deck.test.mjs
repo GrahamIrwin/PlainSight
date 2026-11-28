@@ -5,6 +5,7 @@ import {
   findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, cardResults, packageResults, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards,
   playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies, finishesWith, tournamentCommanders,
+  landAdvice, medianLands, LAND_BASE, PER_MANA_VALUE,
 } from "../site/deck.js";
 
 const NAMES = ["Sol Ring", "Atraxa, Praetors' Voice", "Delver of Secrets // Insectile Aberration", "Island",
@@ -26,6 +27,11 @@ Delver of Secrets
   assert.deepEqual(commanders, [1]);
   assert.deepEqual([...cards].sort(), [0, 1, 2, 3, 4]);
   assert.deepEqual(unknown, ["1 Not A Card"]);
+});
+
+test("how many copies of each card, commanders aside", () => {
+  const { copies } = parse("1 Atraxa, Praetors' Voice *CMDR*\n12 Island\n1x Sol Ring\nDelver of Secrets\n2 Island");
+  assert.deepEqual(Object.fromEntries(copies), { 3: 14, 0: 1, 2: 1 });
 });
 
 test("the printing a line names: set, collector number and finish", () => {
@@ -612,4 +618,43 @@ test("package graph: its cards in the middle, what decks running it add around t
   assert.deepEqual(pick.nodes.filter(n => n.kind !== "package").map(n => n.card).sort((a, b) => a - b), [10, 21]);
   assert.deepEqual(pick.nodes[0].cards, [10, 11]); // the package itself, whole
   assert.ok(pick.edges.every(e => e.a !== "c11" && e.b !== "c11"));
+});
+
+test("lands a deck wants: Karsten's formula, fast mana at 3/4 of a land, spells with a land on the back at half", () => {
+  const about = [
+    { land: true, cmc: 0 }, // Island
+    { cmc: 1, ramp: true }, // Sol Ring: fast mana
+    { cmc: 1, ramp: true, ritual: true }, // Dark Ritual: cheap ramp, not fast mana
+    { cmc: 2, ramp: true }, // Arcane Signet
+    { cmc: 1, draw: true }, // Brainstorm
+    { cmc: 3, ramp: true }, // Cultivate: too costly to count
+    { cmc: 3, spellLand: true }, // Bala Ged Recovery
+    { cmc: 4 }, // Relentless Rats
+  ];
+  const copies = new Map([[0, 36], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 57]]);
+  const a = landAdvice(copies, c => about[c]);
+  assert.equal(a.lands, 36);
+  assert.equal(a.cards, 99);
+  assert.equal(a.spells, 63);
+  const mv = (1 + 1 + 2 + 1 + 3 + 3 + 57 * 4) / 63;
+  assert.ok(Math.abs(a.mv - mv) < 1e-9);
+  const rows = Object.fromEntries(a.rows.map(r => [r.key, r]));
+  assert.equal(rows.base.amount, LAND_BASE);
+  assert.ok(Math.abs(rows.curve.amount - PER_MANA_VALUE * mv) < 1e-9);
+  assert.deepEqual(rows.fast.cards, [1]);
+  assert.equal(rows.fast.amount, -0.75);
+  assert.deepEqual(rows.cheap.cards, [3, 2, 4]); // most costly first
+  assert.ok(Math.abs(rows.cheap.amount + 0.84) < 1e-9);
+  assert.deepEqual(rows.spellLands.cards, [6]);
+  assert.equal(rows.spellLands.amount, -0.5);
+  assert.equal(rows.curve.cards[0], 7);
+  assert.ok(Math.abs(a.total - (LAND_BASE + PER_MANA_VALUE * mv - 0.75 - 0.84 - 0.5)) < 1e-9);
+  assert.equal(a.suggested, 41);
+});
+
+test("the lands decks play: 100 less commanders and the cards that aren't lands", () => {
+  const shard = decodeShard({ cards: [10, 11, 12], decks: [["a", "", "", [0, 1, 1]], ["b", "", "", [1]], ["c", "", "", [0]]] });
+  const isLand = c => c === 10;
+  assert.deepEqual(medianLands(shard, [0, 1, 2], 1, isLand), { median: 98, decks: 3 });
+  assert.deepEqual(medianLands(shard, [0, 1], 2, isLand), { median: 96.5, decks: 2 });
 });

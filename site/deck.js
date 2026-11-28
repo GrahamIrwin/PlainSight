@@ -25,7 +25,8 @@ export function nameLookup(names, aliases = []) {
 }
 
 // Returns { cards: Set of card numbers, commanders: [card numbers], possible: [card numbers], unknown: [lines],
-// printings: Map of card number -> { set, number, finish (0 nonfoil, 1 foil, 2 etched) } for lines that name one }.
+// printings: Map of card number -> { set, number, finish (0 nonfoil, 1 foil, 2 etched) } for lines that name one,
+// copies: Map of card number -> how many the deck has (marked commanders and the sideboard left out) }.
 // A commander is marked (*CMDR*, an Archidekt [Commander] category or a Commander section), wherever
 // it is, a sideboard included. With none marked, `possible` are the cards at the bottom that may be
 // the commanders (findSimilar takes them if they are): Moxfield's MTGO export puts them in the
@@ -36,6 +37,7 @@ export function parseDecklist(text, lookup) {
   const unknown = [];
   const sideboard = [];
   const printings = new Map();
+  const copies = new Map();
   let group = []; // the cards since the last blank line or section header
   let groups = 0; // groups of cards before it
   let section = "deck";
@@ -76,13 +78,14 @@ export function parseDecklist(text, lookup) {
       continue;
     }
     cards.add(card);
+    copies.set(card, (copies.get(card) ?? 0) + Number(m[1] ?? 1));
     group.push(card);
   }
   const fewAtTheEnd = list => list.length >= 1 && list.length <= 2;
   const possible = commanders.length ? []
     : fewAtTheEnd(sideboard) ? sideboard
     : groups && fewAtTheEnd(group) ? group : [];
-  return { cards, commanders, possible, unknown, printings };
+  return { cards, commanders, possible, unknown, printings, copies };
 }
 
 // === Similar decks ===
@@ -295,6 +298,53 @@ export function averageDeck(shard, members, lands) {
     spells: most(false).slice(0, Math.round((cardCount - landCount) / members.length)),
     lands: most(true).slice(0, Math.round(landCount / members.length)),
   };
+}
+
+// === Lands: how many a deck wants ===
+// Frank Karsten's formula for 99-card decks: 31.42 + 3.13 × the average mana value of the cards that
+// aren't lands, less 0.28 of a land for each ramp or card draw spell costing 2 or less. Fast mana (ramp
+// costing 0 or 1, rituals aside) counts as 3/4 of a land here, and a spell with a land on its back as
+// half of one: over 142,000 public decks, at Karsten's 0.28 cEDH decks played 5 lands under the formula
+// and casual ones 2; at 3/4 every bracket is about as far under it.
+export const LAND_BASE = 31.42, PER_MANA_VALUE = 3.13, CHEAP_SPELL = 0.28, FAST_MANA = 0.75, SPELL_LAND = 0.5;
+// copies: Map card -> copies, of the deck but its commanders. about(card): {land (its front is one),
+// spellLand (a spell with a land on its back), cmc, ramp, ritual, draw}. Returns { lands, cards, spells,
+// mv, rows: [{key, amount, n, cards}], total, suggested }: rows add up to total, cards most costly first
+export function landAdvice(copies, about) {
+  let lands = 0, cards = 0, spells = 0, mana = 0;
+  const groups = { curve: [], fast: [], cheap: [], spellLands: [] };
+  const count = list => list.reduce((s, c) => s + copies.get(c), 0);
+  for (const [card, n] of copies) {
+    const c = about(card);
+    cards += n;
+    if (c.land) { lands += n; continue; }
+    spells += n;
+    mana += n * c.cmc;
+    groups.curve.push(card);
+    const group = c.spellLand ? "spellLands" : c.cmc > 2 ? null
+      : c.ramp && !c.ritual && c.cmc <= 1 ? "fast" : c.ramp || c.draw ? "cheap" : null;
+    if (group) groups[group].push(card);
+  }
+  const mv = spells ? mana / spells : 0;
+  const byCost = list => list.sort((a, b) => about(b).cmc - about(a).cmc || a - b);
+  const rows = [
+    { key: "base", amount: LAND_BASE, n: 0, cards: [] },
+    { key: "curve", amount: PER_MANA_VALUE * mv, n: spells, cards: byCost(groups.curve) },
+    ...[["fast", FAST_MANA], ["cheap", CHEAP_SPELL], ["spellLands", SPELL_LAND]].map(([key, each]) =>
+      ({ key, amount: -each * count(groups[key]), n: count(groups[key]), cards: byCost(groups[key]) })),
+  ];
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  return { lands, cards, spells, mv, rows, total, suggested: Math.round(total) };
+}
+
+// How many lands these decks (numbers in shard.decks) play, the middle one: their cards leave out
+// basic lands and commanders, so it's 100 less the commanders and the cards that aren't lands
+// (isLand(card): its front is one). Returns { median, decks }
+export function medianLands(shard, members, leaders, isLand) {
+  const spell = shard.cards.map(c => !isLand(c));
+  const counts = members.map(d => 100 - leaders - shard.decks[d].cards.reduce((k, p) => k + spell[p], 0)).sort((a, b) => a - b);
+  const mid = counts.length >> 1;
+  return { median: counts.length % 2 ? counts[mid] : (counts[mid - 1] + counts[mid]) / 2, decks: counts.length };
 }
 
 // The cards two groups of decks play most differently (decks that missed the top cut and decks that
