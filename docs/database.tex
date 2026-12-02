@@ -1,0 +1,311 @@
+% PlainSight's data as an ER diagram and relational schema (COMP 3380 notation).
+% Build: pdflatex database.tex   (MiKTeX; no latexmk)
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[paperwidth=17in,paperheight=11in,margin=0.5in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,calc}
+\newcommand{\dashuline}[1]{\tikz[baseline=(t.base)]{\node[inner sep=0pt,outer sep=0pt](t){#1};\draw[dash pattern=on 1.6pt off 1.2pt]([yshift=-1.6pt]t.base west)--([yshift=-1.6pt]t.base east);}}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+
+\tikzset{
+  ent/.style   ={draw, thick, rectangle, minimum height=9mm, minimum width=16mm, inner sep=4pt, font=\normalsize, fill=white},
+  weak/.style  ={ent, double, double distance=1.5pt},
+  rel/.style   ={draw, thick, diamond, aspect=2.2, inner sep=1pt, font=\small, fill=white},
+  idrel/.style ={rel, double, double distance=1.5pt},
+  att/.style   ={draw, ellipse, inner xsep=1pt, inner ysep=1pt, font=\footnotesize, fill=white},
+  mva/.style   ={att, double, double distance=1pt},
+  dva/.style   ={att, dashed},
+  tot/.style   ={thick, double, double distance=2pt},
+  lab/.style   ={font=\small\bfseries, inner sep=1.5pt},
+  role/.style  ={font=\footnotesize\itshape, inner sep=1.5pt},
+  one/.style   ={-{Implies[length=3.5mm]}},
+}
+
+\begin{document}
+
+%======================================================================
+% PAGE 1: DIAGRAM
+%======================================================================
+\centering
+{\Large\bfseries PlainSight: ER diagram}\par\smallskip
+\adjustbox{max width=\linewidth, max height=0.93\textheight, center}{%
+\begin{tikzpicture}
+
+% ================= Card (the hub) =================
+\node[ent] (card) at (22,13) {Card};
+% north and east
+\node[mva] (cothers) at ($(card)+(162:3.8)$) {Other\_Names};
+\node[att] (cname)   at ($(card)+(115:3.0)$) {Name};
+\node[att] (cmv)     at ($(card)+(65:3.0)$)  {Mana\_Value};
+\node[att] (ccorpus) at ($(card)+(4:3.4)$)   {Corpus\_No};
+% south, inner arc
+\node[att] (coracle) at ($(card)+(213:3.6)$) {\underline{Oracle\_ID}};
+\node[mva] (ccolour) at ($(card)+(263:3.6)$) {Colour\_Identity};
+\node[att] (cedhrec) at ($(card)+(311:3.6)$) {EDHREC\_Rank};
+% south, outer arc
+\node[att] (clegal)  at ($(card)+(193:6.0)$) {Commander\_Legal};
+\node[mva] (ccrawl)  at ($(card)+(234:6.6)$) {Last\_Crawled};
+\node[att] (csite)   at ($(ccrawl)+(-1.7,-1.6)$) {Site};
+\node[att] (cdate)   at ($(ccrawl)+(1.3,-1.8)$)  {Date};
+\node[dva] (cfirst)  at ($(card)+(287:6.6)$) {First\_Released};
+\foreach \a in {cothers,cname,cmv,ccorpus,coracle,ccolour,cedhrec,clegal,ccrawl,cfirst}{\draw (\a) -- (card);}
+\draw (csite) -- (ccrawl); \draw (cdate) -- (ccrawl);
+
+% ================= Printing, Set and prices (west) =================
+\node[ent] (print) at (11,13) {Printing};
+\node[att] (pid)    at (10.9,15.5) {\underline{Scryfall\_ID}};
+\node[att] (prel)   at (13.0,11.0) {Released};
+\node[att] (pcoll)  at (13.6,15.4) {Collector\_No};
+\node[mva] (pfin)   at (8.5,10.9)  {Finishes};
+\foreach \a in {pid,prel,pcoll,pfin}{\draw (\a) -- (print);}
+
+% Printed_As: Card 1 (total) -- Printing M (total, exactly one card)
+\node[rel] (printedas) at (16.6,13) {Printed\_As};
+\draw[tot] (card) -- node[lab,pos=.3,above]{1} (printedas);
+\draw[tot,one] (print) -- node[lab,pos=.3,above]{M} (printedas);
+
+\node[ent] (set) at (11,6.3) {Set};
+\node[att] (scode) at (8.0,7.2) {\underline{Set\_Code}};
+\node[att] (sname) at (8.4,5.0) {Set\_Name};
+\node[att] (stype) at (13.6,5.0) {Set\_Type};
+\foreach \a in {scode,sname,stype}{\draw (\a) -- (set);}
+
+% In_Set: Set 1 (total) -- Printing M (total, exactly one set)
+\node[rel] (inset) at (11,9.6) {In\_Set};
+\draw[tot] (set) -- node[lab,pos=.35,right]{1} (inset);
+\draw[tot,one] (print) -- node[lab,pos=.35,right]{M} (inset);
+
+% Price_Point: weak, owned by Printing and Price_Day (stored only where the price changed)
+\node[weak] (pp) at (2.5,13) {Price\_Point};
+\node[att] (ppseries) at (0.6,15.3) {\dashuline{Series}};
+\node[att] (ppcents)  at (4.4,15.3) {Cents};
+\draw (ppseries) -- (pp); \draw (ppcents) -- (pp);
+
+\node[idrel] (priced) at (6.6,13) {Priced};
+\draw[thick] (print) -- node[lab,pos=.3,above]{1} (priced);
+\draw[tot,one] (pp) -- node[lab,pos=.3,above]{M} (priced);
+
+\node[ent] (day) at (2.5,7.2) {Price\_Day};
+\node[att] (dday) at (0.6,5.2) {\underline{Day}};
+\node[att] (dsrc) at (4.4,5.2) {Source};
+\draw (dday) -- (day); \draw (dsrc) -- (day);
+
+\node[idrel] (onday) at (2.5,10.1) {On\_Day};
+\draw[thick] (day) -- node[lab,pos=.35,right]{1} (onday);
+\draw[tot,one] (pp) -- node[lab,pos=.35,right]{M} (onday);
+
+% Guide_Price: weak, owned by Printing (MTGGoldfish's daily prices, kept apart from ours)
+\node[weak] (gp) at (4.6,18.6) {Guide\_Price};
+\node[att] (gpday) at (1.2,20.0) {\dashuline{Day}};
+\node[att] (gpfin) at (1.0,18.6) {\dashuline{Finish}};
+\node[att] (gpc)   at (1.2,17.2) {Cents};
+\foreach \a in {gpday,gpfin,gpc}{\draw (\a) -- (gp);}
+
+\node[idrel] (guided) at (8.2,16.2) {Guided};
+\draw[thick] (print) -- node[lab,pos=.3,right]{1} (guided);
+\draw[tot,one] (gp) -- node[lab,pos=.3,above]{M} (guided);
+
+% ================= Combo (north-west) =================
+\node[ent] (combo) at (10.5,21.6) {Combo};
+\node[att] (cbid)   at (7.0,23.2)  {\underline{Combo\_ID}};
+\node[att] (cbmana) at (8.6,24.8)  {Mana\_Needed};
+\node[att] (cbpre)  at (12.2,24.8) {Prerequisites};
+\node[att] (cbstep) at (14.4,23.4) {Steps};
+\node[mva] (cbreq)  at (14.6,21.7) {Requires};
+\node[mva] (cbprod) at (7.0,21.0)  {Produces};
+\foreach \a in {cbid,cbmana,cbpre,cbstep,cbreq,cbprod}{\draw (\a) -- (combo);}
+
+% Piece_Of: Combo M (total) -- Card N (partial)
+\node[rel] (pieceof) at (16.2,17.8) {Piece\_Of};
+\node[att] (qty) at (18.0,19.6) {Quantity};
+\draw (qty) -- (pieceof);
+\draw[tot] (combo) -- node[lab,pos=.3,above]{M} (pieceof);
+\draw[thick] (card) -- node[lab,pos=.3,right]{N} (pieceof);
+
+% ================= Tag (north) =================
+\node[ent] (tag) at (22,21.8) {Tag};
+\node[att] (tid)   at (18.8,22.8) {\underline{Tag\_ID}};
+\node[att] (tslug) at (19.0,21.0) {Slug};
+\node[att] (tdesc) at (25.4,22.8) {Description};
+\node[mva] (tal)   at (25.3,21.0) {Aliases};
+\foreach \a in {tid,tslug,tdesc,tal}{\draw (\a) -- (tag);}
+
+% Tagged: Card M -- Tag N, with the tag's weight
+\node[rel] (tagged) at (22,17.9) {Tagged};
+\node[att] (tweight) at (24.6,18.6) {Weight};
+\draw (tweight) -- (tagged);
+\draw[thick] (card) -- node[lab,pos=.3,right]{M} (tagged);
+\draw[thick] (tag) -- node[lab,pos=.3,right]{N} (tagged);
+
+% Parent_Of: Tag M -- Tag N (a tag can have several parents)
+\node[rel] (parentof) at (22,25.2) {Parent\_Of};
+\draw[thick] (tag.north west) to[out=110,in=180] node[role,pos=.45,left]{parent} node[lab,pos=.15,left]{M} (parentof.west);
+\draw[thick] (tag.north east) to[out=70,in=0]   node[role,pos=.45,right]{child}  node[lab,pos=.15,right]{N} (parentof.east);
+
+% ================= Deck (north-east) =================
+\node[ent] (deck) at (34.5,19.5) {Deck};
+\node[att] (did)   at (31.0,22.2) {\underline{Deck\_ID}};
+\node[att] (dname) at (33.3,23.4) {Name};
+\node[att] (dcre)  at (36.0,23.3) {Created};
+\node[att] (dupd)  at (38.4,22.2) {Updated};
+\node[att] (dbr)   at (39.2,20.4) {Bracket};
+\node[att] (dview) at (39.2,18.7) {Views};
+\node[att] (drem)  at (38.3,17.0) {Removed};
+\foreach \a in {did,dname,dcre,dupd,dbr,dview,drem}{\draw (\a) -- (deck);}
+
+% Contains: Deck M (total) -- Card N, with how many copies
+\node[rel] (contains) at (28,17.5) {Contains};
+\node[att] (copies) at (27.6,19.7) {Copies};
+\draw (copies) -- (contains);
+\draw[thick] (card) -- node[lab,pos=.3,above]{N} (contains);
+\draw[tot] (deck) -- node[lab,pos=.3,above]{M} (contains);
+
+% Led_By: Deck M (total, 1-2 commanders) -- Card N
+\node[rel] (ledby) at (28.6,14.6) {Led\_By};
+\draw[thick] (card) -- node[lab,pos=.3,above]{N} (ledby);
+\draw[tot] (deck) -- node[lab,pos=.3,right]{M} node[role,pos=.55,right]{1--2 each} (ledby);
+
+% ================= Tournament results (south-east) =================
+\node[weak] (entry) at (35,10) {Entry};
+\node[att] (estand) at (33.0,12.5) {\dashuline{Standing}};
+\node[att] (ewins)  at (35.3,12.8) {Wins};
+\node[att] (eloss)  at (37.4,12.4) {Losses};
+\node[att] (edraw)  at (38.4,8.3)  {Draws};
+\node[att] (elist)  at (31.6,8.0)  {Decklist\_URL};
+\node[dva] (egames) at (38.0,6.7)  {Games};
+\node[dva] (epts)   at (32.0,6.4)  {Points};
+\foreach \a in {estand,ewins,eloss,edraw,elist,egames,epts}{\draw (\a) -- (entry);}
+
+% Lists: Entry M (total) -- Card N (cards matched by name)
+\node[rel] (lists) at (28.8,11.9) {Lists};
+\draw[thick] (card) -- node[lab,pos=.3,above]{N} (lists);
+\draw[tot] (entry) -- node[lab,pos=.3,above]{M} (lists);
+
+% Entry_Led_By: Entry M (total, 1-2) -- Card N
+\node[rel] (eledby) at (29.0,9.2) {Entry\_Led\_By};
+\draw[thick] (card) -- node[lab,pos=.25,below]{N} (eledby);
+\draw[tot] (entry) -- node[lab,pos=.3,below]{M} (eledby);
+
+\node[ent] (tourn) at (35,3.6) {Tournament};
+\node[att] (tnid)   at (30.6,4.4) {\underline{Tournament\_ID}};
+\node[att] (tnname) at (31.4,2.4) {Name};
+\node[att] (tndate) at (33.6,1.4) {Date};
+\node[att] (tnsize) at (36.4,1.4) {Size};
+\node[att] (tncut)  at (38.8,2.4) {Top\_Cut};
+\node[att] (tnlist) at (39.4,4.4) {Decklists};
+\foreach \a in {tnid,tnname,tndate,tnsize,tncut,tnlist}{\draw (\a) -- (tourn);}
+
+% Has_Entry: Tournament 1 (total) -- Entry M (total, exactly one tournament)
+\node[idrel] (hasentry) at (35,6.8) {Has\_Entry};
+\draw[tot] (tourn) -- node[lab,pos=.35,right]{1} (hasentry);
+\draw[tot,one] (entry) -- node[lab,pos=.35,right]{M} (hasentry);
+
+\node[ent] (pilot) at (43,10) {Pilot};
+\node[att] (plno)   at (41.6,12.4) {\underline{Pilot\_No}};
+\node[att] (plname) at (44.4,12.4) {Name};
+\node[att] (plprof) at (43,7.6)    {TopDeck\_Profile};
+\foreach \a in {plno,plname,plprof}{\draw (\a) -- (pilot);}
+
+% Piloted_By: Pilot 1 (total) -- Entry M (partial: pilot 0 is unknown; at most one pilot)
+\node[rel] (piloted) at (39.2,10) {Piloted\_By};
+\draw[tot] (pilot) -- node[lab,pos=.3,above]{1} (piloted);
+\draw[thick,one] (entry) -- node[lab,pos=.3,above]{M} (piloted);
+
+\end{tikzpicture}}
+
+\vfill
+\raggedright\footnotesize
+Rectangle: entity (double: weak). Diamond: relationship (double: identifying). Ellipse: attribute (double: multivalued, dashed: derived, with children: compound).
+Underlined: key; dashed underline: partial key. Double line: total participation. Arrow into a relationship: each entity takes part at most once.
+
+%======================================================================
+% PAGE 2: RELATIONAL SCHEMA
+%======================================================================
+\newpage
+\section*{Relational schema}
+\begin{multicols}{2}
+\begin{itemize}[nosep,label={},leftmargin=0pt,itemsep=3pt]
+  \item Card(\underline{Oracle\_ID}, Name, Mana\_Value, EDHREC\_Rank, Commander\_Legal, Corpus\_No)
+  \item Card\_Colour(\underline{Oracle\_ID, Colour}) Foreign Key Oracle\_ID REF Card
+  \item Card\_Name(\underline{Oracle\_ID, Other\_Name}) Foreign Key Oracle\_ID REF Card
+  \item Crawl\_State(\underline{Oracle\_ID, Site}, Last\_Crawled) Foreign Key Oracle\_ID REF Card
+  \item Set(\underline{Set\_Code}, Set\_Name, Set\_Type)
+  \item Printing(\underline{Scryfall\_ID}, Oracle\_ID, Set\_Code, Collector\_No, Released)\\
+        \quad Foreign Key Oracle\_ID REF Card, Foreign Key Set\_Code REF Set
+  \item Printing\_Finish(\underline{Scryfall\_ID, Finish}) Foreign Key Scryfall\_ID REF Printing
+  \item Price\_Day(\underline{Day}, Source)
+  \item Price\_Point(\underline{Scryfall\_ID, Series, Day}, Cents)\\
+        \quad Foreign Key Scryfall\_ID REF Printing, Foreign Key Day REF Price\_Day
+  \item Guide\_Price(\underline{Scryfall\_ID, Finish, Day}, Cents) Foreign Key Scryfall\_ID REF Printing
+  \item Tag(\underline{Tag\_ID}, Slug, Description)
+  \item Tag\_Alias(\underline{Tag\_ID, Alias}) Foreign Key Tag\_ID REF Tag
+  \item Parent\_Of(\underline{Parent\_ID, Child\_ID}) Foreign Key Parent\_ID REF Tag, Foreign Key Child\_ID REF Tag
+  \item Tagged(\underline{Oracle\_ID, Tag\_ID}, Weight) Foreign Key Oracle\_ID REF Card, Foreign Key Tag\_ID REF Tag
+  \item Combo(\underline{Combo\_ID}, Mana\_Needed, Prerequisites, Steps)
+  \item Combo\_Requires(\underline{Combo\_ID, Requirement}) Foreign Key Combo\_ID REF Combo
+  \item Combo\_Produces(\underline{Combo\_ID, Result}) Foreign Key Combo\_ID REF Combo
+  \item Piece\_Of(\underline{Combo\_ID, Oracle\_ID}, Quantity)\\
+        \quad Foreign Key Combo\_ID REF Combo, Foreign Key Oracle\_ID REF Card
+  \item Deck(\underline{Deck\_ID}, Name, Created, Updated, Bracket, Views, Removed)
+  \item Contains(\underline{Deck\_ID, Oracle\_ID}, Copies)\\
+        \quad Foreign Key Deck\_ID REF Deck, Foreign Key Oracle\_ID REF Card
+  \item Led\_By(\underline{Deck\_ID, Oracle\_ID})\\
+        \quad Foreign Key Deck\_ID REF Deck, Foreign Key Oracle\_ID REF Card
+  \item Tournament(\underline{Tournament\_ID}, Name, Date, Size, Top\_Cut, Decklists)
+  \item Pilot(\underline{Pilot\_No}, Name, TopDeck\_Profile)
+  \item Entry(\underline{Tournament\_ID, Standing}, Wins, Losses, Draws, Decklist\_URL, Pilot\_No)\\
+        \quad Foreign Key Tournament\_ID REF Tournament, Foreign Key Pilot\_No REF Pilot (null: unknown)
+  \item Lists(\underline{Tournament\_ID, Standing, Oracle\_ID})\\
+        \quad Foreign Key (Tournament\_ID, Standing) REF Entry, Foreign Key Oracle\_ID REF Card
+  \item Entry\_Led\_By(\underline{Tournament\_ID, Standing, Oracle\_ID})\\
+        \quad Foreign Key (Tournament\_ID, Standing) REF Entry, Foreign Key Oracle\_ID REF Card
+\end{itemize}
+\end{multicols}
+
+\subsection*{Assumptions}
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \textbf{Card} is Scryfall's oracle card (one per rules text), keyed by its oracle id. \textbf{Corpus\_No} is a second
+        key: its place in \texttt{decks-cards.json}, which is only ever added to, so it never changes. The site's own card
+        number (most popular first) is left out: it is worked out from EDHREC\_Rank on every build and changes with it, so nothing stored keys on it.
+  \item \textbf{First\_Released} is the earliest Released of the card's printings, so it is derived.
+  \item \textbf{Deck\_ID} comes from two sites: Archidekt's are numbers, Moxfield's strings, so they never collide.
+        Source is not stored; it is the type of the id.
+  \item \textbf{Removed} is a soft delete: a deck found gone keeps its row with the date (null: still public).
+  \item \textbf{Price\_Point} holds a row only where the price changed since the day before, so a printing's price on a day is its
+        newest row on or before it. Series is one of usd, usd\_foil, usd\_etched, eur, eur\_foil. Cents null: it stopped having one.
+  \item \textbf{Guide\_Price} is MTGGoldfish's daily price, kept apart from Price\_Point: it is its own measure, only used scaled to meet ours.
+  \item \textbf{Entry} is weak: a standing only means something inside one tournament. Only entries with a decklist are kept.
+        Games $=$ Wins $+$ Losses $+$ Draws and Points $= 5\cdot$Wins $+$ Draws are derived.
+  \item \textbf{Pilot} is partial on Entry: pilot 0 means not known.
+\end{itemize}
+
+\subsection*{Checked on the data (2026-12-02)}
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Tournament\_ID, Standing $\to$ everything in Entry: holds. No standing repeats in a tournament (5,737 tournaments, 127,770 entries).
+  \item Pilot\_No $\to$ Name: \textbf{does not hold}. 156 of 29,981 pilots have two names (``Rob King'' and ``Rob King [DAWG]'').
+        Pilot\_No $\leftrightarrow$ TopDeck\_Profile is one-to-one.
+  \item Name $\to$ Oracle\_ID: \textbf{does not hold}, so Name is not a key. 223 names are on more than one oracle card,
+        16 of them real cards (Un-set variants such as Everythingamajig; Red Herring), the rest tokens.
+\end{itemize}
+
+\subsection*{How it is stored}
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item Card, Card\_Colour, Card\_Name, Tagged: Scryfall's \texttt{oracle\_cards} and \texttt{oracle\_tags} bulk files, read on every build.
+        Printing, Set: \texttt{default\_cards}. Combo and its tables: Commander Spellbook's \texttt{variants.json}.
+  \item Deck, Contains, Led\_By: one document per deck in \texttt{decks-00..63.jsonl.gz}, hash-partitioned on the commanders
+        (crc32 of the sorted oracle ids, mod 64); cards as Corpus\_No, one per copy.
+  \item Tournament, Entry, Pilot, Lists, Entry\_Led\_By: one document per tournament in \texttt{results.jsonl.gz},
+        its entries nested; commanders and cards by name, the pilot's name on every entry.
+  \item Price\_Day: the first line of \texttt{prices.jsonl.gz}; Price\_Point: a line per printing after it. Guide\_Price: \texttt{goldfish.jsonl}.
+        Crawl\_State: \texttt{crawl\_state.json}, keyed by card name.
+  \item Everything under \texttt{site/} is derived from these (one file per commander, the search index, results per commander):
+        materialized views, rebuilt on every deploy.
+\end{itemize}
+
+\end{document}

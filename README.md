@@ -765,6 +765,8 @@ and `node --test` (Node 24).
 - `tests/`: the scripts' and the site's self-checks
 - `data/`: Scryfall downloads, the deck corpus, tournament results and price history (local, gitignored;
   the corpora live on the `deck-corpus` and `price-history` releases)
+- `docs/database.pdf`: the data in `data/` as an ER diagram and relational schema, with the keys and
+  functional dependencies checked against the data (`pdflatex database.tex` in `docs/` redraws it)
 - `docs/`: background reading (vector space search), and the README's images (`docs/images/`):
   `python docs/figures/make_figures.py` redraws the diagrams and charts from the locally built site
   (with the site's own code, so the numbers match it; needs matplotlib and scikit-learn), and
