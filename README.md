@@ -602,7 +602,7 @@ serve it, and fails if it doesn't.
 
 The deck corpus is too big for git, so it lives on the `deck-corpus` release.
 **Actions → Crawl decks** adds to it every day. It's scheduled for 22:17 UTC, but GitHub starts it
-hours late (4 to 8 hours so far). It adds the day's prices and deploys them first (live about 15
+hours late (3 to 12.5 hours so far). It adds the day's prices and deploys them first (live about 15
 minutes after it starts), then crawls the day's tournament results and about two and a half hours
 on each site, then redeploys so Trends stays current. To grow it faster, crawl locally:
 
@@ -668,7 +668,9 @@ and euros (Cardmarket). The Prices tab and card details read it (see **Prices** 
 - **Crawl decks** adds the day's prices from Scryfall's `default_cards` every day
   (`build_prices.py snapshot`), dated by when Scryfall made the file, and deploys them before it
   crawls decks. Scryfall makes it twice a day (about 09:05 and 21:05 UTC in summer, 10:05 and 22:05
-  in winter); the crawl runs before the morning one, so each run adds the day before.
+  in winter); the crawl runs before the morning one, so each run adds the day before. It also runs
+  at 10:17 UTC for the prices alone: a day can only be taken until the next morning's file, and once
+  the crawl started 31 hours after the one before and missed a day (2026-11-30).
 - `python scripts/build_prices.py backfill` adds every older day it can find: the Wayback Machine's copies of
   Scryfall's bulk files (a day each, 2023 on; older ones are cut off or have no prices), of
   MTGJSON's `AllPrices` (90 days each, from late 2021 and early 2023), its `cardPrices.csv` and
@@ -762,7 +764,7 @@ and `node --test` (Node 24).
 - `worker/deck-link.js`: Cloudflare Worker that turns a deck link into a decklist
 - `site/currency.js`: currency detection, exchange rate and price formatting
 - `.github/workflows/deploy.yml`: rebuild and GitHub Pages deploy (on a push, from the crawl, weekly)
-- `.github/workflows/crawl.yml`: daily price snapshot and a deploy, then the deck crawl and tournament results, then a deploy
+- `.github/workflows/crawl.yml`: daily price snapshot and a deploy, then the deck crawl and tournament results, then a deploy; a second run at 10:17 UTC takes the price snapshot alone
 - `.github/workflows/changelog.yml` and `.github/changelog.py`: post each push's code changes (to `site/`,
   `scripts/` or `worker/`, by commit title) to the PlainSight Discord channel, through the webhook in the
   `DISCORD_CHANGELOG` secret

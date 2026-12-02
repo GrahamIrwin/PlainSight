@@ -11,6 +11,11 @@ on:
     # before Scryfall's morning bulk files (about 09:05 UTC in summer, 10:05 in winter): so each run
     # adds the day before's prices, live by about 9:00 UTC even 10 hours late
     - cron: "17 22 * * *"
+    # Prices only, 12 hours on. A day's prices can be taken from Scryfall's file of that day until
+    # its next morning's, so runs over 24 hours apart miss one: the crawl once started 12.5 hours late,
+    # 31 hours after the one before, and missed 2026-11-30. Twice a day, a run would have to start 12
+    # hours later than the one before it
+    - cron: "17 10 * * *"
   workflow_dispatch: # "Run workflow" button in the Actions tab
 
 permissions:
@@ -26,11 +31,13 @@ jobs:
     timeout-minutes: 340
     env:
       GH_TOKEN: ${{ github.token }}
+      DECKS: ${{ github.event.schedule != '17 10 * * *' }} # not on the prices-only run
     steps:
       - uses: actions/checkout@v7
       # The corpus (its partitions and card table), crawl state and tournament results; not the backup
       # of the corpus from before it was split
-      - run: gh release download deck-corpus --dir data --pattern 'decks-[0-9]*.jsonl.gz' --pattern decks-cards.json --pattern crawl_state.json --pattern results.jsonl.gz
+      - if: env.DECKS == 'true'
+        run: gh release download deck-corpus --dir data --pattern 'decks-[0-9]*.jsonl.gz' --pattern decks-cards.json --pattern crawl_state.json --pattern results.jsonl.gz
       - run: python3 -c "import sys; sys.path.insert(0, 'scripts'); import build_index; build_index.in_data(); build_index.download_bulk_data()" # card names for commanders, printings for Moxfield
       # The day's price of every printing, added to the history on the price-history release
       # (downloaded first, so the day is added to the end of it rather than merged in on upload), then
@@ -42,16 +49,17 @@ jobs:
         continue-on-error: true
       # The days' tournaments from TopDeck.gg (its API key is a repository secret) take a few minutes. A
       # failure here marks the run failed, so it's seen, but the decks still crawl and everything uploads
-      - run: python3 scripts/build_decks.py results --hours 0.25
+      - if: env.DECKS == 'true'
+        run: python3 scripts/build_decks.py results --hours 0.25
         env:
           TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
       # Half the time on each site. The upload step runs even after a failed crawl: a failed crawl
       # keeps what it fetched (each deck is saved as it arrives)
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && env.DECKS == 'true' }}
         run: python3 scripts/build_decks.py crawl --hours 2.4 --no-upload
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && env.DECKS == 'true' }}
         run: python3 scripts/build_decks.py crawl --site moxfield --hours 2.4 --no-upload
       # Merged with the release first: a local crawl may have uploaded since this one downloaded it.
       # Then a deploy
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && env.DECKS == 'true' }}
         run: python3 scripts/build_decks.py share
