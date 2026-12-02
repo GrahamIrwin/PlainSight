@@ -536,7 +536,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    The page shows one section at a time, picked under the card lookup (`view=` in the address bar):
    Rising & falling, Spec buys, Buyouts, Tournament spikes, Reprints, Reserve list and Watchlist,
    each with only the controls that apply to it, a line on what it is, and the details under "How
-   these are worked out".
+   these are worked out". Each section fetches its data the first time it shows, so the first one
+   isn't held up by the rest (Spec buys alone needs over a MB of Trends' data).
    The prices to pick are round amounts of the visitor's currency (C$1, C$5, C$20, C$100), each
    the nearest 1, 2 or 5 times a power of ten to US$1, $5, $20 and $100. Foil printings' tiles
    shimmer like the foil in a card's details, which open on the foil price.

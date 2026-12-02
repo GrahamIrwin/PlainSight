@@ -430,6 +430,8 @@ foil.onchange = updatePrice;
 let deckIndex; // decks/index.json
 const getDeckIndex = () => (deckIndex ??= getJson("decks/index.json").catch(err => { deckIndex = null; throw err; }));
 let cardNames; // index/names.json
+let columnsData; // index/columns.json, which the Prices page and the deck pages both use
+const getColumns = () => (columnsData ??= getJson("index/columns.json").catch(err => { columnsData = null; throw err; }));
 const getNames = () => (cardNames ??= getJson("index/names.json").catch(err => { cardNames = null; throw err; }));
 const commanderPages = () => getDeckIndex().then(d => new Set(d.commanders.map(c => c[0]))); // the commanders with a page
 // A card's commanders in tournaments (its results/card-commanders/ row, for tournamentCommanders), on its
@@ -1217,7 +1219,7 @@ const deckMessage = text => {
 
 let deckData;
 function loadDeckData() {
-  deckData ??= Promise.all([getMeta(), getJson("index/columns.json"), getJson("index/names.json"),
+  deckData ??= Promise.all([getMeta(), getColumns(), getJson("index/names.json"),
     getDeckIndex(), usdRate(currency), getAliases()])
     .then(([meta, columns, names, decks, rate, aliases]) => {
       money = moneyFormatter(currency, rate);
@@ -3994,7 +3996,7 @@ const SPEC_FLAT = 0.1; // while its price moved less than this
 const BUYOUT_RISE = 0.3; // a buyout's price rose this much
 const BUYOUT_PLAYED = 1.15; // while its share of new decks is no more than this many times its usual
 async function showPrices() {
-  const [meta, columns, rate, days, reserved] = await Promise.all([getMeta(), getJson("index/columns.json"),
+  const [meta, columns, rate, days, reserved] = await Promise.all([getMeta(), getColumns(),
     usdRate(currency), getPriceDays(), getJson("prices/reserved.json")]);
   money = moneyFormatter(currency, rate);
   index ??= buildIndex(meta, columns);
@@ -4211,7 +4213,8 @@ async function showPrices() {
       update();
       drawTotal();
     });
-    showList();
+    if (view === "reserve") showList();
+    loadFor(view);
 
     const asked = shownFor = {};
     movers[w] ??= getJson(`prices/movers-${w}.json`);
@@ -4260,25 +4263,33 @@ async function showPrices() {
   $("price-lookup").onkeydown = async e => { // Enter: the first one found
     if (e.key === "Enter") $("price-lookup-results").querySelector("button")?.click();
   };
+  // Each section's data is fetched the first time it shows (Spec buys' and Buyouts' alike), so the
+  // one shown first isn't held up by the rest: on a phone they're over a MB
+  const failed = ids => () => ids.forEach(id => ($(id).textContent = "Couldn't load this. Please try again."));
+  const loaded = new Set();
+  function loadFor(v) {
+    const what = v === "buyouts" ? "spec" : v;
+    if (loaded.has(what)) return;
+    loaded.add(what);
+    const prices = () => (cardPrices ??= getJson("prices/cards.json").catch(err => { cardPrices = null; throw err; }));
+    if (what === "reprints") getJson("prices/reprints.json").then(data => {
+      reprints = data;
+      showReprintList();
+    }).catch(failed(["reprints-lede"]));
+    if (what === "spec") Promise.all([loadDeckData(), loadTrends(), prices()]).then(([{ decks }, trends, p]) => {
+      spec = { trends, p, k: 1 + decks.windows.indexOf(30) };
+      showSpec();
+    }).catch(failed(["spec-buys-lede", "buyouts-lede"]));
+    if (what === "spikes") Promise.all([getResultsIndex(), prices()]).then(([results, p]) => {
+      if (!results) return failed(["spikes-lede"])();
+      spikes = { results, p };
+      showSpikeList();
+    }).catch(failed(["spikes-lede"]));
+  }
   await update();
   onWatchChange();
   pricesMessage("");
   $("prices-page").hidden = false;
-  const failed = ids => () => ids.forEach(id => ($(id).textContent = "Couldn't load this. Please try again."));
-  getJson("prices/reprints.json").then(data => {
-    reprints = data;
-    showReprintList();
-  }).catch(failed(["reprints-lede"]));
-  cardPrices ??= getJson("prices/cards.json").catch(err => { cardPrices = null; throw err; });
-  Promise.all([loadDeckData(), loadTrends(), cardPrices]).then(([{ decks }, trends, p]) => {
-    spec = { trends, p, k: 1 + decks.windows.indexOf(30) };
-    showSpec();
-  }).catch(failed(["spec-buys-lede", "buyouts-lede"]));
-  Promise.all([getResultsIndex(), cardPrices]).then(([results, p]) => {
-    if (!results) return failed(["spikes-lede"])();
-    spikes = { results, p };
-    showSpikeList();
-  }).catch(failed(["spikes-lede"]));
   if (view === "reserve") drawTotal();
 }
 
@@ -4426,7 +4437,7 @@ if (deckMode) {
 if (searching) {
   message("Searching…");
   try {
-    const [meta, columns, rate] = await Promise.all([getMeta(), getJson("index/columns.json"), usdRate(currency)]);
+    const [meta, columns, rate] = await Promise.all([getMeta(), getColumns(), usdRate(currency)]);
     money = moneyFormatter(currency, rate);
     index = buildIndex(meta, columns);
     await runSearch();
