@@ -333,6 +333,24 @@ function cardImg(alt) {
   return img;
 }
 
+// draw() now if el is showing, else the first time it shows (its section picked), the last asked
+// for: a gallery in a hidden section doesn't look up or draw its cards until then
+const waiting = new Map();
+const showing = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    if (!target.getClientRects().length || !waiting.has(target)) continue;
+    const draw = waiting.get(target);
+    waiting.delete(target);
+    showing.unobserve(target);
+    draw();
+  }
+});
+function whenShown(el, draw) {
+  if (el.getClientRects().length) return draw();
+  waiting.set(el, draw);
+  showing.observe(el);
+}
+
 // A card in a results gallery: image, name, price, a detail line and an optional bar (0 to 1)
 // extra: a tone for the detail ("up" or "down"), faint (too little to go on), a note under it,
 // a printing's own price (US cents) in place of the card's cheapest, and whether it's the foil
@@ -1774,7 +1792,7 @@ function typedGallery(types, gallery, more) {
   };
   return picks => {
     view = { picks, type: "All", shown: PAGE_ADDS };
-    return show();
+    return whenShown(gallery, show);
   };
 }
 const showAdds = typedGallery($("add-types"), $("adds"), $("more-adds"));
@@ -1902,7 +1920,7 @@ function commanderGallery(gallery, moreButton) {
     list = items;
     shown = 0;
     gallery.replaceChildren();
-    return more();
+    return whenShown(gallery, more);
   };
 }
 const showCommanderList = commanderGallery($("commanders"), $("more-commanders"));
@@ -1983,16 +2001,26 @@ function showRows(list, more, rows, test = null) {
   more.onclick();
 }
 const joined = (items, by = "+") => items.flatMap((x, i) => (i ? [el("span", { className: "plus", textContent: by }), x] : [x]));
-// A small card image that opens the card, with a caption under it (optional)
+// A small card image that opens the card, with a caption under it (optional). Looked up once near the
+// screen: lists make their rows (and so these) ahead of showing them, and a hidden section's aren't near it
+const lookUps = new WeakMap();
+const nearScreen = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    nearScreen.unobserve(e.target);
+    lookUps.get(e.target)();
+  }
+}, { rootMargin: "600px" });
 function miniCard(card, caption = "", className = "") {
   const img = cardImg("");
   const tile = el("button", { type: "button", className: `card mini ${className}` }, el("span", { className: "card-art" }, img),
     ...(caption ? [el("span", { className: "card-meta", textContent: caption })] : []));
-  cardInfo(card).then(info => {
+  lookUps.set(tile, () => cardInfo(card).then(info => {
     img.alt = tile.title = info.name;
     img.src = imageUrl(info.id);
     tile.onclick = () => openCard(info.id, card);
-  });
+  }));
+  nearScreen.observe(tile);
   return tile;
 }
 // A row for a group of combos (see groupCombos): its cards, the one that differs as choices (each with
@@ -3469,13 +3497,16 @@ async function showTrends() {
     showTrendNew(cards.popular.filter(x => isNew(released, x.card)).slice(0, MAX_TRENDING)
       .map(x => pick(x, played(x.decks, x.share))));
 
-    // Combos: over the decks of the color identities kept (the other filters don't narrow them)
+    // Combos: over the decks of the color identities kept (the other filters don't narrow them), once
+    // their section shows: they're another 150 KB
+    $("rising-combos-panel").hidden = !days;
+    whenShown($("trends-page").querySelector('[data-view="combos"]'), () => drawCombos(asked, f, scope, days));
+  }
+  async function drawCombos(asked, { active }, scope, days) {
     trendCombos ??= getJson("decks/trend-combos.json").catch(() => null);
     const { names: deckNames } = await loadDeckData();
     const comboData = await trendCombos;
-    if (asked !== shownFor) return;
-    $("trends-page").querySelector('[data-view="combos"]').dataset.empty = comboData ? "" : "1";
-    if (!comboData) return;
+    if (asked !== shownFor || !comboData) return;
     const combos = trendingCombos(comboData, active ? new Set(scope.map(c => c.identity)) : null, w);
     const these = days ? `the decks made in the last ${days} days` : "all these decks";
     $("trend-combos-note").hidden = !active;
@@ -3489,7 +3520,6 @@ async function showTrends() {
       row.more = [["Commanders playing it", () => comboCommanders(first.index, trends, deckNames)]];
       return row;
     });
-    $("rising-combos-panel").hidden = !days;
     $("trend-rising-combos-lede").textContent = `Combos ${these} play more often than these decks do overall, from a few `
       + "decks up counting for more.";
     showRows($("trend-rising-combos"), $("more-trend-rising-combos"), rows(combos.rising.slice(0, MAX_TRENDING),

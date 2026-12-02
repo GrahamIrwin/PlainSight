@@ -225,7 +225,10 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    the details under "How these are worked out" at the bottom (`pageSections()`): Prices, a
    commander's page, Trends (commanders, cards), Tournaments (commanders, pilots, cards) and a
    deck's recommendations (against a list, cards to add and cut, lands, combos, packages, tournament check, similar
-   decks, what it's worth). A section with nothing to show has no button.
+   decks, what it's worth). A section with nothing to show has no button. A hidden section's
+   galleries look up and draw their cards when it's first shown (`whenShown()`), and the small card
+   tiles in lists (combos, packages) once they're near the screen, so a page loads what it shows:
+   Trends' first view is 49 requests, not 157.
    **Price tags read the same everywhere** (`priceTag()`): the price now, its change (green up, red
    down), and under it the printing (set, foil) and what it cost then, saying when ("$80.96 30 days
    ago", "before the reprint"); a change in how often a card is played names its period too.
