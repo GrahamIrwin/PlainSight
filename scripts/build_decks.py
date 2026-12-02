@@ -113,7 +113,7 @@ def slim_deck(deck):
     """Just what similarity needs: commanders and mainboard cards, by Scryfall oracle id.
     Returns None for decks that aren't a usable Commander deck."""
     in_deck = {c["name"]: c.get("includedInDeck", True) for c in deck.get("categories") or []}
-    commanders, cards = [], {}
+    commanders, cards = set(), {}  # a set: a list can name its commander twice (two printings)
     for entry in deck.get("cards") or []:
         categories = entry.get("categories") or []
         # A card's first category decides where it is (Maybeboard and Sideboard aren't in the deck)
@@ -123,7 +123,7 @@ def slim_deck(deck):
         if not oracle.get("uid") or entry.get("quantity", 1) < 1:  # (a list can say 0 copies)
             continue
         if "Commander" in categories:
-            commanders.append(oracle["uid"])
+            commanders.add(oracle["uid"])
         cards[oracle["uid"]] = cards.get(oracle["uid"], 0) + entry.get("quantity", 1)
     if not 1 <= len(commanders) <= 2 or not MIN_CARDS <= sum(cards.values()) <= MAX_CARDS:
         return None

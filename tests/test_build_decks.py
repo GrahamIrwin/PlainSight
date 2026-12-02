@@ -44,6 +44,8 @@ assert deck["commanders"] == ["cmdr"] and "maybe" not in deck["cards"], deck
 assert sum(deck["cards"].values()) == 100 and deck["cards"]["island"] == 2 and deck["updated"] == "2026-09-30"
 assert slim_deck({**archidekt, "cards": archidekt["cards"][:50]}) is None  # incomplete
 assert slim_deck({**archidekt, "cards": archidekt["cards"][1:]}) is None  # no commander
+twice = slim_deck({**archidekt, "cards": [entry("cmdr", ["Commander"])] + archidekt["cards"][:-1]})
+assert twice["commanders"] == ["cmdr"] and twice["cards"]["cmdr"] == 2  # its commander listed twice (two printings)
 assert "zero" not in slim_deck({**archidekt, "cards": archidekt["cards"] + [entry("zero", ["Ramp"], 0)]})["cards"]
 
 
