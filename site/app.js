@@ -61,7 +61,9 @@ const getAliases = () => (aliasData ??= getJson("index/aliases.json").catch(() =
 async function getJson(url) {
   const res = await fetch(url, { cache: /^https?:/.test(url) ? "default" : "no-cache" });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  // Deploys gzip the deck files, names unchanged, to fit Pages' 1 GB (deploy.yml); JSON never starts with byte 0x1f
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return new Response(bytes[0] === 0x1f ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes).json();
 }
 
 const imageUrl = (id, face = "front") => `https://cards.scryfall.io/normal/${face}/${id[0]}/${id[1]}/${id}.jpg`;

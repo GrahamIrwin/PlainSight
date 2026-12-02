@@ -119,6 +119,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      partner pair) with its newest 10,000 decks. Each deck is stored as positions
      in that commander's list of cards, most played first, gap-encoded like the
      card index, which comes to about 100 bytes per deck over the wire.
+     Deploys gzip every file in `site/decks/` (names unchanged), which takes it to about a third:
+     Pages holds 1 GB a site and these are most of it. `getJson()` in `site/app.js` unzips any
+     file that starts gzip's way, so local builds stay plain JSON.
      It also counts the decks made each month over all of the commander's decks, not just the
      10,000 kept (`months`).
      `index.json` lists every commander and its deck count. Nearly every page reads it, so it's

@@ -50,6 +50,9 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+      # Pages holds 1 GB a site, and the deck files are most of it: gzipped, about a third the size. They
+      # keep their names, and getJson (site/app.js) unzips them. Local builds stay plain JSON
+      - run: python3 -c "import gzip, pathlib; [p.write_bytes(gzip.compress(p.read_bytes(), 6, mtime=0)) for p in pathlib.Path('site/decks').rglob('*.json')]"
       # Pages deploys a commit once: deploying it again (the crawl's deploys, the weekly one, Run
       # workflow) reports success and changes nothing. So each deploy is of a commit of its own, this
       # one's files in a new commit on top of it that no branch points to (Pages takes any commit the
