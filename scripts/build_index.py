@@ -260,7 +260,7 @@ def load_printings():
 #   s/<set>.json   the cards printed in each set (numbered as in meta's sets), fetched to filter by set
 # Cards are in popularity order (EDHREC rank), so the top results sit in the first chunks.
 OUT_DIR = os.path.join(ROOT, "site", "index")
-CHUNK = 256
+CHUNK = 64  # a page's cards are spread out (by popularity), so small chunks waste less
 FILTER_TYPES = [t for t in TYPES if t != "Legendary"]
 NO_PRICE = -1
 EPOCH, NO_DATE = date(1993, 1, 1), -1

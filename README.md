@@ -54,8 +54,13 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    - `meta.json`: the terms, card counts and tag aliases (for parsing queries)
    - `columns.json`: per-card colors, types (and the one it is listed under: front face, lands first), mana value, formats and price (for filters)
    - `t/<term>.json`: which cards have each term (only the query's terms are fetched)
-   - `c/<chunk>.json`: names and image ids, 256 cards each; cards are in
-     popularity order, so top results come from the first few chunks
+   - `c/<chunk>.json`: names and image ids, 64 cards each; cards are in
+     popularity order, so top results come from the first few chunks. A page's cards are spread
+     out (a commander's page looks up about 200 in 40-odd chunks), so small chunks waste less:
+     about half the bytes of 256-card chunks, for nearly twice the (small) requests
+   - The site's own files are fetched with the deploy's version in their address (`?v=`, taken
+     from `app.js`'s), and from then on read from the browser's cache on every page until the
+     next deploy, without a round trip to check them
    - `names.json`, `released.json`: names and first-release dates, only fetched
      for card-name searches and the name/date sorts
    - `aliases.json`: other names cards are printed under (Universes Beyond's: Glittering

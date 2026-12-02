@@ -12,7 +12,7 @@ import {
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
-const CHUNK = 256; // cards per index/c/<chunk>.json (CHUNK in build_index.py)
+const CHUNK = 64; // cards per index/c/<chunk>.json (CHUNK in build_index.py)
 const COLOR_NAMES = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green" };
 // Searches that show off what the engine understands; the search box placeholder picks from these
 const EXAMPLES = [
@@ -52,14 +52,17 @@ const chipRow = (box, options, current, pick) => box.replaceChildren(...options.
 // A button's label with its count beside it, smaller ("Rising 31")
 const withCount = (label, n) => [label, el("small", { textContent: n.toLocaleString() })];
 
-// The site's own data files are checked with the server before a cached copy is used (an
-// unchanged file is a quick "304 Not Modified"): after a rebuild, a stale deck file read with a
-// fresh card index would show the wrong cards
+// The site's own data files carry the deploy's version (deploy.yml puts it on this script's address),
+// so a file is fetched once per deploy and then read from the browser's cache on any page, without
+// asking the server again; a new deploy's are new addresses, so a stale deck file is never read with
+// a fresh card index (which would show the wrong cards). Unversioned (serve.py): checked every time
+const VERSION = new URL(import.meta.url).searchParams.get("v");
 // Other names cards are printed under ([[name, card]]); none if the file's missing
 let aliasData;
 const getAliases = () => (aliasData ??= getJson("index/aliases.json").catch(() => []));
 async function getJson(url) {
-  const res = await fetch(url, { cache: /^https?:/.test(url) ? "default" : "no-cache" });
+  const own = !/^https?:/.test(url);
+  const res = await fetch(own && VERSION ? `${url}?v=${VERSION}` : url, { cache: !own ? "default" : VERSION ? "force-cache" : "no-cache" });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   // Deploys gzip the deck files, names unchanged, to fit Pages' 1 GB (deploy.yml); JSON never starts with byte 0x1f
   const bytes = new Uint8Array(await res.arrayBuffer());
