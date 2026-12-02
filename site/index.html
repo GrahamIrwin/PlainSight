@@ -309,12 +309,12 @@
     .card-art {
       position: relative; aspect-ratio: 488 / 680; overflow: hidden; border-radius: 4.75% / 3.4%;
       background: linear-gradient(110deg, var(--paper-2) 30%, var(--paper-3) 50%, var(--paper-2) 70%) 0 0 / 300% 100%;
-      animation: shimmer 1.6s linear infinite;
       box-shadow: 0 1px 1px rgb(0 0 0 / .25), 0 8px 16px -8px rgb(0 0 0 / .5);
       transition: transform .25s ease, box-shadow .25s ease;
     }
     .card-art img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
     .card-art img.loaded { opacity: 1; }
+    .card-art.near { animation: shimmer 1.6s linear infinite; } /* on screen (cardImg in app.js) */
     .card-art:has(img.loaded) { animation: none; }
     .card:hover .card-art, .card:focus-visible .card-art {
       transform: translateY(-4px); box-shadow: 0 2px 3px rgb(0 0 0 / .25), 0 18px 28px -12px rgb(0 0 0 / .6);

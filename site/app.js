@@ -314,14 +314,29 @@ function withFlip(tile, img, { id, back }) {
   return el("div", { className: "flip-wrap" }, tile, flip);
 }
 
+// A card's image, loaded once near the screen, its placeholder shimmering only while on screen: a
+// shimmer apiece on a page of tiles costs a phone a style update every frame, and offscreen ones
+// aren't loading anyway
+const onScreen = new IntersectionObserver(entries => {
+  for (const e of entries) e.target.parentElement?.classList.toggle("near", e.isIntersecting);
+});
+function cardImg(alt) {
+  const img = el("img", { alt, loading: "lazy", decoding: "async" });
+  img.onload = () => {
+    img.classList.add("loaded");
+    onScreen.unobserve(img);
+  };
+  onScreen.observe(img);
+  return img;
+}
+
 // A card in a results gallery: image, name, price, a detail line and an optional bar (0 to 1)
 // extra: a tone for the detail ("up" or "down"), faint (too little to go on), a note under it,
 // a printing's own price (US cents) in place of the card's cheapest, and whether it's the foil
 function cardTile(card, info, detail, bar, i, { tone, faint, note, price: own, foil: isFoil } = {}) {
   const { name, id } = info;
   const price = own ?? index.columns.price[card];
-  const img = el("img", { alt: name, loading: "lazy", decoding: "async" });
-  img.onload = () => img.classList.add("loaded");
+  const img = cardImg(name);
   img.src = imageUrl(id);
   const tile = el("button", { className: "card", type: "button", onclick: () => openCard(id, card, isFoil) },
     el("span", { className: "card-art" + (isFoil ? " foil-shimmer" : "") }, img),
@@ -1861,8 +1876,7 @@ function commanderGallery(gallery, moreButton) {
     if (current !== list) return; // shown another list while loading
     gallery.append(...page.map((c, i) => {
       const imgs = infos[i].map(info => {
-        const img = el("img", { alt: "", loading: "lazy", decoding: "async" });
-        img.onload = () => img.classList.add("loaded");
+        const img = cardImg("");
         img.src = imageUrl(info.id);
         return img;
       });
@@ -1966,8 +1980,7 @@ function showRows(list, more, rows, test = null) {
 const joined = (items, by = "+") => items.flatMap((x, i) => (i ? [el("span", { className: "plus", textContent: by }), x] : [x]));
 // A small card image that opens the card, with a caption under it (optional)
 function miniCard(card, caption = "", className = "") {
-  const img = el("img", { alt: "", loading: "lazy", decoding: "async" });
-  img.onload = () => img.classList.add("loaded");
+  const img = cardImg("");
   const tile = el("button", { type: "button", className: `card mini ${className}` }, el("span", { className: "card-art" }, img),
     ...(caption ? [el("span", { className: "card-meta", textContent: caption })] : []));
   cardInfo(card).then(info => {
