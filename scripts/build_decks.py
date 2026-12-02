@@ -1089,6 +1089,18 @@ def pilot_histories(results, cards, standings=None):
     return out
 
 
+def one_name(results):
+    """results (copied), with each pilot under the newest name they played under on every entry: an entry
+    keeps the name it was entered with, and some pilots change theirs ("Rob King" to "Rob King [DAWG]")"""
+    names = {}
+    for t in sorted(results.values(), key=lambda t: t["date"]):
+        for e in t["entries"]:
+            if len(e) > 8 and e[7] and e[8]:
+                names[e[7]] = e[8]
+    return {i: {**t, "entries": [[*e[:8], names.get(e[7], e[8]), *e[9:]] if len(e) > 8 and e[7] else e
+                                 for e in t["entries"]]} for i, t in results.items()}
+
+
 def pilot_index(histories):
     """results/pilots.json: every pilot in pilot_histories(), [pilot, name, tournament decks, then each
     commander file name they played and how many decks of it, most first], the most decks first"""
@@ -1335,7 +1347,7 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
         shutil.rmtree(out_dir)
     # The last RESULT_DAYS days' tournaments: results.jsonl.gz keeps older ones too
     oldest = (today - timedelta(RESULT_DAYS)).isoformat()
-    results = {i: t for i, t in (results or {}).items() if t["date"] >= oldest}
+    results = one_name({i: t for i, t in (results or {}).items() if t["date"] >= oldest})
     standings = tournament_stats(results, cards, today)
     os.makedirs(os.path.join(out_dir, "results"))
     if standings:

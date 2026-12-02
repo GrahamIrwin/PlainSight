@@ -233,6 +233,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sorted(histories) == [7, 8] and histories[7][0] == "Ann" and histories[7][2] == "tdA"  # her TopDeck profile
     # Finding pilots by name or commander: Ann's 2 decks, 1 of them Lead's (the other's commander is unknown)
     assert build_decks.pilot_index(histories) == [[7, "Ann", 2, "0", 1], [8, "Bo", 1, "0", 1]]
+    # A pilot who changed their name is under the newest one everywhere; unknown pilots and old entries are left be
+    renamed = {**events, 0: tournament(0, "2025-12-01", 0, [["Lead", 2, 3, 2, 0, "link0", ["Bolt"], 7, "Annie"],
+                                                             ["Lead", 5, 2, 3, 0, "", ["Bolt"], 0, "Who"]])}
+    one = build_decks.one_name(renamed)
+    assert [e[8] for e in one[0]["entries"]] == ["Ann", "Who"] and one[2] == events[2]
+    assert renamed[0]["entries"][0][8] == "Annie"  # a copy: results.jsonl.gz's records are left as they are
+    assert build_decks.tournament_stats(one, named, date(2026, 10, 4))["0"]["top"][-1][9] == "Ann"
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],
                                ["2026-09-30", "Event 1", 40, 4, 3, 3, 3, 0, "", "Unknown", "", -1]], histories[7]
