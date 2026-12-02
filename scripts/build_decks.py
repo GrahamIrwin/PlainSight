@@ -41,6 +41,7 @@ COMMANDER_FORMAT = 3  # Archidekt's deckFormat id for Commander / EDH
 DELAY = 1.0  # seconds between requests; Archidekt is a small team, so crawl politely
 MIN_CARDS, MAX_CARDS = 95, 105  # roughly complete 100-card decks
 MAX_PAGES = 50  # the search API stops returning results after ~50 pages
+COVERED = 50  # decks a commander should have: one with fewer is looked for again every day
 MOX_PAGES = 100  # Moxfield's search stops at 10,000 decks: 100 pages of 100
 STATE = "crawl_state.json"  # when each commander was last crawled, so crawls take turns
 # (Moxfield's turns are "moxfield:<commander>"). A deck's id says where it's from: Archidekt's are
@@ -493,16 +494,40 @@ def card_names(oracle_file="oracle_cards.jsonl.gz"):
         return {c["oracle_id"]: c["name"] for c in map(json.loads, f) if c.get("oracle_id")}
 
 
-def top_commanders(n, oracle_file="oracle_cards.jsonl.gz"):
-    """(oracle id, name) of the n most played cards that can lead a Commander deck (None: all), by EDHREC rank."""
+def top_commanders(n, oracle_file="oracle_cards.jsonl.gz", ranked=True):
+    """(oracle id, name) of the n most played cards that can lead a Commander deck (None: all), by EDHREC rank.
+    ranked=False: the ones with no rank yet too (a new set's), last."""
     def can_lead(c):
         front = c.get("type_line", "").split(" // ")[0]
         text = c.get("oracle_text") or " ".join(f.get("oracle_text", "") for f in c.get("card_faces") or [])
-        return c.get("edhrec_rank") and c.get("legalities", {}).get("commander") == "legal" and (
+        return (c.get("edhrec_rank") or not ranked) and c.get("legalities", {}).get("commander") == "legal" and (
             ("Legendary" in front and "Creature" in front) or "can be your commander" in text)
     with gzip.open(oracle_file, "rt", encoding="utf-8") as f:
-        cards = sorted((c for c in map(json.loads, f) if can_lead(c)), key=lambda c: c["edhrec_rank"])
+        cards = sorted((c for c in map(json.loads, f) if can_lead(c)), key=lambda c: c.get("edhrec_rank") or float("inf"))
     return [(c["oracle_id"], c["name"]) for c in cards[:n]]
+
+
+def first_printed(printings_file="default_cards.jsonl.gz"):
+    """{oracle id: when its first paper printing came out} (from build_index.py's default_cards)"""
+    first = {}
+    with gzip.open(printings_file, "rt", encoding="utf-8") as f:
+        for c in map(json.loads, filter(str.strip, f)):
+            oracle_id = c.get("oracle_id") or (c.get("card_faces") or [{}])[0].get("oracle_id")
+            if oracle_id and c.get("released_at") and not c.get("digital"):
+                first[oracle_id] = min(first.get(oracle_id, "~"), c["released_at"])
+    return first
+
+
+def crawl_order(decks, crawled, first, today):
+    """The commanders to crawl, in turn (names): decks: {name: decks of it}; crawled(name): when it was
+    last crawled on this site ("": never); first: {name: first printed} of the cards that can lead a
+    deck (others are in decks as old decks' commanders). First every one with fewer than COVERED
+    decks not crawled today, oldest first: new ones' decks keep coming, and for one that has every
+    deck the site has, a search that finds nothing new is quick. Then the rest, crawled longest ago
+    first, oldest first among those."""
+    under = sorted((c for c in decks if c in first and decks[c] < COVERED and crawled(c) < today), key=lambda c: (first[c], c))
+    rest = sorted(set(decks) - set(under), key=lambda c: (crawled(c), first.get(c, "~"), c))
+    return under + rest
 
 
 def duration(seconds):
@@ -578,8 +603,8 @@ def share(state, state_path=STATE, results_path=RESULTS):
 def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_path=STATE, site="archidekt",
           bracket=None):
     """First the decks updated most recently on `site` (new decks, and new versions of ones we have),
-    then up to per_commander more decks for each commander: commanders never crawled there first
-    (most common in the corpus first), then the ones crawled longest ago, until `hours` run out.
+    then up to per_commander more decks for each commander in crawl_order's turn (every one with
+    fewer than COVERED decks, every day, oldest first), until `hours` run out.
     With `top`: instead, the `top` most played commanders, each topped up to per_commander of the
     site's decks, several at once (as fast as DELAY allows). With `bracket`: only decks their
     builders gave that bracket. Decks go to decks-new.jsonl.gz (see compact)."""
@@ -604,6 +629,7 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
         with open(state_path, encoding="utf-8") as f:
             state = json.load(f)
     names = card_names() if os.path.exists("oracle_cards.jsonl.gz") else {}  # from build_index.py
+    today, first = date.today().isoformat(), {}
     if only and names:
         only = full_names(only, names)
     start, before = time.time(), len(corpus)
@@ -695,14 +721,17 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
                 print(f"Recently updated decks on {site.capitalize()}:", flush=True)
                 print(f"Recently updated: +{fetch(search(), float('inf'))} decks ({progress()})\n", flush=True)
             done = set()
-            leaders = top_commanders(None) if names else []
+            leaders = top_commanders(None, ranked=False) if names else []
+            if leaders and not top and not only and per_commander:
+                printed = first_printed() if os.path.exists("default_cards.jsonl.gz") else {}
+                first = {name: printed.get(o, "~") for o, name in leaders}
             while not top and per_commander and time.time() < deadline:
                 if only:
                     queue = [c for c in only if c not in done]
                 else:  # recounted each time: crawling one commander turns up decks for others
                     by_lead = Counter(names[o] for d in corpus.values() if not d.removed for o in d.commanders if o in names)
                     by_lead.update({name: 0 for _, name in leaders})  # and commanders with no decks yet
-                    queue = sorted((c for c in by_lead if c not in done), key=lambda c: (state.get(turn(c), ""), -by_lead[c]))
+                    queue = [c for c in crawl_order(by_lead, lambda c: state.get(turn(c), ""), first, today) if c not in done]
                 if not queue:
                     break
                 commander = queue[0]

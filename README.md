@@ -107,7 +107,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    - `build_decks.py crawl` downloads decks through Archidekt's API (one request a
      second) into the deck corpus (see [The deck corpus](#the-deck-corpus)): each deck's
      commanders and cards. It takes the recently updated decks first, then takes turns
-     through every commander, least recently crawled first (ones it has no decks for too).
+     through every card that can lead a deck (a new set's too, before EDHREC ranks them): every day
+     each one with fewer than 50 decks, oldest printing first (new commanders' decks keep coming, and
+     a search that finds nothing new is quick), then the rest, least recently crawled first.
      `--site moxfield` does the same on Moxfield, whose search finds a commander
      by its own card id (looked up by name) and stops at 10,000 decks, and whose
      decks list printings (turned into oracle ids with Scryfall's

@@ -375,6 +375,14 @@ with tempfile.TemporaryDirectory() as tmp:
     with gzip.open("oracle_cards.jsonl.gz", "wt", encoding="utf-8") as f:
         f.writelines(json.dumps(c) + "\n" for c in oracle)
     assert build_decks.top_commanders(10) == [("A", "A"), ("B", "B // B2"), ("D", "D")]
+    assert build_decks.top_commanders(None, ranked=False)[-1] == ("E", "E")  # a new card: no rank yet
+
+    # The daily crawl's turns: under COVERED decks first, every day, oldest first; then the rest, crawled
+    # longest ago first (oldest first on a tie). "Old" led old decks but can't lead one now
+    decks = {"A": 900, "B": 3, "D": 49, "E": 0, "F": 80, "Old": 2}
+    crawled = {"A": "2026-11-01", "B": "2026-11-30", "D": "2026-12-01", "E": "", "F": "2026-11-01", "Old": ""}.get
+    first = {"A": "1994-04-01", "B": "2020-01-01", "D": "1995-01-01", "E": "2026-11-20", "F": "1993-08-05"}
+    assert build_decks.crawl_order(decks, crawled, first, "2026-12-01") == ["B", "E", "Old", "F", "A", "D"]
     # --only: any case, and a double-faced card by its front face
     assert build_decks.full_names(["a", "B"], {c["oracle_id"]: c["name"] for c in oracle}) == ["A", "B // B2"]
     assert build_decks.full_names(["r"], {"x": "R // R", "y": "R // R2"}) == ["R // R2"]  # not the reversible printing
