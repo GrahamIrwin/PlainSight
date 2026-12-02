@@ -214,7 +214,13 @@ export function findBuilds(shard, { ignore = new Set(), seed = 1 } = {}) {
   const rare = Math.max(2, 0.02 * n);
   const idf = Float64Array.from(plays, (c, p) => (c >= rare && !ignore.has(p) ? Math.log(n / c) : 0));
   const norm = decks.map(d => Math.sqrt(d.cards.reduce((s, p) => s + idf[p] ** 2, 0)) || 1);
-  const sim = (d, c) => decks[d].cards.reduce((s, p) => s + idf[p] * c[p], 0) / norm[d];
+  // Run millions of times for a big commander, so a plain loop (same sum, same order as a reduce)
+  const sim = (d, c) => {
+    const cards = decks[d].cards;
+    let s = 0;
+    for (let j = 0; j < cards.length; j++) s += idf[cards[j]] * c[cards[j]];
+    return s / norm[d];
+  };
   const center = members => {
     const c = new Float64Array(plays.length);
     for (const d of members) for (const p of decks[d].cards) c[p] += idf[p] / norm[d];
@@ -233,8 +239,15 @@ export function findBuilds(shard, { ignore = new Set(), seed = 1 } = {}) {
   let groups;
   const settle = () => {
     for (let round = 0; round < 30; round++) {
-      const near = decks.map((_, d) => centers.reduce((best, c, i) => (sim(d, c) > sim(d, centers[best]) ? i : best), 0));
-      const next = centers.map((_, i) => near.flatMap((g, d) => (g === i ? [d] : [])));
+      const next = centers.map(() => []);
+      decks.forEach((_, d) => { // to the nearest center, the first on a tie
+        let best = 0, most = -Infinity;
+        centers.forEach((c, i) => {
+          const s = sim(d, c);
+          if (s > most) [best, most] = [i, s];
+        });
+        next[best].push(d);
+      });
       const same = groups && next.every((g, i) => g.length === groups[i].length && g.every((d, j) => d === groups[i][j]));
       groups = next;
       if (same) break;
@@ -433,9 +446,12 @@ export function findPackages(shard, { lands = new Set(), staples = new Set(), ph
     for (let j = 0; j < G; j++) if (size[j]) cov -= per[j * m + a] * per[j * m + b] / size[j];
     return cov / Math.sqrt(spread[a] * spread[b] || 1);
   };
+  // Every pair's link, worked out once: growing the packages below looks them up many times
+  const linked = new Float64Array(m * m);
+  const linkOf = (a, b) => (a < b ? linked[a * m + b] : linked[b * m + a]);
   const pairs = [];
   for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) {
-    const s = link(a, b);
+    const s = (linked[a * m + b] = link(a, b));
     if (s >= phi && !lands.has(picked[a]) && !lands.has(picked[b])) pairs.push([s, a, b]);
   }
   pairs.sort((x, y) => y[0] - x[0]);
@@ -448,7 +464,7 @@ export function findPackages(shard, { lands = new Set(), staples = new Set(), ph
       let best = -1, bestLink = phi;
       for (let c = 0; c < m; c++) {
         if (members.includes(c)) continue;
-        const weakest = Math.min(...members.map(x => link(x, c)));
+        const weakest = Math.min(...members.map(x => linkOf(x, c)));
         if (weakest >= bestLink) [best, bestLink] = [c, weakest];
       }
       if (best < 0) break;

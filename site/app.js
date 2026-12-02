@@ -3285,7 +3285,9 @@ const NEW_DAYS = 120; // a card first printed this recently is new
 const MAX_TRENDING = 300;
 const percent = x => `${Math.round(x * 100)}%`;
 // "15% play it (13 decks)": the share of decks that play a card, and how many that is
-const played = (decks, share) => `${percent(share)} play it (${decks.toLocaleString()} ${decks === 1 ? "deck" : "decks"})`;
+// (toLocaleString's format, from one formatter: making one a call is slow, and pages show thousands)
+const thousands = new Intl.NumberFormat().format;
+const played = (decks, share) => `${percent(share)} play it (${thousands(decks)} ${decks === 1 ? "deck" : "decks"})`;
 let releasedPromise; // index/released.json: first release, in days since 1993-01-01
 const getReleased = () => (releasedPromise ??= getJson("index/released.json"));
 const today = Math.floor((Date.now() - Date.UTC(1993, 0, 1)) / 864e5);
