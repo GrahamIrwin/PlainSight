@@ -283,7 +283,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    (`?commander=…&build=…&bracket=5`), so a view is a link to share.
    `build_decks.py crawl --bracket 5` fetches just one bracket's decks.
 
-   **Alike commanders** (`view=alike`), for a commander with 50 decks or more: the 12 commanders whose decks
+   **Alike commanders** (`view=alike`), for a commander with 10 decks or more: the 12 commanders whose decks
    play the most of the same cards, each with how alike they are and the cards both play that count the most
    (Derevi, Empyrial Tactician: Thrasios & Bruse Tarl 66%, Chulane 53%, Atraxa, Grand Unifier 52%, all playing Noble
    Hierarch). A card leads one of them at most, or Thrasios's dozen partners would fill every cEDH commander's list.
@@ -291,6 +291,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    its decks play, weighted by that share and by how few commanders' decks play each (IDF, so Sol Ring counts for
    almost nothing), and two are as alike as the cosine between them, as decks are compared on Deck
    recommendations. Each commander's file keeps its list (`alike`). Partners are commanders of their own here.
+   A commander with 10 to 49 decks (894 of them, mostly new) gets a first guess, saying so: its few decks are
+   matched with the commanders with 50 or more, which alone weigh the cards. On Deck recommendations, a deck
+   whose commander has fewer than 50 decks gets those commanders first among the others to compare with.
 
    A card's details link to its commander page, if it has one, and to its
    page in commander decks (`?card=<number>`): the commanders whose decks

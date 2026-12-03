@@ -568,4 +568,9 @@ assert "C" not in alike and alike["B"][0][0] == "A"
 alike = build_decks.commanders_alike({"A": {1: 0.9, 2: 0.5}, "B-D": {1: 0.9, 2: 0.4}, "D-E": {1: 0.8, 2: 0.5},
                                       "F": {1: 0.9, 2: 0.3, 5: 0.2}, "G": {6: 0.9}})
 assert [k for k, *_ in alike["A"]] == ["D-E", "F"], alike["A"]
+# A commander with fewer decks is compared with the others (not they with it), its cards weighed as theirs are
+alike = build_decks.commanders_alike({"A": {1: 0.9, 2: 0.5}, "B": {3: 0.9}, "C": {1: 0.2, 3: 0.2, 4: 0.9}},
+                                     newer={"N": {1: 0.8, 2: 0.6, 7: 0.3}, "O": {8: 0.9}})
+assert alike["N"][0][0] == "A" and alike["N"][0][2] == [2, 1] and "O" not in alike  # card 2: fewer commanders play it
+assert all(k != "N" for rows in alike.values() for k, *_ in rows)
 print("ok")

@@ -1446,6 +1446,8 @@ async function findSimilar(key) {
     note("No commander found in your list. Mark it with *CMDR* to compare with its decks.");
   } else if (guessed && key === ownKey) {
     note("Guessed your commander. Mark it with *CMDR* if that's wrong.");
+  } else if (key === ownKey && count < ALIKE_DECKS && shard.alike.length) {
+    note(`Only ${decksText(count)} with ${lead} yet: “Decks like yours with other commanders” starts with the most alike, with more decks to compare with.`);
   }
   if (parsed.unknown.length) {
     summary.push(el("span", { className: "muted", title: parsed.unknown.join("\n"),
@@ -1633,6 +1635,11 @@ async function findSimilar(key) {
   // Other commanders, to compare with their decks instead
   const others = closest.filter(c => c.key !== key);
   if (files.has(ownKey) && key !== ownKey) others.unshift({ key: ownKey, decks: decks.commanders.find(c => c[0] === ownKey)[1] });
+  // With few decks of its own to go on, the commanders most alike its come first, with more decks to compare with
+  if (key === ownKey && count < ALIKE_DECKS && shard.alike.length) {
+    const alike = shard.alike.slice(0, 4).map(([k]) => ({ key: k, decks: decks.commanders.find(c => c[0] === k)?.[1] ?? 0 }));
+    others.splice(0, others.length, ...alike, ...others.filter(c => !alike.some(a => a.key === c.key)));
+  }
   $("others-section").hidden = !others.length;
   $("others").replaceChildren(...others.slice(0, 8).map(c => el("button", {
     type: "button", className: "term", onclick: () => findSimilar(c.key).then(() => $("deck-results").scrollIntoView()),
@@ -1807,6 +1814,7 @@ const PAGE_COMMANDERS = 30;
 const SIGNATURE_SHOWN = 60;
 const PAGE_LISTS = 20;
 const MIN_AVERAGE_DECKS = 10; // tournament decks (or top cuts) for an average of them
+const ALIKE_DECKS = 50; // as build_decks.py: a commander with fewer has its alike commanders as a first guess
 const BRACKETS = ["Any", "1 Exhibition", "2 Core", "3 Upgraded", "4 Optimized", "5 cEDH"];
 const BASIC_OF = { W: "Plains", U: "Island", B: "Swamp", R: "Mountain", G: "Forest" };
 const commanderMessage = text => {
@@ -2429,6 +2437,8 @@ async function showCommander(key) {
     ["combos", "Combos & packages"], ...(shard.alike.length ? [["alike", "Alike commanders"]] : []),
     ["average", "Average deck"], ["decklists", "Decklists"]];
   const deckCount = new Map(decks.commanders);
+  $("alike-lede").textContent = "The commanders whose decks play the most of the same cards, and the cards that make them alike."
+    + (entry[1] < ALIKE_DECKS ? ` With ${decksText(entry[1])} of its own, a first guess: from the commanders with ${ALIKE_DECKS} or more.` : "");
   showAlike(shard.alike.map(([other, pct, why]) => ({ key: other, name: commanderNames(other, names),
     detail: [`${pct}% alike · ${decksText(deckCount.get(other) ?? 0)}`, `Both play ${why.map(c => names[c]).join(", ")}`] })));
   let view = views.some(([v]) => v === params.get("view")) ? params.get("view")
