@@ -1156,6 +1156,33 @@ def base_name(name):
     return " ".join(re.sub(r"[^\w\s]", " ", name).split())
 
 
+TWICE_FIXED = "2026-12-03"  # decks updated since are read with their commander once (slim_deck)
+UNMATCHED_SHARE = 0.01  # of the card names in tournament decklists: more matching no card is a problem
+
+
+def data_checks(results, cards, repeated, twice):
+    """What a database's keys would refuse, checked on every build: [(fine, what was found)]. results: the
+    tournaments built from, as they came; repeated: decks found in more than one corpus file; twice: decks
+    updated since TWICE_FIXED that name their commander twice."""
+    standings = sum(len(t["entries"]) - len({e[1] for e in t["entries"]}) for t in results.values())
+    numbers = defaultdict(set)
+    for t in results.values():
+        for e in t["entries"]:
+            if len(e) > 9 and e[9] and e[7]:
+                numbers[e[9]].add(e[7])
+    shared = sum(len(ps) > 1 for ps in numbers.values())
+    number = card_numbers(cards)
+    written = [n for t in results.values() for e in t["entries"] for n in e[6]]
+    unmatched = Counter(n for n in written if n.lower() not in number)
+    share = sum(unmatched.values()) / max(len(written), 1)
+    return [(not repeated, f"{repeated:,} decks are in more than one corpus file"),
+            (not twice, f"{twice:,} decks updated since {TWICE_FIXED} name their commander twice"),
+            (not standings, f"{standings:,} tournament standings are repeated within their event"),
+            (not shared, f"{shared:,} TopDeck profiles are on more than one pilot number"),
+            (share <= UNMATCHED_SHARE, f"{share:.2%} of the card names in tournament decklists match no card "
+                                       f"({len(unmatched):,} names, most often {', '.join(n for n, _ in unmatched.most_common(3)) or 'none'})")]
+
+
 # A name TopDeck shows for a player who hid theirs: 600-odd accounts, so not one person
 HIDDEN_NAME = re.compile(r"^\s*(unknown|unkonwn)(\s+player)?\s*$", re.I)
 
@@ -1410,8 +1437,12 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
 
     everywhere, total, dated, known = Counter(), 0, [], []  # known: the first and last creation dates
     shares = {}  # each commander's cards, to find the commanders most alike (commanders_alike)
+    ids, repeated, twice = set(), 0, 0  # for data_checks
     for chunk in corpus():
         for d in chunk:
+            repeated += d["id"] in ids
+            ids.add(d["id"])
+            twice += len(set(d["commanders"])) < len(d["commanders"]) and d["updated"] >= TWICE_FIXED
             if d.get("created") and not d.get("removed"):
                 known = [min(known[0], d["created"]), max(known[1], d["created"])] if known else [d["created"]] * 2
                 if isinstance(d["id"], int):
@@ -1439,7 +1470,11 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
         shutil.rmtree(out_dir)
     # The last RESULT_DAYS days' tournaments: results.jsonl.gz keeps older ones too
     oldest = (today - timedelta(RESULT_DAYS)).isoformat()
-    results = one_name(one_pilot({i: t for i, t in (results or {}).items() if t["date"] >= oldest}))
+    results = {i: t for i, t in (results or {}).items() if t["date"] >= oldest}
+    for fine, found in data_checks(results, cards, repeated, twice):
+        print(f"Check: {found}" if fine else f"::warning::{found}", flush=True)  # a warning shows on the deploy's run
+    del ids
+    results = one_name(one_pilot(results))
     standings = tournament_stats(results, cards, today)
     os.makedirs(os.path.join(out_dir, "results"))
     if standings:

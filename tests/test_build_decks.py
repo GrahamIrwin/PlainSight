@@ -259,6 +259,14 @@ with tempfile.TemporaryDirectory() as tmp:
     hidden = build_decks.one_pilot({1: tournament(1, "2026-09-30", 0, [["Lead", 1, 3, 0, 0, "", ["Bolt"], 14, "Unknown Player", "tdE"],
                                                                      ["Lead", 2, 3, 0, 0, "", ["Bolt"], 15, "unkonwn", "tdF"]])})
     assert [e[7] for e in hidden[1]["entries"]] == [0, 0] and not build_decks.pilot_histories(hidden, named)
+    # The build's data checks: what a database's keys would refuse. Fine on good data (but for event 2's "Nope", a
+    # card name that matches no card); a standing twice in an event and one TopDeck profile on two pilot numbers aren't
+    assert [fine for fine, _ in build_decks.data_checks(events, named, 0, 0)] == [True] * 4 + [False]
+    bad = {1: tournament(1, "2026-09-30", 0, [["Lead", 1, 3, 0, 0, "", ["Bolt", "Nope"], 7, "Ann", "tdA"],
+                                              ["Lead", 1, 0, 3, 0, "", ["Bolt", "Nada"], 8, "Ann", "tdA"]])}
+    checks = build_decks.data_checks(bad, named, 2, 1)
+    assert [fine for fine, _ in checks] == [False] * 5, checks
+    assert checks[4][1].startswith("50.00% of the card names") and "Nope" in checks[4][1]
 
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],
