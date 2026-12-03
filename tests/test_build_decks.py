@@ -255,6 +255,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [e[7] for e in merged[2]["entries"]] == [7, 10, 11, 13] and merged[2]["entries"][0][8] == "Ann Lee [X]"
     assert split[2]["entries"][0][7] == 9  # a copy: results.jsonl.gz's records are left as they are
     assert sorted(build_decks.pilot_histories(merged, named)) == [7, 8, 10, 11, 12, 13]
+    # A hidden name ("Unknown Player", hundreds of accounts) is no one's: an unknown pilot, its deck still counted
+    hidden = build_decks.one_pilot({1: tournament(1, "2026-09-30", 0, [["Lead", 1, 3, 0, 0, "", ["Bolt"], 14, "Unknown Player", "tdE"],
+                                                                     ["Lead", 2, 3, 0, 0, "", ["Bolt"], 15, "unkonwn", "tdF"]])})
+    assert [e[7] for e in hidden[1]["entries"]] == [0, 0] and not build_decks.pilot_histories(hidden, named)
 
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],

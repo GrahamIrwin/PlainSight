@@ -1156,11 +1156,16 @@ def base_name(name):
     return " ".join(re.sub(r"[^\w\s]", " ", name).split())
 
 
+# A name TopDeck shows for a player who hid theirs: 600-odd accounts, so not one person
+HIDDEN_NAME = re.compile(r"^\s*(unknown|unkonwn)(\s+player)?\s*$", re.I)
+
+
 def one_pilot(results):
     """results (copied), with a pilot split over several numbers under one. Entries from before TopDeck profiles
     were kept often got a number each, so the one number with a profile takes those without one whose name
     (the newest, as one_name) is the same but for team tags and case, as long as no two of them were at one
-    event: one person can't sit twice. Two numbers with profiles are two accounts, maybe two people: left apart."""
+    event: one person can't sit twice. Two numbers with profiles are two accounts, maybe two people: left apart.
+    A pilot under a HIDDEN_NAME is an unknown one (0): their decks count, but not as anyone's."""
     names, profiled, events = {}, set(), defaultdict(set)
     for t in sorted(results.values(), key=lambda t: t["date"]):
         for e in t["entries"]:
@@ -1178,6 +1183,7 @@ def one_pilot(results):
         kept = [p for p in ps if p in profiled]
         if len(ps) > 1 and len(kept) == 1 and sum(map(len, (events[p] for p in ps))) == len(set().union(*(events[p] for p in ps))):
             into.update((p, kept[0]) for p in ps if p != kept[0])
+    into.update((p, 0) for p, name in names.items() if HIDDEN_NAME.match(name))
     return {i: {**t, "entries": [[*e[:7], into[e[7]], *e[8:]] if len(e) > 8 and e[7] in into else e
                                  for e in t["entries"]]} for i, t in results.items()}
 

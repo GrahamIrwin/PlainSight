@@ -395,6 +395,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      names match but for team tags and case ("Jake McMillan [BAD]", "jake mcmillan") and no two of them were
      at the same event: 866 numbers fold into others. Two numbers that both have a profile are two accounts,
      maybe two people, and stay apart. Each pilot shows under the newest name they played under (`one_name()`).
+     "Unknown Player" (and its typo "Unkonwn") is what TopDeck shows for a player who hid their name, on 600-odd
+     accounts, so those are unknown pilots: their decks count, but they're no one's in the rankings, the search
+     or a commander's pilots.
      `results.jsonl.gz` keeps the entries as they came.
    - `build_decks.py build` writes `results/<file name>.json` per commander:
      how many decks, games, wins and top cuts its decks had in each period,
