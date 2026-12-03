@@ -267,6 +267,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    general do (`buildTags`' scoring, against every deck instead of the
    commander's own), so Teysa is known for aristocrats even though all her
    builds are. Each links to Trends, filtered to commanders known for it.
+   Under its name, for a commander with tournament results, how often it leads a cEDH tournament deck against a
+   public one: "In 7.6% of the last year's cEDH tournament decks (5,475) and 0.20% of public decks (1,416): 38
+   times as common in tournaments" for Kinnan, from `results/index.json` and `index.json`, which the page loads anyway.
 
    ![Derevi, Empyrial Tactician's page: its builds and brackets, and the average deck of its top-cut tournament decks](docs/images/screenshot-commander.webp)
 
