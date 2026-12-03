@@ -125,8 +125,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    - Every build first checks the data for what a database's keys would refuse (`data_checks()`): a deck in two
      corpus files, a deck updated since the fix naming its commander twice, a standing twice in one event, a TopDeck
      profile on two pilot numbers, and more than 1% of tournament card names matching no card. Each prints a
-     `Check:` line, or a warning that shows on the deploy's run. They came from loading the data into SQLite
-     (`docs/database.pdf`), where keys found the first three kinds.
+     `Check:` line, or a warning that shows on the deploy's run. They're the keys of the data loaded into SQLite
+     (`docs/database.pdf`), which is where the commanders named twice turned up.
    - `build_decks.py build` writes `site/decks/`: one file per commander (or
      partner pair) with its newest 10,000 decks. Each deck is stored as positions
      in that commander's list of cards, most played first, gap-encoded like the

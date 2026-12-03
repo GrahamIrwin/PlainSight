@@ -2089,6 +2089,20 @@ async function showCommander(key) {
   $("commander-meta").textContent = [`${n.toLocaleString()} decks`, colors.map(c => COLOR_NAMES[c]).join(", ") || "Colorless",
     shard.price >= 0 && `typical deck ${money.formatUsd(shard.price / 100)}`, shard.bracket && `bracket ${shard.bracket}`]
     .filter(Boolean).join(" · ");
+  // How often it leads a cEDH tournament deck against a public one: who it's built for
+  $("commander-events").hidden = true;
+  if (shard.results) getResultsIndex().then(all => {
+    const w = all?.windows.indexOf(365) ?? -1, row = all?.commanders.find(c => c[0] === key);
+    const ours = row?.[1][w * 6], field = all?.field[w]?.[0];
+    if (w < 0 || !ours || !field || cardContext?.key !== key) return;
+    const inEvents = ours / field, inPublic = entry[1] / decks.decks, times = inEvents / inPublic;
+    const pct = x => `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`;
+    $("commander-events").textContent = `In ${pct(inEvents)} of the last year's cEDH tournament decks (${ours.toLocaleString()}) `
+      + `and ${pct(inPublic)} of public decks (${entry[1].toLocaleString()}): `
+      + (times >= 1.5 ? `${Math.round(times)} times as common in tournaments`
+        : times <= 2 / 3 ? `${Math.round(1 / times)} times as common in public decks` : "about as common in both");
+    $("commander-events").hidden = false;
+  });
   // What its decks are known for, each finding more commanders like it on Trends
   $("commander-themes").hidden = !shard.themes.length;
   $("commander-themes").replaceChildren(el("span", { className: "label", textContent: "Known for" }),
