@@ -809,7 +809,8 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #   results/pilots/<block>.json  for the pilots numbered in a block of PILOT_BLOCK: {pilot: [name,
 #              [[date, event, players, top cut (players; 0: none), standing, wins, losses, draws, commander file name ("": not
 #              known), commander as results.jsonl.gz writes it, decklist link, its number in results/lists/
-#              (-1: none)]], newest first, the cards they like (see pilot_cards), TopDeck profile id]}
+#              (-1: none)]], newest first, the cards they like (see pilot_cards), TopDeck profile id, the pilots
+#              at the most of the same events (see pilot_rivals)]}
 #   results/ranking.json  the pilots with RANKED_DECKS tournament decks or more: windows as above, and
 #              pilots: [pilot, name, totals one window after another], most decks first
 #   results/index.json  the Tournaments tab: windows and field as above; highlights: see highlights();
@@ -852,6 +853,7 @@ PRIOR_GAMES, DESIGN_EFFECT = 100, 2  # as in cardResults (site/deck.js)
 PILOT_BLOCK = 64  # pilots per results/pilots/ file, by player number
 RANKED_DECKS = 5  # tournament decks in two years for a pilot to be ranked
 PILOT_CARDS = 48  # the cards a pilot likes, on their page
+RIVALS, RIVAL_EVENTS = 8, 3  # on a pilot's page, the pilots at the most of the same events, at RIVAL_EVENTS or more
 MONTH, BEFORE = 30, 90  # days: highlights compare the last month with the BEFORE days before it
 BEST_DECKS, BREAKOUT_DECKS, RISING_DECKS = 20, 10, 15  # decks a commander needs for each highlight
 TOP_FINISH, MAX_FINISHES = 4, 200  # best finishes on a commander page: the newest MAX_FINISHES in the top 4
@@ -1225,6 +1227,29 @@ def pilot_index(histories):
     return sorted(out, key=lambda x: (-x[2], x[1].lower()))
 
 
+def pilot_rivals(results, histories):
+    """{pilot: [[pilot, name, events together, events they finished ahead at]]}: for each pilot with RANKED_DECKS
+    tournament decks or more, the RIVALS others with as many they sat at the most events with (RIVAL_EVENTS or
+    more). Ahead: a better standing (decklists only say who played, not who beat whom)."""
+    kept = {p for p, (_, rows, _) in histories.items() if len(rows) >= RANKED_DECKS}
+    together, ahead = Counter(), Counter()
+    for t in results.values():
+        here = sorted((e[7], e[1]) for e in t["entries"] if len(e) > 8 and e[7] in kept)
+        for i, (a, at) in enumerate(here):
+            for b, bt in here[i + 1:]:
+                if a != b:
+                    together[a, b] += 1
+                    ahead[a, b] += at < bt
+                    ahead[b, a] += bt < at
+    met = defaultdict(list)
+    for (a, b), k in together.items():
+        if k >= RIVAL_EVENTS:
+            met[a].append((b, k))
+            met[b].append((a, k))
+    return {p: [[b, histories[b][0], k, ahead[p, b]] for b, k in sorted(ps, key=lambda x: (-x[1], x[0]))[:RIVALS]]
+            for p, ps in met.items()}
+
+
 def pilot_cards(results, cards, standings):
     """The cards each pilot likes: for pilots with 2 or more decks of commanders in standings, the
     PILOT_CARDS cards in the most more of their decks than expected, from 2 of their decks or more.
@@ -1497,10 +1522,11 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
     if histories:
         write_json(os.path.join(out_dir, "results", "pilots.json"), pilot_index(histories))
         liked = pilot_cards(results, cards, standings)
+        rivals = pilot_rivals(results, histories)
         blocks = defaultdict(dict)
         for p, history in histories.items():
             name, rows, profile = history
-            blocks[p // PILOT_BLOCK][p] = [name, rows, liked.get(p, []), profile]
+            blocks[p // PILOT_BLOCK][p] = [name, rows, liked.get(p, []), profile, rivals.get(p, [])]
         for b, block in blocks.items():
             write_json(os.path.join(out_dir, "results", "pilots", f"{b}.json"), block)
         write_json(os.path.join(out_dir, "results", "ranking.json"), {"windows": RESULT_WINDOWS, "pilots": ranking(histories, today)})

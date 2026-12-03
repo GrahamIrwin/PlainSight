@@ -3165,9 +3165,14 @@ async function showPilot(id) {
     Number.isInteger(id) && id > 0 ? getJson(`decks/results/pilots/${Math.floor(id / PILOT_BLOCK)}.json`).catch(() => ({})) : {},
     getJson("decks/results/ranking.json").catch(() => null)]);
   if (!block[id]) return tournamentsMessage("There's no such pilot in these tournament results.");
-  const [name, rows, liked = []] = block[id];
+  const [name, rows, liked = [], , rivals = []] = block[id];
   document.title = `${name || "Unknown pilot"} · PlainSight`;
   $("pilot-name").textContent = name || "Unknown pilot";
+  // Who they meet most: [pilot, name, events together, events they placed higher at]
+  $("pilot-rivals-panel").hidden = !rivals.length;
+  $("pilot-rivals").replaceChildren(...rivals.map(([other, otherName, together, ahead]) => el("a", {
+    className: "term", href: pilotLink(other) }, otherName || "Unknown pilot",
+  el("small", { textContent: `${together} events, ahead at ${ahead}` }))));
 
   // Their record, against every deck's over the same two years
   let games = 0, wins = 0, draws = 0, cutEvents = 0, cuts = 0;

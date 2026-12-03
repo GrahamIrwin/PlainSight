@@ -267,6 +267,11 @@ with tempfile.TemporaryDirectory() as tmp:
     checks = build_decks.data_checks(bad, named, 2, 1)
     assert [fine for fine, _ in checks] == [False] * 5, checks
     assert checks[4][1].startswith("50.00% of the card names") and "Nope" in checks[4][1]
+    # Rivals: Di and Ed sat at 5 events together, Di ahead at 4; Flo, with 2 decks, is too few to be anyone's
+    met = {i: tournament(i, f"2026-09-{i:02d}", 0, [["Lead", 1 if i < 5 else 2, 3, 0, 0, "", ["Bolt"], 21, "Di"],
+                                                     ["Lead", 2 if i < 5 else 1, 0, 3, 0, "", ["Bolt"], 22, "Ed"]]
+                   + ([["Lead", 3, 0, 3, 0, "", ["Bolt"], 23, "Flo"]] if i < 3 else [])) for i in range(1, 6)}
+    assert build_decks.pilot_rivals(met, build_decks.pilot_histories(met, named)) == {21: [[22, "Ed", 5, 4]], 22: [[21, "Di", 5, 1]]}
 
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],

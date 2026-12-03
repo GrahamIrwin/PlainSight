@@ -531,7 +531,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      commander). A commander's page lists all its pilots in the period it shows. A pilot's page (`?tournaments&pilot=<number>`)
      is their profile: their main commander, rank by match points, best finish
      (the highest place for the field's size), record against every deck's,
-     what they play and how they do on it, and
+     what they play and how they do on it, who they're **often at the same events** with (`pilot_rivals()`: the 8
+     pilots with 5 decks or more they've met at the most events, 3 or more, and at how many they placed higher;
+     decklists say who played, not who beat whom), and
      every deck they played, from `results/pilots/<block>.json` (64 players a
      file, by their number: see `fetch_results()`).
    - **Favorite cards** (`pilot_cards()`): the cards in more of a pilot's decks
