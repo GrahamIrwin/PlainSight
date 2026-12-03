@@ -242,6 +242,19 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [e[8] for e in one[0]["entries"]] == ["Ann", "Who"] and one[2] == events[2]
     assert renamed[0]["entries"][0][8] == "Annie"  # a copy: results.jsonl.gz's records are left as they are
     assert build_decks.tournament_stats(one, named, date(2026, 10, 4))["0"]["top"][-1][9] == "Ann"
+    # A pilot over several numbers (entries from before profiles were kept got their own): the one with a TopDeck
+    # profile takes those named the same but for team tags and case, unless two of them sat at one event
+    split = {1: tournament(1, "2026-09-30", 0, [["Lead", 1, 3, 0, 0, "", ["Bolt"], 7, "Ann Lee [X]", "tdA"],
+                                                ["Lead", 2, 0, 3, 0, "", ["Bolt"], 8, "Bo Ng", "tdB"],
+                                                ["Lead", 3, 0, 3, 0, "", ["Bolt"], 12, "Cy Po", "tdC"]]),
+             2: tournament(2, "2025-06-01", 0, [["Lead", 1, 3, 0, 0, "", ["Bolt"], 9, "ann lee"],
+                                                ["Lead", 2, 3, 0, 0, "", ["Bolt"], 10, "Bo Ng"],
+                                                ["Lead", 3, 3, 0, 0, "", ["Bolt"], 11, "Bo Ng"],  # two Bo Ngs: two people
+                                                ["Lead", 4, 3, 0, 0, "", ["Bolt"], 13, "Cy Po", "tdD"]])}  # two accounts
+    merged = build_decks.one_name(build_decks.one_pilot(split))
+    assert [e[7] for e in merged[2]["entries"]] == [7, 10, 11, 13] and merged[2]["entries"][0][8] == "Ann Lee [X]"
+    assert split[2]["entries"][0][7] == 9  # a copy: results.jsonl.gz's records are left as they are
+    assert sorted(build_decks.pilot_histories(merged, named)) == [7, 8, 10, 11, 12, 13]
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],
                                ["2026-09-30", "Event 1", 40, 4, 3, 3, 3, 0, "", "Unknown", "", -1]], histories[7]

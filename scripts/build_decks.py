@@ -1101,6 +1101,40 @@ def one_name(results):
                                  for e in t["entries"]]} for i, t in results.items()}
 
 
+def base_name(name):
+    """A pilot's name less team tags and the like, to tell whether two numbers are one person: "Jake McMillan
+    [BAD]" and "Janos Nado // CriticalEDH" are "jake mcmillan" and "janos nado" """
+    name = re.split(r"\s+(?://|\||-)\s+", name)[0]
+    name = re.sub(r"\[[^]]*\]|\([^)]*\)|\{[^}]*\}", " ", name.lower())
+    return " ".join(re.sub(r"[^\w\s]", " ", name).split())
+
+
+def one_pilot(results):
+    """results (copied), with a pilot split over several numbers under one. Entries from before TopDeck profiles
+    were kept often got a number each, so the one number with a profile takes those without one whose name
+    (the newest, as one_name) is the same but for team tags and case, as long as no two of them were at one
+    event: one person can't sit twice. Two numbers with profiles are two accounts, maybe two people: left apart."""
+    names, profiled, events = {}, set(), defaultdict(set)
+    for t in sorted(results.values(), key=lambda t: t["date"]):
+        for e in t["entries"]:
+            if len(e) > 8 and e[7]:
+                events[e[7]].add(t["id"])
+                names[e[7]] = e[8] or names.get(e[7], "")
+                if len(e) > 9 and e[9]:
+                    profiled.add(e[7])
+    alike = defaultdict(list)
+    for p, name in names.items():
+        if len(base_name(name).split()) >= 2:  # one word ("Alex", "Kai") is too many people
+            alike[base_name(name)].append(p)
+    into = {}
+    for ps in alike.values():
+        kept = [p for p in ps if p in profiled]
+        if len(ps) > 1 and len(kept) == 1 and sum(map(len, (events[p] for p in ps))) == len(set().union(*(events[p] for p in ps))):
+            into.update((p, kept[0]) for p in ps if p != kept[0])
+    return {i: {**t, "entries": [[*e[:7], into[e[7]], *e[8:]] if len(e) > 8 and e[7] in into else e
+                                 for e in t["entries"]]} for i, t in results.items()}
+
+
 def pilot_index(histories):
     """results/pilots.json: every pilot in pilot_histories(), [pilot, name, tournament decks, then each
     commander file name they played and how many decks of it, most first], the most decks first"""
@@ -1347,7 +1381,7 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
         shutil.rmtree(out_dir)
     # The last RESULT_DAYS days' tournaments: results.jsonl.gz keeps older ones too
     oldest = (today - timedelta(RESULT_DAYS)).isoformat()
-    results = one_name({i: t for i, t in (results or {}).items() if t["date"] >= oldest})
+    results = one_name(one_pilot({i: t for i, t in (results or {}).items() if t["date"] >= oldest}))
     standings = tournament_stats(results, cards, today)
     os.makedirs(os.path.join(out_dir, "results"))
     if standings:

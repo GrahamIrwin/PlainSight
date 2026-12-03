@@ -381,6 +381,12 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      too, until it stopped answering outside queries in October 2026. Pilots keep edhtop16's
      numbers (each entry also has the player's TopDeck profile); a player new since gets the next
      number, so tournaments should be fetched in one place at a time: the daily crawl.
+   - Entries from before profiles were kept often got a number each, so one person could be several
+     pilots. The build puts the numbers without a profile under the one with it (`one_pilot()`) when their
+     names match but for team tags and case ("Jake McMillan [BAD]", "jake mcmillan") and no two of them were
+     at the same event: 866 numbers fold into others. Two numbers that both have a profile are two accounts,
+     maybe two people, and stay apart. Each pilot shows under the newest name they played under (`one_name()`).
+     `results.jsonl.gz` keeps the entries as they came.
    - `build_decks.py build` writes `results/<file name>.json` per commander:
      how many decks, games, wins and top cuts its decks had in each period,
      the same for the decks that play each card and for each pilot, and its
