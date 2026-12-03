@@ -255,6 +255,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [e[7] for e in merged[2]["entries"]] == [7, 10, 11, 13] and merged[2]["entries"][0][8] == "Ann Lee [X]"
     assert split[2]["entries"][0][7] == 9  # a copy: results.jsonl.gz's records are left as they are
     assert sorted(build_decks.pilot_histories(merged, named)) == [7, 8, 10, 11, 12, 13]
+
     # Each deck with its number in its commander's lists (-1: a commander without results)
     assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],
                                ["2026-09-30", "Event 1", 40, 4, 3, 3, 3, 0, "", "Unknown", "", -1]], histories[7]
@@ -540,4 +541,14 @@ with tempfile.TemporaryDirectory() as tmp:
                                             "d": {"entries": [new]}}) == 3
     assert mine == {"a": {"entries": [new, new]}, "b": {"entries": [new, new]}, "c": {"entries": []}, "d": {"entries": [new]}}
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
+# Commanders alike: A and B's decks play the same cards, C's others; card 9 (Sol Ring) is in every one's, so it
+# says nothing and isn't why A and B are alike
+alike = build_decks.commanders_alike({"A": {1: 0.9, 2: 0.5, 3: 0.4, 9: 0.9}, "B": {1: 0.8, 2: 0.6, 4: 0.2, 9: 0.8},
+                                      "C": {5: 0.7, 6: 0.7, 9: 0.9}})
+assert [k for k, *_ in alike["A"]] == ["B"] and alike["A"][0][2] == [1, 2] and 50 < alike["A"][0][1] < 100, alike
+assert "C" not in alike and alike["B"][0][0] == "A"
+# A card leads one of the commanders shown at most: of D's two pairs, only the one more like A is, then F
+alike = build_decks.commanders_alike({"A": {1: 0.9, 2: 0.5}, "B-D": {1: 0.9, 2: 0.4}, "D-E": {1: 0.8, 2: 0.5},
+                                      "F": {1: 0.9, 2: 0.3, 5: 0.2}, "G": {6: 0.9}})
+assert [k for k, *_ in alike["A"]] == ["D-E", "F"], alike["A"]
 print("ok")

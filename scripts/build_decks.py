@@ -785,6 +785,8 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #       bracket  the typical bracket of the decks that give one (0: none do)
 #       themes  the Tagger tags these decks play far more of than other decks do
 #       results  how many of its decks are in the last two years' cEDH tournament results (absent: none)
+#       alike  the commanders whose decks play the most of the same cards: [file name, % alike, [the cards both
+#              play that count the most]], most alike first (see commanders_alike; absent: under ALIKE_DECKS decks)
 #   results/<card>.json  a commander's cEDH tournament results (from results.jsonl.gz), for each
 #              of RESULT_WINDOWS (days back): totals: [decks, games, wins, decks in events with a
 #              top cut, top cuts, draws] per window; cards: what the decks play (card numbers, most
@@ -869,10 +871,55 @@ THEMES = 6  # Tagger tags a commander's decks are known for, which Trends finds 
 WINDOWS = [90, 30, 7]  # days, for Trends: decks made in the last 90, 30 and 7 days
 TREND_SHARE, TREND_DECKS = 0.15, 3  # a commander's cards in trend-cards/ (see build)
 CARD_BLOCK = 16  # cards per card-commanders/ file: the most played are in most commanders' decks
+ALIKE_DECKS = 50  # decks a commander needs to be compared with the others: fewer say too little
+ALIKE_SHARE = 0.1  # of a commander's decks: the cards that make it up, to compare it by
+ALIKE, ALIKE_LEAST, ALIKE_WHY = 12, 10, 4  # the most alike commanders kept, from ALIKE_LEAST% alike, each with the
+# ALIKE_WHY cards both play that count the most
 # Tags about how a card is worded or printed rather than what a deck does with it
 NOT_A_PLAN = re.compile(r"^cycle-|-effect$|vanilla|^multiple-|^passive-ability$|^delayed-trigger$|"
                         r"^inverted-effects$|^intervening-if|out-of-color|^noncreature-typal$|"
                         r"^unique-type-line$|^drawback$|^cheaper-than-mv$|^staple-with")
+
+
+def commanders_alike(shares):
+    """{commander file name: [[file name, % alike, [cards]]]}: for each commander in shares ({file name: {card:
+    the share of its decks that play it}}, those at least ALIKE_SHARE do), the ALIKE commanders whose decks play
+    the most of the same cards (a card in one of them at most), and the ALIKE_WHY cards both play that count the
+    most. Each commander is its
+    cards, by share and by how few commanders' decks play them (IDF: Sol Ring says little), and two are as
+    alike as the cosine between them, as decks are in site/deck.js."""
+    import numpy as np  # here, not at the top: the crawl runs without it
+    keys = sorted(shares)
+    if len(keys) < 2:
+        return {}
+    cards = sorted({c for s in shares.values() for c in s})
+    col = {c: i for i, c in enumerate(cards)}
+    # ponytail: dense (commanders × cards, ~200 MB for 3,500 × 15,000); scipy.sparse if there are many more
+    m = np.zeros((len(keys), len(cards)), dtype=np.float32)
+    for r, k in enumerate(keys):
+        for c, share in shares[k].items():
+            m[r, col[c]] = share
+    m *= np.log(len(keys) / np.count_nonzero(m, axis=0)).astype(np.float32)
+    m /= np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-9)
+    near = m @ m.T
+    np.fill_diagonal(near, -1)
+    out = {}
+    for a, key in enumerate(keys):
+        kept, shown = [], set()
+        for b in np.argsort(-near[a], kind="stable"):
+            pct = round(float(near[a, b]) * 100)
+            if pct < ALIKE_LEAST or len(kept) == ALIKE:
+                break
+            leads = set(keys[b].split("-"))
+            if leads & shown:  # a card in one of them only: Thrasios's dozen partners would fill the list
+                continue
+            shown |= leads
+            both = m[a] * m[b]
+            why = np.argsort(-both, kind="stable")[:ALIKE_WHY]
+            kept.append([keys[b], pct, [cards[j] for j in why if both[j] > 0]])
+        if kept:
+            out[key] = kept
+    return out
 
 
 def played_combos(decks, here, leaders, by_rarest):
@@ -1356,15 +1403,20 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
         return groups
 
     everywhere, total, dated, known = Counter(), 0, [], []  # known: the first and last creation dates
+    shares = {}  # each commander's cards, to find the commanders most alike (commanders_alike)
     for chunk in corpus():
         for d in chunk:
             if d.get("created") and not d.get("removed"):
                 known = [min(known[0], d["created"]), max(known[1], d["created"])] if known else [d["created"]] * 2
                 if isinstance(d["id"], int):
                     dated.append((d["id"], d["created"]))
-        for decks in grouped(chunk).values():
-            everywhere.update(c for _, played in decks for c in played)
+        for key, decks in grouped(chunk).items():
+            here = Counter(c for _, played in decks for c in played)
+            everywhere.update(here)
             total += len(decks)
+            if len(decks) >= ALIKE_DECKS:
+                shares[key] = {c: k / len(decks) for c, k in here.items() if k >= ALIKE_SHARE * len(decks)}
+    alike = commanders_alike(shares)
     dated.sort()
     # A window is every deck made from its first day on. None: no deck known to be made in it, or no
     # known deck is older, so the window isn't filled in yet.
@@ -1486,6 +1538,7 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
                 "price": price, "bracket": bracket, "themes": known_themes,
                 **({"months": months} if months else {}),
                 **({"results": standings[key]["totals"][-1][0]} if key in standings else {}),
+                **({"alike": alike[key]} if key in alike else {}),
             })
             if key in standings:
                 write_json(os.path.join(out_dir, "results", f"{key}.json"), {k: v for k, v in standings[key].items() if k not in ("lists", "refs")})

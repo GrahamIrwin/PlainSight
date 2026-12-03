@@ -116,7 +116,8 @@ export function decodeShard(shard) {
     ({ id, cards, needs, makes, how: { mana: how[0], easy: how[1], notable: how[2], steps: how[3] } }));
   return { cards: shard.cards, decks, plays, weight, position, tags, precon, combos, signature: shard.signature,
     price: shard.price ?? -1, bracket: shard.bracket ?? 0, themes: shard.themes ?? [], results: shard.results ?? 0,
-    months: shard.months ?? null }; // ["YYYY-MM" first month, [decks made each month]] over all its decks, or null
+    months: shard.months ?? null, // ["YYYY-MM" first month, [decks made each month]] over all its decks, or null
+    alike: shard.alike ?? [] }; // [[file name, % alike, [cards both play that count most]]], most alike first
 }
 
 // Cosine similarity between the pasted deck and every deck in the file, over the cards they

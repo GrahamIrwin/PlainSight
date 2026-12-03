@@ -1924,6 +1924,7 @@ function commanderGallery(gallery, moreButton) {
   };
 }
 const showCommanderList = commanderGallery($("commanders"), $("more-commanders"));
+const showAlike = commanderGallery($("alike"), $("more-alike"));
 
 async function showCommanders() {
   const { names, decks } = await loadDeckData();
@@ -2411,7 +2412,11 @@ async function showCommander(key) {
 
   // The page's sections, one at a time (in the URL); a link into the tournament results opens on them
   const views = [["cards", "Cards"], ["trends", "Trends"], ...(results ? [["tournaments", "Tournaments"]] : []),
-    ["combos", "Combos & packages"], ["average", "Average deck"], ["decklists", "Decklists"]];
+    ["combos", "Combos & packages"], ...(shard.alike.length ? [["alike", "Alike commanders"]] : []),
+    ["average", "Average deck"], ["decklists", "Decklists"]];
+  const deckCount = new Map(decks.commanders);
+  showAlike(shard.alike.map(([other, pct, why]) => ({ key: other, name: commanderNames(other, names),
+    detail: [`${pct}% alike · ${decksText(deckCount.get(other) ?? 0)}`, `Both play ${why.map(c => names[c]).join(", ")}`] })));
   let view = views.some(([v]) => v === params.get("view")) ? params.get("view")
     : results && (params.has("results") || params.has("package")) ? "tournaments" : "cards";
   const how = {
@@ -2435,6 +2440,10 @@ async function showCommander(key) {
       + "build and bracket picked above. Tournament decks: every cEDH tournament list of the last 2 years, wherever it "
       + `placed; Top cut: only those that made their event's top cut. Each needs ${MIN_AVERAGE_DECKS} decks or more.`,
     decklists: "Public decks from Moxfield and Archidekt, newest first, with their cards.",
+    alike: "Each commander is the cards at least 10% of its decks play, by how many of them do and by how few "
+      + "commanders' decks play each (Sol Ring and Command Tower count for almost nothing), as decks are compared "
+      + "with yours on Deck recommendations. Two commanders are as alike as those lists are: 100% would be the same "
+      + "cards, played as much. Both play: the shared cards that count the most. Commanders with 50 decks or more.",
   };
   const showViews = () => {
     showSections($("commander-page"), $("commander-views"), views, view, v => {
