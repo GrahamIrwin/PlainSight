@@ -5,7 +5,7 @@ import {
   findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, cardResults, packageResults, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards,
   playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies, finishesWith, tournamentCommanders,
-  landAdvice, medianLands, LAND_BASE, PER_MANA_VALUE,
+  landAdvice, medianLands, LAND_BASE, PER_MANA_VALUE, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
 } from "../site/deck.js";
 
 const NAMES = ["Sol Ring", "Atraxa, Praetors' Voice", "Delver of Secrets // Insectile Aberration", "Island",
@@ -658,4 +658,21 @@ test("the lands decks play: 100 less commanders and the cards that aren't lands"
   const isLand = c => c === 10;
   assert.deepEqual(medianLands(shard, shard.decks, 1, isLand), { median: 98, decks: 3 });
   assert.deepEqual(medianLands(shard, shard.decks.slice(0, 2), 2, isLand), { median: 96.5, decks: 2 });
+});
+
+test("links name cards, which stay put, and still read the numbers of older links", () => {
+  assert.equal(slugOf("Atraxa, Praetors' Voice"), "atraxa-praetors-voice");
+  assert.equal(slugOf("Delver of Secrets // Insectile Aberration"), "delver-of-secrets"); // its front face
+  assert.equal(slugOf("Lim-Dûl's Vault"), "lim-dul-s-vault"); // accents dropped
+  assert.equal(slugOf("Æther Vial"), "aether-vial");
+  const names = [...NAMES, "Sol Ring"]; // a second card named Sol Ring, less played: the first wins
+  const slugs = slugTable(names);
+  assert.equal(cardFromParam("sol-ring", slugs), 0);
+  assert.equal(cardFromParam("6", slugs), 6); // an older link's number
+  assert.equal(cardFromParam("no-such-card", slugs), null);
+  assert.equal(keyParam("6", names), "krenko-mob-boss");
+  assert.equal(keyParam("1-6", names), "atraxa-praetors-voice_krenko-mob-boss"); // partners
+  assert.equal(keyFromParam("krenko-mob-boss_atraxa-praetors-voice", slugs), "1-6"); // either order
+  assert.equal(keyFromParam("1-6", slugs), "1-6");
+  assert.equal(keyFromParam("krenko-mob-boss_nobody", slugs), null);
 });

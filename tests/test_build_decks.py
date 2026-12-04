@@ -225,8 +225,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert lead["cards"] == [3, 4]  # Bolt and Front, each in 2 decks; not the commander or a basic land
     assert lead["stats"] == [[2, 12, 5, 2, 1] * 4, [1, 6, 4, 1, 1] * 2 + [2, 11, 9, 1, 1] * 2], lead["stats"]
     # each with its number among the decks in lists (below)
-    assert lead["top"] == [["2026-09-30", "Event 1", 40, 1, 4, 1, 1, "link1", 7, "Ann", 0],
-                           ["2026-01-01", "Event 2", 40, 1, 5, 0, 0, "link4", 0, "", 2]], lead["top"]
+    assert lead["top"] == [["2026-09-30", "Event 1", 40, 1, 4, 1, 1, "link1", 7, "Ann", 0, "1"],  # its TopDeck id, for links
+                           ["2026-01-01", "Event 2", 40, 1, 5, 0, 0, "link4", 0, "", 2, "2"]], lead["top"]
     assert lead["pilots"] == [[7, "Ann", *[1, 6, 4, 1, 1, 1] * 4], [8, "Bo", *[1, 6, 1, 1, 0, 0] * 4]], lead["pilots"]
     # Each card's commanders (their number in results/index.json) and its decks with them in each window,
     # with their games and wins
@@ -274,13 +274,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert build_decks.pilot_rivals(met, build_decks.pilot_histories(met, named)) == {21: [[22, "Ed", 5, 4]], 22: [[21, "Di", 5, 1]]}
 
     # Each deck with its number in its commander's lists (-1: a commander without results)
-    assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0],
-                               ["2026-09-30", "Event 1", 40, 4, 3, 3, 3, 0, "", "Unknown", "", -1]], histories[7]
+    assert histories[7][1] == [["2026-09-30", "Event 1", 40, 4, 1, 4, 1, 1, "0", "Lead", "link1", 0, "1"],
+                               ["2026-09-30", "Event 1", 40, 4, 3, 3, 3, 0, "", "Unknown", "", -1, "1"]], histories[7]
     assert stats["0-1"]["cards"] == []  # in 1 deck: too few to say anything
     # Each deck, for testing packages: narrowest window (event 2 is in the year's, 2), games, wins,
     # top cut (2: made it, 1: missed it, 0: none) and its cards as gaps between positions in cards
     assert lead["lists"] == {"cards": [3, 4], "decks": [[0, 6, 4, 2, 0, 1], [0, 6, 1, 1, 0], [2, 5, 5, 0, 1]],
-                             "months": ["2026-09", "2026-09", "2026-01"]}, lead["lists"]  # each deck's tournament month
+                             "months": ["2026-09", "2026-09", "2026-01"],  # each deck's tournament month
+                             "tournaments": ["1", "2"],  # and each deck's tournament and standing, for links
+                             "events": [[0, 1], [0, 9], [1, 1]]}, lead["lists"]
     assert lead["field"][-1] == [5, 29, 16, 4, 3, 2]  # every deck, the unknown commander's too
     # The cards a pilot likes: all 5 Lead decks play Bolt, but only Ann's two play Front (2 of 5 Lead
     # decks: 0.8 of her 2 expected); Bo plays nothing more than expected, nobody else has 2 decks

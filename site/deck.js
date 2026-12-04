@@ -12,6 +12,37 @@ const OUT_OF_DECK = /^(sideboard|maybeboard|considering|tokens?)$/i;
 
 const fold = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’`]/g, "'").trim();
 
+// === Cards in addresses ===
+// Links name cards ("kinnan-bonder-prodigy") rather than number them: a card's number is its place by popularity,
+// which every deploy works out again, so in six weeks nearly every commander's number had changed and a link
+// with one opened another card. A name stays put. Older links' numbers are still read, as they were.
+
+// A card's name for an address: its front face, lowercase, accents dropped, words joined by "-"
+export const slugOf = name => fold(name.split(" // ")[0]).replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// {slug: card number} for every name (names: by card number, most played first, so of two cards that share a
+// name, the more played wins, as nameLookup has it)
+export function slugTable(names) {
+  const slugs = new Map();
+  names.forEach((name, card) => {
+    const slug = name && slugOf(name);
+    if (slug && !slugs.has(slug)) slugs.set(slug, card);
+  });
+  return slugs;
+}
+
+// A card as an address has it: its slug, or (from an older link) its number. null: no such card
+export const cardFromParam = (text, slugs) => (/^\d+$/.test(text ?? "") ? Number(text) : slugs.get(text) ?? null);
+
+// A commander's file name (card numbers joined by "-") as an address writes it: its cards' slugs joined by "_"
+// ("thrasios-triton-hero_tymna-the-weaver"), and back again (or an older link's numbers). null: no such cards
+export const keyParam = (key, names) => key.split("-").map(c => slugOf(names[c])).join("_");
+export function keyFromParam(text, slugs) {
+  if (/^\d+(-\d+)?$/.test(text ?? "")) return text;
+  const cards = (text ?? "").split("_").map(slug => slugs.get(slug));
+  return !cards.length || cards.includes(undefined) ? null : cards.sort((a, b) => a - b).join("-");
+}
+
 // names: every card name, by card number (index/names.json). Double-faced cards can be
 // written with just their front face ("Delver of Secrets"), and a card by another name it's
 // printed under (aliases: [[name, card]], index/aliases.json: Glittering Caves of Aglarond)

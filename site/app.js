@@ -8,7 +8,7 @@ import {
   findBuilds, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
-  pairCounts, tournamentCommanders, landAdvice, medianLands,
+  pairCounts, tournamentCommanders, landAdvice, medianLands, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -453,14 +453,23 @@ const getDeckIndex = () => (deckIndex ??= getJson("decks/index.json").catch(err 
 let cardNames; // index/names.json
 let columnsData; // index/columns.json, which the Prices page and the deck pages both use
 const getColumns = () => (columnsData ??= getJson("index/columns.json").catch(err => { columnsData = null; throw err; }));
-const getNames = () => (cardNames ??= getJson("index/names.json").catch(err => { cardNames = null; throw err; }));
+// Links name cards (deck.js: slugOf), as a card's number changes from deploy to deploy: once the names are in,
+// they're what links are written with, and how a link's names are read back
+let linkNames = null, slugs = new Map();
+const getNames = () => (cardNames ??= getJson("index/names.json").then(names => {
+  linkNames = names;
+  slugs = slugTable(names);
+  return names;
+}).catch(err => { cardNames = null; throw err; }));
+const cardParam = (card, name = linkNames?.[card]) => (name ? slugOf(name) : String(card));
+const commanderParam = key => (linkNames ? keyParam(key, linkNames) : key);
 const commanderPages = () => getDeckIndex().then(d => new Set(d.commanders.map(c => c[0]))); // the commanders with a page
 // A card's commanders in tournaments (its results/card-commanders/ row, for tournamentCommanders), on its
 // page in tournament decks: sorted by play rate or win rate
 const tournamentRow = card => getJson(`decks/results/card-commanders/${Math.floor(card / CARD_BLOCK)}.json`)
   .then(rows => rows[card % CARD_BLOCK] ?? [], () => []);
 const TOURNAMENT_SORTS = [["play", "Play rate"], ["win", "Win rate"]];
-const tournamentCardLink = (card, sort) => "?" + new URLSearchParams({ card, decks: "tournament", ...(sort === "win" && { sort }) });
+const tournamentCardLink = (card, sort, name) => "?" + new URLSearchParams({ card: cardParam(card, name), decks: "tournament", ...(sort === "win" && { sort }) });
 const playingParts = c => [`${percent(c.share)} play it (${c.decks.toLocaleString()} of ${c.of.toLocaleString()} decks)`, `${percent1(c.rate)} win rate`];
 const playingLede = (n, days) => `${n === 1 ? "The commander" : `The ${n.toLocaleString()} commanders`} whose tournament decks `
   + `played it in the last ${periodName(days)}. Faded: under ${MIN_RESULT_DECKS} decks with it, too few to go on.`;
@@ -471,13 +480,17 @@ async function showCardActions(card) {
   $("as-commander").hidden = true;
   $("in-tournaments").hidden = true; // until showCardResults finds its tournament decks
   if (card === undefined) return;
-  $("in-decks").href = "?" + new URLSearchParams({ card });
-  $("in-tournaments").href = tournamentCardLink(card);
+  const name = linkNames?.[card] ?? (await cardInfo(card).catch(() => null))?.name;
+  if (actionsFor !== card) return;
+  $("in-decks").href = "?" + new URLSearchParams({ card: cardParam(card, name) });
+  $("in-tournaments").href = tournamentCardLink(card, undefined, name);
   // A commander page for it alone, or else for the partners it's played with most
   const { commanders } = await getDeckIndex().catch(() => ({ commanders: [] }));
   const key = commanders.find(([k]) => k === String(card))?.[0] ?? commanders.find(([k]) => k.split("-").includes(String(card)))?.[0];
   if (key && actionsFor === card) {
-    $("as-commander").href = commanderLink(key);
+    const leads = Object.fromEntries(await Promise.all(key.split("-").map(async c => [c, linkNames?.[c] ?? (await cardInfo(Number(c))).name])));
+    if (actionsFor !== card) return;
+    $("as-commander").href = "?" + new URLSearchParams({ commander: keyParam(key, leads) });
     $("as-commander").hidden = false;
   }
 }
@@ -1240,7 +1253,7 @@ const deckMessage = text => {
 
 let deckData;
 function loadDeckData() {
-  deckData ??= Promise.all([getMeta(), getColumns(), getJson("index/names.json"),
+  deckData ??= Promise.all([getMeta(), getColumns(), getNames(),
     getDeckIndex(), usdRate(currency), getAliases()])
     .then(([meta, columns, names, decks, rate, aliases]) => {
       money = moneyFormatter(currency, rate);
@@ -1282,34 +1295,42 @@ async function readDeck(input) {
 let fromDeck = null;
 let borrowed = null; // a tournament list being looked at as if it were yours: not saved as your deck
 // A commander's average deck to compare a deck with (its page's "Compare your deck with it"):
-// ref "avg.<commander>", its cards (but basic lands) in the URL in base 36, and the build's name
-async function averageTarget(ref, encoded, build) {
-  const key = ref.slice(4);
+// ref "avg.<commander>", its cards (but basic lands) in the URL by name (listed: slugs joined by "."; or, in
+// older links, encoded: numbers in base 36), and the build's name
+async function averageTarget(ref, listed, encoded, build) {
   const { names } = await loadDeckData();
-  const cards = (encoded ?? "").split(".").filter(Boolean).map(c => parseInt(c, 36)).filter(c => names[c] !== undefined);
-  if (!cards.length) throw new Error(`No cards for ${ref}`);
+  const key = keyFromParam(ref.slice(4), slugs);
+  const cards = (listed ? listed.split(".").map(c => cardFromParam(c, slugs)) : (encoded ?? "").split(".").filter(Boolean).map(c => parseInt(c, 36)))
+    .filter(c => c !== null && names[c] !== undefined);
+  if (!key || !cards.length) throw new Error(`No cards for ${ref}`);
   const lead = commanderNames(key, names);
   return {
     ref, key, lead, cards: new Set(cards), average: true,
-    params: { from: ref, cards: encoded, ...(build && { of: build }) },
+    params: { from: `avg.${keyParam(key, names)}`, names: cards.map(c => cardParam(c)).join("."), ...(build && { of: build }) },
     text: [...key.split("-").map(c => `1 ${names[c]} *CMDR*`), ...cards.map(c => `1 ${names[c]}`)].join("\n"),
     label: `The average ${lead} deck${build ? ` (${build})` : ""}`,
   };
 }
 
 async function tournamentDeck(ref, pilot) {
-  const [key, i] = ref.split(".");
-  const [{ names }, lists, block] = await Promise.all([loadDeckData(), getJson(`decks/results/lists/${key}.json`),
+  const [who, ...at] = ref.split("."); // at: [its tournament's TopDeck id, standing], or (an older link) [its place in the lists]
+  const { names } = await loadDeckData();
+  const key = keyFromParam(who, slugs);
+  if (!key) throw new Error(`No tournament deck ${ref}`);
+  const [lists, block] = await Promise.all([getJson(`decks/results/lists/${key}.json`),
     pilot ? getJson(`decks/results/pilots/${Math.floor(pilot / PILOT_BLOCK)}.json`).catch(() => ({})) : {}]);
-  const deck = lists.decks[Number(i)];
+  const i = at.length === 1 ? Number(at[0])
+    : (lists.events ?? []).findIndex(([t, standing]) => lists.tournaments[t] === at[0] && standing === Number(at[1]));
+  const deck = lists.decks[i];
   if (!deck) throw new Error(`No tournament deck ${ref}`);
   let p = 0;
   const cards = deck.slice(4).map(gap => lists.cards[p += gap]);
   const [name, rows = []] = block[pilot] ?? [];
-  const row = rows.find(r => r[8] === key && r[11] === Number(i));
+  const row = rows.find(r => r[8] === key && r[11] === i);
   const lead = commanderNames(key, names);
+  const event = lists.events?.[i];
   return {
-    ref, key, pilot, lead, cards: new Set(cards),
+    ref: event ? `${keyParam(key, names)}.${lists.tournaments[event[0]]}.${event[1]}` : ref, key, pilot, lead, cards: new Set(cards),
     text: [...key.split("-").map(c => `1 ${names[c]} *CMDR*`), ...cards.map(c => `1 ${names[c]}`)].join("\n"),
     label: row ? `${name || "A pilot"}'s ${lead} list from ${row[1]}: ${ordinal(row[4])} of ${row[2]} on ${dateName(row[0])}, ${row[5]}–${row[6]}–${row[7]}`
       : `A ${lead} tournament list that won ${deck[2]} of its ${deck[1]} games`,
@@ -1357,9 +1378,10 @@ const listsFile = key => {
   return poolFiles.get(key);
 };
 async function tournamentPool(key, topCut) {
-  const [{ cards, decks }, { windows }] = await Promise.all([listsFile(key), getJson(`decks/results/${key}.json`)]);
-  return decodeShard({ cards, decks: decks.flatMap(([w, games, wins, cut, ...gaps], i) => (topCut && cut !== 2 ? []
-    : [[i, `Won ${wins} of ${games} games${cut === 2 ? ", made the top cut" : ""}`, periodName(windows[w]), gaps]])) });
+  const [{ cards, decks, tournaments = [], events = [] }, { windows }] = await Promise.all([listsFile(key), getJson(`decks/results/${key}.json`)]);
+  return Object.assign(decodeShard({ cards, decks: decks.flatMap(([w, games, wins, cut, ...gaps], i) => (topCut && cut !== 2 ? []
+    : [[i, `Won ${wins} of ${games} games${cut === 2 ? ", made the top cut" : ""}`, periodName(windows[w]), gaps]])) }),
+  { events: events.map(([t, standing]) => [tournaments[t], standing]) }); // each deck's [tournament, standing], for links
 }
 
 // key: compare with this commander's decks instead of the deck's own commander
@@ -1438,7 +1460,7 @@ async function findSimilar(key) {
     }), pool, s => { deckPool = s; findSimilar(key).then(() => $("deck-results").scrollIntoView()); });
     summary.push(box);
   } else {
-    summary.push(el("a", { className: "term", href: "?" + new URLSearchParams({ commander: key }), textContent: `${count.toLocaleString()} ${lead} decks` }));
+    summary.push(el("a", { className: "term", href: commanderLink(key), textContent: `${count.toLocaleString()} ${lead} decks` }));
   }
   if (ownKey && key !== ownKey && !files.has(ownKey)) {
     note(`There aren't enough ${commanderNames(ownKey, names)} decks yet, so these are the closest commander's.`);
@@ -1615,7 +1637,7 @@ async function findSimilar(key) {
       el("summary", {},
         el("span", { className: "sim", textContent: `${Math.round(r.similarity * 100)}%` }),
         el("span", { className: "deck-name", textContent: r.deck.name || "Untitled deck" }),
-        pool === "public" ? openDeck(r.deck.id) : compareLink(key, r.deck.id),
+        pool === "public" ? openDeck(r.deck.id) : compareLink(key, r.deck.id, 0, ...(matched.events?.[r.deck.id] ?? [])),
         el("span", { className: "deck-meta", textContent: meta })));
     details.addEventListener("toggle", () => {
       const theirs = [...r.deck.cards].map(p => matched.cards[p]).filter(c => !have.has(c)).sort((a, b) => a - b);
@@ -1824,7 +1846,7 @@ const commanderMessage = text => {
 let packagesAs = null; // a commander's packages as a "graph" or a "list" (null: a graph, if there are enough)
 let combosAs = null; // the same for its combos
 let deckPackagesAs = "packages"; // the deck page's packages graph: of "packages" or "combos"
-const commanderLink = key => "?" + new URLSearchParams({ commander: key });
+const commanderLink = key => "?" + new URLSearchParams({ commander: commanderParam(key) });
 // From tournament results (the Tournaments page, a pilot's): the commander's page on its Tournaments tab,
 // its cEDH decks (bracket 5) picked
 const tournamentLink = key => `${commanderLink(key)}&view=tournaments&bracket=5`;
@@ -2080,6 +2102,7 @@ async function showCommander(key) {
     return commanderMessage("There aren't enough decks with that commander yet. Here are the commanders that have some.");
   }
   const lead = commanderNames(key, names);
+  setParams({ commander: commanderParam(key) }); // an older link's numbers, as names: copied, it stays put
   document.title = `${lead} · PlainSight`;
   const leaders = key.split("-").map(Number);
   const [shard, infos, released] = await Promise.all([getJson(`decks/${key}.json`).then(decodeShard),
@@ -2283,8 +2306,8 @@ async function showCommander(key) {
         $("copy-average").textContent = "Couldn't copy";
       }
     };
-    $("compare-average").href = "?" + new URLSearchParams({ deck: "", from: `avg.${key}`,
-      cards: [...average.spells, ...average.lands].map(p => from.cards[p].toString(36)).join("."), ...(name && { of: name }) });
+    $("compare-average").href = "?" + new URLSearchParams({ deck: "", from: `avg.${commanderParam(key)}`,
+      names: [...average.spells, ...average.lands].map(p => cardParam(from.cards[p])).join("."), ...(name && { of: name }) });
     $("download-average").onclick = () => {
       const a = el("a", { download: `${lead}${name ? ` (${name})` : ""} average deck.txt`,
         href: URL.createObjectURL(new Blob([listText()], { type: "text/plain" })) });
@@ -2750,7 +2773,7 @@ function showResults(key, results, names, released, onPeriod) {
   }
 
   // A package of cards to test (one or more; in the URL): the decks one by one, fetched the first time
-  let pkg = (params.get("package") ?? "").split(".").filter(Boolean).map(Number).filter(c => names[c] !== undefined);
+  let pkg = (params.get("package") ?? "").split(".").filter(Boolean).map(c => cardFromParam(c, slugs)).filter(c => c !== null && names[c] !== undefined);
   let lists, byName;
   const getLists = () => (lists ??= listsFile(key).then(data => {
     byName = new Map();
@@ -2759,7 +2782,7 @@ function showResults(key, results, names, released, onPeriod) {
     return data;
   }));
   async function showPackage() {
-    setParams({ package: pkg.length ? pkg.join(".") : null });
+    setParams({ package: pkg.length ? pkg.map(c => cardParam(c)).join(".") : null });
     $("package-chips").replaceChildren(...pkg.map(c => el("button", {
       type: "button", className: "term", title: `Take ${names[c]} out`,
       onclick: () => { pkg = pkg.filter(x => x !== c); showPackage(); },
@@ -2887,22 +2910,24 @@ const pilotLink = id => `?tournaments&pilot=${id}`;
 const dateName = date => new Date(date).toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" });
 // A tournament deck in a list: its place, event and decklist, and a line of what else is known
 // (`lead`: nodes before it, such as links). key and deck: the deck in results/lists/<key>.json, for a
-// link that compares your deck with it in Deck recommendations (-1: not there); pilot: who played it
-const compareLink = (key, deck, pilot) => el("a", {
-  className: "open", href: "?" + new URLSearchParams({ deck: "", from: `${key}.${deck}`, ...(pilot && { pilot }) }), textContent: "Compare",
+// link that compares your deck with it in Deck recommendations (-1: not there); pilot: who played it. The link
+// names it by its commander, its tournament's TopDeck id and its standing: its place in the lists changes as events age out
+const compareLink = (key, deck, pilot, tournament = "", standing = 0) => el("a", {
+  className: "open", href: "?" + new URLSearchParams({ deck: "", from: tournament ? `${commanderParam(key)}.${tournament}.${standing}` : `${key}.${deck}`,
+    ...(pilot && { pilot }) }), textContent: "Compare",
   title: "Compare your deck with this list: what each plays that the other doesn't, ranked by how tournament decks with those cards won",
 });
-function finishItem(standing, event, link, lead, facts, key = "", deck = -1, pilot = 0) {
+function finishItem(standing, event, link, lead, facts, key = "", deck = -1, pilot = 0, tournament = "") {
   return el("li", { className: "finish" },
     el("span", { className: "place", textContent: ordinal(standing) }),
     el("span", { className: "deck-name", textContent: event }),
-    el("span", { className: "finish-links" }, listLink(link) ?? "", key && deck >= 0 ? compareLink(key, deck, pilot) : ""),
+    el("span", { className: "finish-links" }, listLink(link) ?? "", key && deck >= 0 ? compareLink(key, deck, pilot, tournament, standing) : ""),
     el("span", { className: "deck-meta" }, ...lead.flatMap(node => [node, " · "]), facts.join(" · ")));
 }
 // A row of a commander's results/<key>.json top, as finishItem shows it
-const topFinish = (key, [date, event, size, standing, won, lost, drew, link, pilot, pilotName, deck = -1]) =>
+const topFinish = (key, [date, event, size, standing, won, lost, drew, link, pilot, pilotName, deck = -1, tournament = ""]) =>
   finishItem(standing, event, link, pilot ? [el("a", { href: pilotLink(pilot), textContent: pilotName || "Unknown pilot" })] : [],
-    [`of ${size} players`, dateName(date), `${won}–${lost}–${drew}`], key, deck, pilot);
+    [`of ${size} players`, dateName(date), `${won}–${lost}–${drew}`], key, deck, pilot, tournament);
 
 // === Tournaments: every commander's results, and the cards that win across commanders ===
 const PAGE_ROWS = 25;
@@ -3263,8 +3288,8 @@ async function showPilot(id) {
   let shown = 0;
   $("pilot-events").replaceChildren();
   $("more-pilot-events").onclick = () => {
-    $("pilot-events").append(...rows.slice(shown, shown + PAGE_FINISHES).map(([date, event, size, , standing, won, lost, drew, key, lead, link, deck = -1]) =>
-      finishItem(standing, event, link, [leadLink(key, lead)], [`of ${size} players`, dateName(date), `${won}–${lost}–${drew}`], key, deck, id)));
+    $("pilot-events").append(...rows.slice(shown, shown + PAGE_FINISHES).map(([date, event, size, , standing, won, lost, drew, key, lead, link, deck = -1, tournament = ""]) =>
+      finishItem(standing, event, link, [leadLink(key, lead)], [`of ${size} players`, dateName(date), `${won}–${lost}–${drew}`], key, deck, id, tournament)));
     shown += PAGE_FINISHES;
     $("more-pilot-events").hidden = shown >= rows.length;
   };
@@ -3330,14 +3355,14 @@ function showListsOverTime(pilot, rows, theirs, names, leadName) {
       const before = decks[i - 1];
       const added = before ? [...d.cards].filter(c => !before.cards.has(c)).sort(byName) : [];
       const cut = before ? [...before.cards].filter(c => !d.cards.has(c)).sort(byName) : [];
-      const [date, event, size, , standing, won, lost, drew, , , link, deck] = d.row;
+      const [date, event, size, , standing, won, lost, drew, , , link, deck, tournament = ""] = d.row;
       const games = won + lost + drew;
       const change = !before ? "their first list here" : added.length || cut.length ? `+${added.length} −${cut.length} since the last` : "no changes since the last";
       const details = el("details", {},
         el("summary", {},
           el("span", { className: "sim", textContent: games ? percent(won / games) : "–", title: "Win rate" }),
           el("span", { className: "deck-name", textContent: event }),
-          el("span", { className: "finish-links" }, listLink(link) ?? "", compareLink(key, deck, pilot)),
+          el("span", { className: "finish-links" }, listLink(link) ?? "", compareLink(key, deck, pilot, tournament, standing)),
           el("span", { className: "deck-meta", textContent: [dateName(date), `${ordinal(standing)} of ${size}`, `${won}–${lost}–${drew}`, change].join(" · ") })));
       details.addEventListener("toggle", () => details.append(el("div", { className: "deck-body" },
         ...(before ? [
@@ -3624,11 +3649,27 @@ function writeWatch(list) {
   try { localStorage.setItem(WATCH_KEY, JSON.stringify(list)); } catch {}
 }
 const watching = (list, id, finish) => list.findIndex(w => w.id === id && w.finish === finish);
-// In a link: card.id.finish (0 nonfoil, 1 foil), comma-separated
+// In a link: card.id.finish (the card by name; an older link's by number; 0 nonfoil, 1 foil), comma-separated
 const WATCH_FINISHES = ["usd", "usd_foil"];
-const watchParam = list => list.map(w => `${w.card ?? ""}.${w.id}.${WATCH_FINISHES.indexOf(w.finish)}`).join(",");
+const watchParam = list => list.map(w => `${w.name ? slugOf(w.name) : w.slug ?? w.card ?? ""}.${w.id}.${WATCH_FINISHES.indexOf(w.finish)}`).join(",");
 const fromWatchParam = text => text.split(",").map(x => x.split(".")).filter(x => x.length === 3)
-  .map(([card, id, f]) => ({ card: card === "" ? null : Number(card), id, finish: WATCH_FINISHES[Number(f)] ?? "usd" }));
+  .map(([card, id, f]) => ({ ...(/^\d+$/.test(card) ? { card: Number(card) } : { card: null, slug: card || undefined }), id,
+    finish: WATCH_FINISHES[Number(f)] ?? "usd" }));
+// Watched printings with their cards' numbers today, found by name (a number changes from deploy to deploy).
+// Ones saved before names were kept look theirs up on Scryfall by the printing, once (save: then kept)
+async function watchedCards(list, save) {
+  await getNames();
+  let named = false;
+  for (const w of list.filter(w => !w.name && !w.slug)) {
+    try {
+      w.name = (await getJson(`https://api.scryfall.com/cards/${w.id}`)).name;
+      named = true;
+    } catch {}
+    await new Promise(done => setTimeout(done, 100)); // Scryfall asks for 50 to 100 ms between requests
+  }
+  if (named && save) writeWatch(list);
+  return list.map(w => ({ ...w, card: slugs.get(w.slug ?? (w.name && slugOf(w.name))) ?? w.card })).filter(w => Number.isInteger(w.card));
+}
 let onWatchChange = () => {}; // the Prices page redraws its list
 function showWatchButton() {
   const finish = foil.checked ? "usd_foil" : "usd";
@@ -3642,7 +3683,7 @@ function showWatchButton() {
     const list = readWatch();
     const k = watching(list, current.id, finish);
     if (k >= 0) list.splice(k, 1);
-    else list.push({ card: openedCard, id: current.id, finish, set: current.set_name });
+    else list.push({ card: openedCard, id: current.id, finish, set: current.set_name, name: current.name });
     writeWatch(list);
     showWatchButton();
     onWatchChange();
@@ -4132,7 +4173,7 @@ async function showPrices() {
   // The watchlist: yours, or one from a link (watch=...)
   const shared = params.has("watch") ? fromWatchParam(params.get("watch")) : null;
   const showWatchlist = async () => {
-    const list = (shared ?? readWatch()).filter(w => Number.isInteger(w.card));
+    const list = await watchedCards(shared ?? readWatch(), !shared);
     $("watch-panel").hidden = !list.length;
     $("watch-empty").hidden = !!list.length;
     showViews();
@@ -4375,7 +4416,7 @@ function showCardHead(info, card, tournaments) {
   $("card-art").replaceChildren(el("button", { type: "button", className: "card", onclick: () => openCard(info.id, card) },
     el("img", { src: imageUrl(info.id), alt: info.name })));
   $("card-name").textContent = info.name;
-  $("card-switch").href = "?" + new URLSearchParams({ card, ...(!tournaments && { decks: "tournament" }) });
+  $("card-switch").href = "?" + new URLSearchParams({ card: cardParam(card), ...(!tournaments && { decks: "tournament" }) });
   $("card-switch").textContent = tournaments ? "View in commander decks →" : "View in tournament decks →";
 }
 async function showCardPage(card) {
@@ -4385,6 +4426,7 @@ async function showCardPage(card) {
   const [info, pairs] = await Promise.all([cardInfo(card),
     getJson(`decks/card-commanders/${Math.floor(card / CARD_BLOCK)}.json`).then(rows => rows[card % CARD_BLOCK] ?? [])]);
   showCardHead(info, card, false);
+  setParams({ card: cardParam(card) });
   const { everything } = trends;
   const i = everything.cards.indexOf(card);
   const decksWith = i < 0 ? 0 : everything.plays[0][i];
@@ -4417,6 +4459,7 @@ async function showCardTournaments(card) {
   const [all, pairs, pages] = await Promise.all([getResultsIndex(), tournamentRow(card), commanderPages()]);
   if (!all) return commanderMessage("Couldn't load the tournament results. Please try again.");
   showCardHead(await cardInfo(card), card, true);
+  setParams({ card: cardParam(card) });
   $("card-heading").textContent = "Commanders that play it in tournaments";
   $("card-themes").ariaLabel = "Sort by";
   const { w, playing } = tournamentCommanders(all, pairs);
@@ -4440,7 +4483,9 @@ async function showCardTournaments(card) {
 
 if (commandersMode) {
   commanderMessage("Loading decks…");
-  (cardKey !== null ? showCardPage(Number(cardKey)) : commanderKey !== null ? showCommander(commanderKey) : showCommanders()).catch(err => {
+  // A link names its card or commander (an older one numbers it): read once the names are in
+  (cardKey !== null ? getNames().then(() => showCardPage(cardFromParam(cardKey, slugs)))
+    : commanderKey !== null ? getNames().then(() => showCommander(keyFromParam(commanderKey, slugs))) : showCommanders()).catch(err => {
     console.error(err);
     commanderMessage("Couldn't load the deck data. Please try again.");
   });
@@ -4484,9 +4529,10 @@ if (deckMode) {
   if (params.get("from")) { // a tournament list, or a commander's average deck, to compare your deck with
     const average = params.get("from").startsWith("avg.");
     deckMessage(average ? "Loading the average deck…" : "Loading the tournament list…");
-    (average ? averageTarget(params.get("from"), params.get("cards"), params.get("of"))
+    (average ? averageTarget(params.get("from"), params.get("names"), params.get("cards"), params.get("of"))
       : tournamentDeck(params.get("from"), Number(params.get("pilot")) || 0)).then(deck => {
       fromDeck = deck;
+      setParams(deck.params ? { ...deck.params, cards: null } : { from: deck.ref }); // an older link, by name: copied, it stays put
       $("compare-target-text").textContent = deck.label;
       $("compare-target").hidden = false;
       $("compare-instead").onclick = () => {

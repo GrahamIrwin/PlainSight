@@ -793,7 +793,7 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #              played first; in at least MIN_RESULT_DECKS decks); stats: for each card, the totals
 #              of the decks that play it (less draws), one window after another; top: the newest finishes in the
 #              top TOP_FINISH, [date, event, players, standing, wins, losses, draws, decklist link,
-#              pilot, pilot's name, the deck's number in results/lists/]; pilots: every pilot of its decks, [pilot, name, totals one window
+#              pilot, pilot's name, the deck's number in results/lists/, its tournament's TopDeck id]; pilots: every pilot of its decks, [pilot, name, totals one window
 #              after another], most decks first (pilot: our player number, see RESULTS);
 #              field: the totals of every tournament deck (with draws, a deck wins less than a
 #              quarter of its games, so this is what a commander's decks are measured against)
@@ -801,7 +801,9 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #              of cards: cards (every card they play, most played first) and decks: [narrowest
 #              window, games, wins, top cut (0: none in the event, 1: missed, 2: made), gaps
 #              between the positions in cards of the cards it plays]; months: the month ("YYYY-MM")
-#              of each deck's tournament, in the same order as decks
+#              of each deck's tournament, in the same order as decks; tournaments: their TopDeck ids, and events:
+#              each deck's [its tournament there, standing], which a link finds it by (its place in decks changes
+#              as tournaments age out of the two years; a day and standing repeat for a fifth of decks)
 #   results/card-commanders/<block>.json  for each of a block of CARD_BLOCK cards, the commanders whose
 #              tournament decks play it (MIN_RESULT_DECKS or more in two years), flat: [commander's number in
 #              results/index.json, then for each window the decks playing it, their games and wins, ...]
@@ -809,7 +811,7 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #   results/pilots/<block>.json  for the pilots numbered in a block of PILOT_BLOCK: {pilot: [name,
 #              [[date, event, players, top cut (players; 0: none), standing, wins, losses, draws, commander file name ("": not
 #              known), commander as results.jsonl.gz writes it, decklist link, its number in results/lists/
-#              (-1: none)]], newest first, the cards they like (see pilot_cards), TopDeck profile id, the pilots
+#              (-1: none), its tournament's TopDeck id]], newest first, the cards they like (see pilot_cards), TopDeck profile id, the pilots
 #              at the most of the same events (see pilot_rivals)]}
 #   results/ranking.json  the pilots with RANKED_DECKS tournament decks or more: windows as above, and
 #              pilots: [pilot, name, totals one window after another], most decks first
@@ -1119,7 +1121,7 @@ def tournament_stats(results, cards, today):
                 s[3] += cut_decks
                 s[4] += cuts
             if standing <= TOP_FINISH:
-                top.append([t["date"], t["name"], t["size"], standing, *record, link, *who, i])
+                top.append([t["date"], t["name"], t["size"], standing, *record, link, *who, i, str(t["id"])])
         cumulative(totals)
         for counts in [*stats.values(), *pilots.values()]:
             cumulative(counts)
@@ -1128,6 +1130,7 @@ def tournament_stats(results, cards, today):
         # (0: none in its event, 1: missed it, 2: made it) and cards (positions in `cards`, as gaps)
         everything = sorted(stats, key=lambda c: (-stats[c][-1][0], c))
         position = {c: p for p, c in enumerate(everything)}
+        events = {i: k for k, i in enumerate(dict.fromkeys(str(t["id"]) for t, *_ in entries))}  # TopDeck id: its place
         out[key] = {"windows": RESULT_WINDOWS, "totals": totals, "cards": kept,
                     "stats": [sum(stats[c], []) for c in kept],
                     "top": sorted(top, key=lambda f: (f[0], -f[2]), reverse=True)[:MAX_FINISHES], "field": field,
@@ -1135,7 +1138,9 @@ def tournament_stats(results, cards, today):
                                for p, counts in sorted(pilots.items(), key=lambda x: (-x[1][-1][0], x[0]))],
                     "lists": {"cards": everything, "decks": [[w, row[1], row[2], row[3] + row[4], *gaps(sorted(position[c] for c in played))]
                                                              for t, w, standing, record, link, played, row, who, _ in entries],
-                              "months": [t["date"][:7] for t, *_ in entries]},
+                              "months": [t["date"][:7] for t, *_ in entries],
+                              "tournaments": list(events),
+                              "events": [[events[str(t["id"])], standing] for t, w, standing, *_ in entries]},
                     "refs": [(t["id"], n) for t, *_, n in entries]}
     return out
 
@@ -1152,7 +1157,7 @@ def pilot_histories(results, cards, standings=None):
             if who and who[0]:
                 pilot = out.setdefault(who[0], [who[1], [], ""])
                 pilot[1].append([t["date"], t["name"], t["size"], t["top_cut"], standing, wins, losses, draws,
-                                 commander_key(lead, number) or "", lead, link, where.get((t["id"], n), -1)])
+                                 commander_key(lead, number) or "", lead, link, where.get((t["id"], n), -1), str(t["id"])])
                 pilot[2] = pilot[2] or (who[2:] or [""])[0]
     return out
 

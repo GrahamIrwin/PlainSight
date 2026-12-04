@@ -20,8 +20,15 @@ time, a few KB after that).
 
 Visits are counted with [GoatCounter](https://www.goatcounter.com) (no cookies, nothing personal
 kept): https://plainsight.goatcounter.com. Each page load counts with its address, so
-`?commander=2961` and `?trends` show up separately; filters and sorting within a page don't.
+`?commander=derevi-empyrial-tactician` and `?trends` show up separately; filters and sorting within a page don't.
 Visits from `localhost` aren't counted.
+
+Links name cards rather than number them (`?commander=kinnan-bonder-prodigy`, partners
+`?commander=thrasios-triton-hero_tymna-the-weaver`, `?card=sol-ring`; `slugOf()` in `site/deck.js`). A card's
+number is its place by popularity, which every deploy works out again: six weeks on, nearly every commander's
+number had changed, so a link with one opened another card. A page read from an older link's numbers writes
+its address back with names, so a link copied from it stays put. Two cards that share a name (Un-sets) go to
+the more played, as decklists do.
 
 The site's own address is a landing page of its own (no header or search): the name, a line on what
 the site is, and a tile for each part (Find cards at `?search`, Deck recommendations, Commanders, Trends, Prices and Tournaments),
@@ -62,7 +69,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      from `app.js`'s), and from then on read from the browser's cache on every page until the
      next deploy, without a round trip to check them
    - `names.json`, `released.json`: names and first-release dates, only fetched
-     for card-name searches and the name/date sorts
+     for card-name searches and the name/date sorts (and names for the deck pages and watchlist, whose links
+     name cards)
    - `aliases.json`: other names cards are printed under (Universes Beyond's: Glittering
      Caves of Aglarond is Gemstone Caverns; Scryfall's `flavor_name` and English
      `printed_name`). Searching one finds the card, though its words would read as a search
@@ -240,7 +248,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 4. **Commanders** (`?commanders`) lists every commander with decks, which
    Trends' filters narrow down; partners show both cards, overlapped, with a swap
    button (⇄, like a double-faced card's flip button) to bring the one behind forward. Each one's
-   page (`?commander=<file name>`) shows its signature cards, every card its
+   page (`?commander=<its name>`) shows its signature cards, every card its
    decks play, an average deck and the decklists themselves. The average deck
    takes as many spells and nonbasic lands as the decks play on average (the
    most played of each), then basic lands to make 100, every deck counting the same. It's of the
@@ -248,7 +256,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    of the last two years wherever it placed, or (`avg=topcut`) only those that made their event's
    top cut, from `results/lists/` (each needs `MIN_AVERAGE_DECKS` decks). It copies or
    downloads as a plain list, or opens in Deck recommendations against yours ("Compare your
-   deck with it": `?deck&from=avg.<file name>&cards=<its card numbers in base 36>&of=<build>`, a
+   deck with it": `?deck&from=avg.<commander>&names=<its cards' names, by .>&of=<build>`, a
    link like a tournament list's, the cards in the average deck and not yours, and in yours and
    not it). Its decks are split into **builds** in the
    browser: spherical k-means over the same IDF-weighted cards, leaving out
@@ -299,7 +307,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    whose commander has fewer than 50 decks gets those commanders first among the others to compare with.
 
    A card's details link to its commander page, if it has one, and to its
-   page in commander decks (`?card=<number>`): the commanders whose decks
+   page in commander decks (`?card=<its name>`): the commanders whose decks
    play it most often, grouped by what those decks are known for.
 
    Opened from a commander's page, a card's details also show it **with that
@@ -441,7 +449,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      not a quarter.
    - **Test a card or a package**: its example is a random niche card, one
      5 to 25% of the commander's tournament decks play. Pick one or more cards (in the address bar
-     as `package=`) to compare the decks that play all of them with those that
+     as `package=`, by name) to compare the decks that play all of them with those that
      play none, over the chosen period (`packageResults`). The difference is the two win rates' gap as
      they are, with the range the real one most likely lies in (two standard errors either way, `gapTile`)
      as words and a bar around 0: clear when the range leaves out 0, and greyed with "Too few games to be
@@ -469,7 +477,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      cards the ones that made it play more that yours doesn't), and notes on cards to add and
      cut. A card's details say how its decks did, with that commander and
      across commanders. Beside **View in commander decks**, **View in
-     tournament decks** (`?card=<number>&decks=tournament`, `&sort=win`)
+     tournament decks** (`?card=<its name>&decks=tournament`, `&sort=win`)
      opens a page of the commanders whose tournament decks played it in the
      last 3 months (or the shortest period any did), by **Play rate** or
      **Win rate**, e.g. "82% play it (1,102 of 1,348 decks) · 24.1% win
@@ -553,7 +561,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      cut since the list before. All from `results/lists/`, in the browser.
    - **Compare** on any tournament deck (a pilot's, or a commander's best
      finishes) compares your deck with it in Deck recommendations
-     (`?deck&from=<commander file name>.<number>&pilot=<number>`): the cards
+     (`?deck&from=<commander>.<its tournament's TopDeck id>.<standing>&pilot=<number>`: a deck is its event and
+     standing, as `results/lists/` lists them, since its place there changes as events age out of the two years
+     and a day and standing repeat for a fifth of decks): the cards
      in their list and not yours, and in yours and not theirs, each ranked by
      how the commander's tournament decks with it did against those without
      (as on its page), so the first are what to add and what to cut. The list
@@ -619,7 +629,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      (`prices/reprints.json`), the biggest falls first.
    - **Watchlist**: ☆ in a card's details watches that printing and finish (kept in the browser);
      the Prices tab lists them with their 30-day and 1-year changes, and copies a link to the list
-     (`?prices&watch=<card>.<printing>.<0 nonfoil, 1 foil>,…`) that opens it for someone else.
+     (`?prices&watch=<card's name>.<printing>.<0 nonfoil, 1 foil>,…`) that opens it for someone else. Each
+     printing keeps its card's name, as a card's number changes; one watched before that looks its name up on
+     Scryfall by the printing, once (`watchedCards()`).
    - **Cheaper cards that do the same thing**, in a card's details, for cards at $5 or more: the
      same main type, within its color identity, half its price or less, with most of its Scryfall
      Tagger tags (each weighted by how rare it is), from `prices/alts/<n>.json`.
