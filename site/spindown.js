@@ -92,7 +92,8 @@ class Spindown {
     });
   }
   update() {
-    const on = this.scroller.isConnected && (this.isPage || this.scroller.offsetParent !== null || this.scroller.open)
+    // checkVisibility: a box in a closed <details> (Your decks) still has an offsetParent
+    const on = this.scroller.isConnected && (this.isPage || this.scroller.checkVisibility())
       && this.room > (this.isPage ? 200 : 8);
     this.box.hidden = !on;
     if (!on) return;
