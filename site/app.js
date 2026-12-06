@@ -8,7 +8,7 @@ import {
   findBuilds, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
-  pairCounts, tournamentCommanders, landAdvice, medianLands, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
+  pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -1384,6 +1384,45 @@ async function tournamentPool(key, topCut) {
   { events: events.map(([t, standing]) => [tournaments[t], standing]) }); // each deck's [tournament, standing], for links
 }
 
+// === Your decks: the last 12 you got recommendations for, kept in this browser. An entry: { name (a
+// link's deck name, or a pasted list's commander), commander (names, " + " between partners), site (a
+// link's: Moxfield or Archidekt), art (the first commander's Scryfall id), input (the link or list) }.
+// A link is its own deck; a pasted list replaces the last list for the same commander
+const DECKS_KEY = "decks";
+function readDecks() {
+  try { return JSON.parse(localStorage.getItem(DECKS_KEY)) ?? []; } catch { return []; }
+}
+function writeDecks(list) {
+  try { localStorage.setItem(DECKS_KEY, JSON.stringify(list)); } catch {}
+  showDecks();
+}
+function saveDeck(deck) {
+  const isLink = LINK.test(deck.input.trim());
+  const same = d => (isLink ? d.input.trim() === deck.input.trim() : !LINK.test(d.input.trim()) && d.commander === deck.commander);
+  writeDecks([deck, ...readDecks().filter(d => !same(d))].slice(0, 12));
+}
+function showDecks() {
+  const decks = readDecks(), current = $("decklist").value.trim();
+  $("deck-picker").hidden = !decks.length;
+  $("deck-count").textContent = decks.length;
+  $("saved-decks").replaceChildren(...decks.map(d => el("div", { className: "saved-deck", ariaCurrent: String(d.input.trim() === current) },
+    el("button", { type: "button", className: "pick", onclick: () => {
+      $("deck-picker").open = false;
+      $("decklist").value = d.input;
+      $("deck-form").requestSubmit();
+    } },
+      d.art ? el("img", { src: artCrop(d.art), alt: "", loading: "lazy" }) : el("span", { className: "no-art" }),
+      el("span", {}, el("b", { textContent: d.name }),
+        el("small", { textContent: d.site ? `${d.commander} · ${d.site}` : d.name === d.commander ? "Pasted list" : d.commander }))),
+    el("button", { type: "button", className: "forget", textContent: "×", title: `Forget ${d.name}`, ariaLabel: `Forget ${d.name}`,
+      onclick: () => writeDecks(readDecks().filter(x => x.input !== d.input)) }))));
+}
+// The menu closes on a click outside it (not a × whose row is gone), or Escape
+document.addEventListener("click", e => { if (e.target.isConnected && !$("deck-picker").contains(e.target)) $("deck-picker").open = false; });
+$("deck-picker").addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("deck-picker").open) { $("deck-picker").open = false; $("deck-picker").querySelector("summary").focus(); }
+});
+
 // key: compare with this commander's decks instead of the deck's own commander
 async function findSimilar(key) {
   const input = $("decklist").value;
@@ -1411,6 +1450,11 @@ async function findSimilar(key) {
   if (guessed) commanders = guessed[0].split("-").map(Number);
   const mine = [...parsed.cards].filter(c => !BASIC.test(names[c]) && !commanders.includes(c));
   if (!mine.length) return deckMessage("Couldn't find any card names in that list. Paste one card per line, like “1 Sol Ring”.");
+  if (input !== borrowed && commanders.length) {
+    const commander = commanders.map(c => names[c]).join(" + ");
+    const saved = { name: deck.name || commander, commander, ...(deck.site && { site: deck.site }), input };
+    cardInfo(commanders[0]).then(info => saveDeck({ ...saved, art: info.id }), () => saveDeck(saved));
+  }
 
   // Lands, only for your own deck: a tournament list or average deck looked at as yours has no basic lands
   const landTags = input !== borrowed ? getLandTags().catch(() => null) : null;
@@ -1699,9 +1743,7 @@ async function findSimilar(key) {
 let deckShown = null; // the deck shown last, so what's loaded late for one shown before is dropped
 
 // What landAdvice needs to know of a card: whether its front is a land or it has one on its back, its
-// mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/, fetched once).
-// Removal that gives its target's controller a land (Path to Exile) is tagged ramp too; it isn't ours
-const LAND_TAGS = ["tag:ramp", "tag:ritual", "tag:card-advantage", "tag:cantrip", "tag:donate-rampant-growth"];
+// mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/ LAND_TAGS, fetched once)
 let landTagData = null;
 const getLandTags = () => (landTagData ??= Promise.all(LAND_TAGS.map(t => getJson(`index/t/${index.termIndex.get(t)}.json`)
   .then(gaps => new Set(decodePosting(gaps))))).catch(err => { landTagData = null; throw err; }));
@@ -4519,6 +4561,7 @@ if (pricesMode) {
 if (deckMode) {
   const link = params.get("deck");
   try { $("decklist").value = link || (localStorage.getItem("decklist") ?? ""); } catch { $("decklist").value = link; }
+  showDecks();
   const run = () => findSimilar().catch(err => {
     console.error(err);
     deckMessage("Couldn't load the deck data. Please try again.");

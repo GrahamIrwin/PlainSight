@@ -183,6 +183,12 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      plain decklist, each line naming its printing as the sites' exports do
      (`1 Sol Ring (CMM) 410 *F*`). A link also goes in the address bar (`?deck=<link>`), so
      results can be shared.
+   - **Your decks** (the menu beside the deck box) keeps the last 12 decks you got recommendations
+     for, in this browser (localStorage), each with its commander's art and its name: a link's deck
+     name from Moxfield or Archidekt, or a pasted list's commander. Pick one to get its
+     recommendations again, or × to forget it. A link is a deck of its own; a pasted list replaces the
+     last list pasted for the same commander. A tournament list or average deck you're comparing
+     with isn't saved.
    - A commander with too few decks is compared with the commander whose
      signature cards the deck plays the most of. That same match powers "decks
      like yours with other commanders".
@@ -797,7 +803,10 @@ The scripts run from anywhere: they read and write their data in `data/` (not in
 into `site/`.
 
 Tests: `python tests/test_build_index.py`, `python tests/test_build_decks.py`, `python tests/test_build_prices.py`
-and `node --test` (Node 24).
+and `node --test` (Node 24). `tests/index.test.mjs` runs known searches ("board wipe", "token doubler")
+on the built `site/index/` and checks they still find their staples, and that the tags Lands reads are
+still there: Scryfall's tags change under us. It's skipped until the index is built; the deploy runs it
+after building it, and a failure warns on the run rather than holding the deploy back.
 
 ## Files
 

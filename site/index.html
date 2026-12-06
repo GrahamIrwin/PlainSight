@@ -429,6 +429,34 @@
       background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow-md);
     }
     #decklist:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgb(168 131 74 / .25), var(--shadow-md); }
+    /* Your decks: a menu of the decks you've had recommendations for, each with its commander's art */
+    .deck-label-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .deck-picker { position: relative; }
+    .deck-picker summary { list-style: none; padding: 6px 14px; font-size: 15px; user-select: none; }
+    .deck-picker summary::-webkit-details-marker { display: none; }
+    .deck-picker summary::after { content: "▾"; margin-left: 6px; color: var(--ink-soft); }
+    .deck-picker[open] summary::after { content: "▴"; }
+    .deck-picker small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .deck-picker-list {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(380px, calc(100vw - 32px));
+      max-height: min(440px, 60vh); overflow-y: auto; padding: 6px; display: grid; gap: 2px;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow-md);
+    }
+    .saved-deck { display: flex; align-items: center; border-radius: 8px; }
+    .saved-deck:hover, .saved-deck[aria-current="true"] { background: var(--paper-2); }
+    .saved-deck .pick {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; text-align: left;
+      cursor: pointer; background: none; border: 0; color: var(--ink); font: inherit;
+    }
+    .saved-deck img, .saved-deck .no-art { width: 58px; height: 42px; flex: none; object-fit: cover; border-radius: 6px; background: var(--paper-3); }
+    .saved-deck b, .saved-deck small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-deck b { font-weight: 600; font-size: 15px; }
+    .saved-deck small { color: var(--ink-soft); font-size: 13px; }
+    .saved-deck .forget {
+      flex: none; width: 32px; height: 32px; margin-right: 4px; border-radius: 50%; cursor: pointer;
+      background: none; border: 0; color: var(--ink-soft); font-size: 18px;
+    }
+    .saved-deck .forget:hover { background: var(--paper-3); color: var(--ink); }
     .deck-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 15.5px; }
     #deck-results { margin-top: 34px; }
     .deck-heading { font-size: 24px; margin: 34px 0 4px; }
@@ -1054,7 +1082,13 @@
             <p id="compare-target-text"></p>
             <button type="button" class="btn-quiet" id="compare-instead">Get recommendations for this list instead</button>
           </div>
-          <label class="label" for="decklist">Your Commander deck</label>
+          <div class="deck-label-row">
+            <label class="label" for="decklist">Your Commander deck</label>
+            <details class="deck-picker" id="deck-picker" hidden>
+              <summary class="btn-quiet">Your decks <small id="deck-count"></small></summary>
+              <div class="deck-picker-list" id="saved-decks"></div>
+            </details>
+          </div>
           <textarea id="decklist" rows="10" spellcheck="false" required
                     placeholder="Paste a Moxfield or Archidekt link, or a decklist&#10;https://moxfield.com/decks/…&#10;&#10;1 Atraxa, Praetors' Voice *CMDR*&#10;1 Sol Ring"></textarea>
           <div class="deck-actions">
