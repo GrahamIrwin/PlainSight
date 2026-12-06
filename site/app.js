@@ -1699,15 +1699,16 @@ async function findSimilar(key) {
 let deckShown = null; // the deck shown last, so what's loaded late for one shown before is dropped
 
 // What landAdvice needs to know of a card: whether its front is a land or it has one on its back, its
-// mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/, fetched once)
-const LAND_TAGS = ["tag:ramp", "tag:ritual", "tag:card-advantage", "tag:cantrip"];
+// mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/, fetched once).
+// Removal that gives its target's controller a land (Path to Exile) is tagged ramp too; it isn't ours
+const LAND_TAGS = ["tag:ramp", "tag:ritual", "tag:card-advantage", "tag:cantrip", "tag:donate-rampant-growth"];
 let landTagData = null;
 const getLandTags = () => (landTagData ??= Promise.all(LAND_TAGS.map(t => getJson(`index/t/${index.termIndex.get(t)}.json`)
   .then(gaps => new Set(decodePosting(gaps))))).catch(err => { landTagData = null; throw err; }));
 const frontIsLand = card => typeOf(card) === "Land";
-const landFacts = ([ramp, ritual, advantage, cantrip]) => card => ({
+const landFacts = ([ramp, ritual, advantage, cantrip, donate]) => card => ({
   land: frontIsLand(card), spellLand: !frontIsLand(card) && Boolean(index.columns.types[card] & (1 << index.types.indexOf("Land"))),
-  cmc: index.columns.cmc[card], ramp: ramp.has(card), ritual: ritual.has(card), draw: advantage.has(card) || cantrip.has(card),
+  cmc: index.columns.cmc[card], ramp: ramp.has(card) && !donate.has(card), ritual: ritual.has(card), draw: advantage.has(card) || cantrip.has(card),
 });
 
 // The Lands section. Stat tiles: the count landAdvice suggests, the deck's, and what other decks typically play
