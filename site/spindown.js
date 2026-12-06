@@ -1,5 +1,5 @@
 // On a computer, every scrollbar is a spindown: the page's, and each scrolling box's (dialogs, the
-// printings list). A d20 rides a rail down the scroller's right edge, counting up as it goes: 1 at the top,
+// printings list, Your decks). A d20 rides a rail down the scroller's right edge, counting up as it goes: 1 at the top,
 // 20 at the bottom. It tumbles while the scroller moves and lands face up when it
 // stops. The rail fills in as far as it's been read. +1/+1 counters on it are the scroller's sections (its
 // headings), each where the die lands with that section at the top: pick one to go there; ones not reached
@@ -7,7 +7,7 @@
 // The die doesn't tumble for anyone who would rather have less motion. On a phone, scrollbars stay as they are.
 
 // The scrolling boxes that get one (the page always does); a dialog's starts under its close button
-const SCROLLERS = "dialog, .printings";
+const SCROLLERS = "dialog, .printings, .deck-picker-list";
 const SECTIONS = "h2, h3";
 const ROLL = 1.6; // degrees the die turns a pixel scrolled
 const JUMP_GAP = 12; // pixels above a section left showing when jumping to it

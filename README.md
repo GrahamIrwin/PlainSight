@@ -7,8 +7,8 @@ Archidekt link, or a decklist) to see which cards similar decks play that
 yours doesn't and how many lands it wants for its curve and ramp, browse every commander's decks and what's trending, and see
 which cards' decks win more in cEDH tournaments, and which cards' prices are rising
 or falling, with every printing's price history since 2020. Dark mode by
-default. On a computer every scrollbar is a spindown (`site/spindown.js`): the page's, each dialog's
-and the printings list's. A d20 rides a rail down the side, counting up from 1 at the top to 20 at the
+default. On a computer every scrollbar is a spindown (`site/spindown.js`): the page's, each dialog's,
+the printings list's and Your decks'. A d20 rides a rail down the side, counting up from 1 at the top to 20 at the
 bottom, tumbling as you scroll and landing face up when you stop; the rail
 fills in as far as you've read. +1/+1 counters on it are the sections showing, each where the die lands
 with that section at the top: pick one to jump there (ones not reached yet are hollow). Drag the die,
@@ -184,7 +184,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      (`1 Sol Ring (CMM) 410 *F*`). A link also goes in the address bar (`?deck=<link>`), so
      results can be shared.
    - **Your decks** (the menu beside the deck box) keeps the last 12 decks you got recommendations
-     for, in this browser (localStorage), each with its commander's art and its name: a link's deck
+     for, in this browser (localStorage), each with its commander's art (the printing its line names, from
+     `prices/sets/`, else the usual one) and its name: a link's deck
      name from Moxfield or Archidekt, or a pasted list's commander. Pick one to get its
      recommendations again, or × to forget it. A link is a deck of its own; a pasted list replaces the
      last list pasted for the same commander. A tournament list or average deck you're comparing

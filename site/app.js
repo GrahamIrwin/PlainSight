@@ -1386,7 +1386,8 @@ async function tournamentPool(key, topCut) {
 
 // === Your decks: the last 12 you got recommendations for, kept in this browser. An entry: { name (a
 // link's deck name, or a pasted list's commander), commander (names, " + " between partners), site (a
-// link's: Moxfield or Archidekt), art (the first commander's Scryfall id), input (the link or list) }.
+// link's: Moxfield or Archidekt), art (the first commander's Scryfall id: the printing its line names, else
+// the index's), input (the link or list) }.
 // A link is its own deck; a pasted list replaces the last list for the same commander
 const DECKS_KEY = "decks";
 function readDecks() {
@@ -1453,7 +1454,10 @@ async function findSimilar(key) {
   if (input !== borrowed && commanders.length) {
     const commander = commanders.map(c => names[c]).join(" + ");
     const saved = { name: deck.name || commander, commander, ...(deck.site && { site: deck.site }), input };
-    cardInfo(commanders[0]).then(info => saveDeck({ ...saved, art: info.id }), () => saveDeck(saved));
+    const lead = commanders[0], named = parsed.printings.get(lead);
+    // The printing's id from its set's prices (as the deck's worth finds it), if that number is this card
+    const printed = named ? getSetPrices(named.set).then(set => set[named.number]?.card === lead ? set[named.number].id : null) : Promise.resolve(null);
+    printed.then(id => id ?? cardInfo(lead).then(info => info.id)).then(art => saveDeck({ ...saved, art }), () => saveDeck(saved));
   }
 
   // Lands, only for your own deck: a tournament list or average deck looked at as yours has no basic lands
