@@ -831,6 +831,7 @@
     html.spindowns::-webkit-scrollbar, html.spindowns :is(dialog, .printings, .deck-picker-list)::-webkit-scrollbar { display: none; }
     html.spindowns :is(.printings, .deck-picker-list) { padding-right: 34px; } /* room for its die */
     .spindown { position: fixed; z-index: 5; touch-action: none; user-select: none; }
+    details > .spindown { position: absolute; } /* moves with its menu; placed as fixed would be, put right by where it lands */
     .spindown svg { display: block; overflow: visible; }
     .spindown .track { fill: transparent; cursor: pointer; }
     .spindown .rail { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; pointer-events: none; }

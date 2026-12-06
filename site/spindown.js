@@ -64,8 +64,9 @@ class Spindown {
     this.holder.append(this.die, svg("circle", { class: "grip", r: this.r + 4 }));
     this.art.append(this.track, this.rail, this.read, this.counters, this.holder);
     this.box.append(this.art);
-    // Inside a dialog, so it's drawn over the backdrop with it
-    (this.isPage ? document.body : scroller.tagName === "DIALOG" ? scroller : scroller.closest("dialog") ?? document.body).append(this.box);
+    // Inside a dialog, so it's drawn over the backdrop with it; inside a menu (<details>: Your decks), so it
+    // shows, hides and scrolls with the page as one with it
+    (this.isPage ? document.body : scroller.closest("dialog, details") ?? document.body).append(this.box);
     this.drag();
     this.height = -1;
     this.sectionsAt = "";
@@ -218,7 +219,12 @@ const later = () => {
 document.addEventListener("scroll", e => {
   for (const s of spindowns.values()) s.queue(s.scroller === e.target || (s.isPage && e.target === document));
 }, { capture: true, passive: true });
-new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
+// A dialog or menu opening or closing: at once, before the frame is drawn, so its die comes and goes with it
+new MutationObserver(changes => {
+  if (!changes.some(c => c.attributeName === "open")) return later();
+  clearTimeout(pending);
+  refresh();
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
 new ResizeObserver(later).observe(document.body);
 addEventListener("resize", later);
 desktop.addEventListener("change", refresh);
