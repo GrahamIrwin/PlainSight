@@ -12,7 +12,9 @@ the printings list's and Your decks'. A d20 rides a rail down the side, counting
 bottom, tumbling as you scroll and landing face up when you stop; the rail
 fills in as far as you've read. +1/+1 counters on it are the sections showing, each where the die lands
 with that section at the top: pick one to jump there (ones not reached yet are hollow). Drag the die,
-or pick the rail anywhere, to scroll. The die doesn't tumble for anyone who'd rather have less motion. It's a static site: all the heavy lifting happens at build time, and a
+or pick the rail anywhere, to scroll. A box's die shows only while the box does, coming and going with
+it in the same frame (a menu's lives inside it, so it scrolls with the page as one with it). The die
+doesn't tumble for anyone who'd rather have less motion. It's a static site: all the heavy lifting happens at build time, and a
 search only downloads the small pieces of the index it needs (~200 KB the first
 time, a few KB after that).
 
@@ -189,7 +191,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      name from Moxfield or Archidekt, or a pasted list's commander. Pick one to get its
      recommendations again, or × to forget it. A link is a deck of its own; a pasted list replaces the
      last list pasted for the same commander. A tournament list or average deck you're comparing
-     with isn't saved.
+     with isn't saved. The menu widens to fit its names (up to the window's width, then they end in
+     …), and from 8 decks it scrolls, with its own spindown on a computer.
    - A commander with too few decks is compared with the commander whose
      signature cards the deck plays the most of. That same match powers "decks
      like yours with other commanders".
