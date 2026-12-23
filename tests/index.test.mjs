@@ -13,7 +13,7 @@ const read = f => JSON.parse(readFileSync(new URL(f, dir)));
 const index = built && buildIndex(read("meta.json"), read("columns.json"));
 const names = built && read("names.json");
 const posting = term => new Set(decodePosting(read(`t/${index.termIndex.get(term)}.json`)));
-// The first n results' names, searched as app.js does
+// The first n results' names, searched as search-page.js does
 function top(q, n = 10) {
   const groups = parseQuery(q, index);
   const postings = new Map(termsNeeded(index, groups).map(t => [t, decodePosting(read(`t/${t}.json`))]));

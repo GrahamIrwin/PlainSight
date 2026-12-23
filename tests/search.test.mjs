@@ -52,7 +52,7 @@ const index = buildIndex({
   cmc: cards.map(c => c[2]), legal: cards.map(c => c[5]), price: cards.map(c => c[8] ?? -1),
 });
 const parsed = q => mainTerms(parseQuery(q, index));
-// Same flow as app.js: features -> ranked search; otherwise a card-name search
+// Same flow as search-page.js: features -> ranked search; otherwise a card-name search
 function names(q, filters = {}) {
   const groups = parseQuery(q, index);
   const results = groups.length ? search(index, groups, postings, filters)

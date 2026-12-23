@@ -73,7 +73,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      out (a commander's page looks up about 200 in 40-odd chunks), so small chunks waste less:
      about half the bytes of 256-card chunks, for nearly twice the (small) requests
    - The site's own files are fetched with the deploy's version in their address (`?v=`, taken
-     from `app.js`'s), and from then on read from the browser's cache on every page until the
+     from the scripts' own), and from then on read from the browser's cache on every page until the
      next deploy, without a round trip to check them
    - `names.json`, `released.json`: names and first-release dates, only fetched
      for card-name searches and the name/date sorts (and names for the deck pages and watchlist, whose links
@@ -148,7 +148,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      in that commander's list of cards, most played first, gap-encoded like the
      card index, which comes to about 100 bytes per deck over the wire.
      Deploys gzip every file in `site/decks/` (names unchanged), which takes it to about a third:
-     Pages holds 1 GB a site and these are most of it. `getJson()` in `site/app.js` unzips any
+     Pages holds 1 GB a site and these are most of it. `getJson()` in `site/page.js` unzips any
      file that starts gzip's way, so local builds stay plain JSON.
      It also counts the decks made each month over all of the commander's decks, not just the
      10,000 kept (`months`).
@@ -267,7 +267,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
    decks and recommending them back. Card overlap alone did best (about 39% of
    hidden cards in the top 20, against 31% for "most played with this
    commander"), so that's all the browser computes.
-   **Pages are laid out the same way** (`showSections()` in `site/app.js`): what a page is about at
+   **Pages are laid out the same way** (`showSections()` in `site/decks.js`): what a page is about at
    the top, then what narrows it (a commander's build and bracket, as pills), then one row of tabs for its
    sections (underlined, so what's shown looks different from what narrows it; on a phone the row scrolls
    sideways, as the site's own parts do under its name), shown one at a time (`view=` in the address bar), each with a line on what it is and
@@ -812,7 +812,7 @@ and euros (Cardmarket). The Prices tab and card details read it (see **Prices** 
 ## The deck link Worker
 
 Deploy it once to a free Cloudflare account, then put the URL it prints in
-`DECK_LINK` in `site/app.js`:
+`DECK_LINK` in `site/deck-page.js`:
 
 ```
 cd worker
@@ -880,7 +880,14 @@ both themes; the card beside it carries the artist's credit.
   `python docs/figures/make_figures.py` redraws the diagrams and charts from the locally built site
   (with the site's own code, so the numbers match it; needs matplotlib and scikit-learn), and
   `python docs/figures/screenshots.py` retakes the screenshots while `scripts/serve.py` runs (Playwright)
-- `site/index.html`, `site/app.js`: the page
+- `site/index.html`: the page's markup and styles, and which scripts each part of the site needs, asked for at once
+- `site/app.js`: the shell (theme, currency, which part shows); it fetches the script of the part the address asks for,
+  so the landing page reads 7 KB of script and no page reads another's:
+  `search-page.js`, `deck-page.js`, `commander-page.js`, `card-page.js`, `tournaments-page.js`, `trends-page.js`, `prices-page.js`
+- What those share: `site/page.js` (elements, data files, the address), `tiles.js` (cards' data, pictures and tiles),
+  `decks.js` (names, links, the deck data, galleries, a page's sections), `results.js` (tournament results),
+  `trends.js`, `prices.js` (with the watchlist), `graphs.js` and `charts.js`. They import only downwards, never in a circle
+- `site/card-dialog.js`: a card's details, over any page; fetched a few seconds after the page, or at the first click
 - `site/search.js`: query parsing and ranking
 - `site/deck-worker.js`: works out builds and packages with `deck.js` in a Web Worker, so the page never freezes for them
 - `site/deck.js`: decklist parsing, similar decks, recommendations, builds, trends and tournament results
