@@ -8,7 +8,7 @@ import {
   findBuilds, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
-  pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
+  pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugFinder, cardFromParam, keyParam, keyFromParam,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -458,7 +458,7 @@ const getColumns = () => (columnsData ??= getJson("index/columns.json").catch(er
 let linkNames = null, slugs = new Map();
 const getNames = () => (cardNames ??= getJson("index/names.json").then(names => {
   linkNames = names;
-  slugs = slugTable(names);
+  slugs = slugFinder(names); // as slugTable(names), looked up as needed
   return names;
 }).catch(err => { cardNames = null; throw err; }));
 const cardParam = (card, name = linkNames?.[card]) => (name ? slugOf(name) : String(card));
@@ -1258,7 +1258,8 @@ function loadDeckData() {
     .then(([meta, columns, names, decks, rate, aliases]) => {
       money = moneyFormatter(currency, rate);
       index = buildIndex(meta, columns);
-      return { names, lookup: nameLookup(names, aliases), decks, files: new Set(decks.commanders.map(c => c[0])) };
+      let lookup; // for reading a pasted decklist: worked out the first time one is read
+      return { names, get lookup() { return (lookup ??= nameLookup(names, aliases)); }, decks, files: new Set(decks.commanders.map(c => c[0])) };
     });
   deckData.catch(() => (deckData = null)); // try again next time
   return deckData;
@@ -1343,7 +1344,7 @@ async function tournamentDeck(ref, pilot) {
 const showAgainstAdds = typedGallery($("against-adds-types"), $("against-adds"), $("more-against-adds"));
 const showAgainstCuts = typedGallery($("against-cuts-types"), $("against-cuts"), $("more-against-cuts"));
 async function showAgainst(target, mine, ownKey) {
-  const results = await getJson(`decks/results/${target.key}.json`).catch(() => null);
+  const results = await resultsFile(target.key).catch(() => null);
   const w = results && firstPeriod(results);
   const tested = new Map(results ? cardResults(results, w).map(x => [x.card, x]) : []);
   const lift = card => tested.get(card)?.lift;
@@ -1372,13 +1373,19 @@ async function showAgainst(target, mine, ownKey) {
 // A commander's tournament decks (results/lists/), or only those that made the top cut, as a shard
 // to match a deck with: each named for its record, its number in the lists file as its id
 let deckPool = params.get("decks") ?? "public"; // public, tournament or topcut
+// A commander's tournament results (decks/results/<key>.json), fetched once however many sections read them
+const resultFiles = new Map();
+const resultsFile = key => {
+  if (!resultFiles.has(key)) resultFiles.set(key, getJson(`decks/results/${key}.json`).catch(err => { resultFiles.delete(key); throw err; }));
+  return resultFiles.get(key);
+};
 const poolFiles = new Map();
 const listsFile = key => {
   if (!poolFiles.has(key)) poolFiles.set(key, getJson(`decks/results/lists/${key}.json`).catch(err => { poolFiles.delete(key); throw err; }));
   return poolFiles.get(key);
 };
 async function tournamentPool(key, topCut) {
-  const [{ cards, decks, tournaments = [], events = [] }, { windows }] = await Promise.all([listsFile(key), getJson(`decks/results/${key}.json`)]);
+  const [{ cards, decks, tournaments = [], events = [] }, { windows }] = await Promise.all([listsFile(key), resultsFile(key)]);
   return Object.assign(decodeShard({ cards, decks: decks.flatMap(([w, games, wins, cut, ...gaps], i) => (topCut && cut !== 2 ? []
     : [[i, `Won ${wins} of ${games} games${cut === 2 ? ", made the top cut" : ""}`, periodName(windows[w]), gaps]])) }),
   { events: events.map(([t, standing]) => [tournaments[t], standing]) }); // each deck's [tournament, standing], for links
@@ -1469,7 +1476,7 @@ async function findSimilar(key) {
   const count = decks.commanders.find(c => c[0] === key)[1];
   const shard = decodeShard(await getJson(`decks/${key}.json`));
   // Its commander's tournament results (another commander's say nothing about this deck)
-  const tourney = key === ownKey && shard.results ? await getJson(`decks/results/${key}.json`).catch(() => null) : null;
+  const tourney = key === ownKey && shard.results ? await resultsFile(key).catch(() => null) : null;
   // The decks to match it with (?decks=): public ones, or its commander's tournament decks, or those
   // that made the top cut, when there are MIN_AVERAGE_DECKS of them
   const totals = tourney?.totals.at(-1);
@@ -2154,7 +2161,7 @@ async function showCommander(key) {
   const leaders = key.split("-").map(Number);
   const [shard, infos, released] = await Promise.all([getJson(`decks/${key}.json`).then(decodeShard),
     Promise.all(leaders.map(cardInfo)), getReleased()]);
-  const results = shard.results ? await getJson(`decks/results/${key}.json`).catch(() => null) : null;
+  const results = shard.results ? await resultsFile(key).catch(() => null) : null;
   const n = shard.decks.length;
   cardContext = { key, lead, shard, names, results: !!results };
 
@@ -2169,7 +2176,8 @@ async function showCommander(key) {
     .filter(Boolean).join(" · ");
   // How often it leads a cEDH tournament deck against a public one: who it's built for
   $("commander-events").hidden = true;
-  if (shard.results) getResultsIndex().then(all => {
+  // Fetched once the page shows (results/index.json is over 200 KB), so it doesn't hold up the decks
+  const showEvents = () => shard.results && getResultsIndex().then(all => {
     const w = all?.windows.indexOf(365) ?? -1, row = all?.commanders.find(c => c[0] === key);
     const ours = row?.[1][w * 6], field = all?.field[w]?.[0];
     if (w < 0 || !ours || !field || cardContext?.key !== key) return;
@@ -2217,7 +2225,9 @@ async function showCommander(key) {
 
   // Packages, with the decks in groups of alike ones (see packageGroups), each with the combos it's part of
   // (Displacer Kitten and Teferi: with Sol Ring, or Mana Vault, ...)
-  const packages = commanderPackages(shard, { lands, builds: builds.map(b => b.members), staples: decks.staples ?? [] });
+  // Found the first time the Combos & packages view shows: they take a while for a commander with thousands of decks
+  let packages = null;
+  const getPackages = () => (packages ??= commanderPackages(shard, { lands, builds: builds.map(b => b.members), staples: decks.staples ?? [] }));
 
   const ofBracket = (members, b) => members.filter(d => shard.decks[d].bracket === b);
   $("bracket-filter").hidden = !shard.decks.some(d => d.bracket);
@@ -2258,7 +2268,8 @@ async function showCommander(key) {
       : distinctive(shard, g.members, { n: SIGNATURE_SHOWN, ignore: lands })).slice(0, SIGNATURE_SHOWN).map(tile));
 
     showPlayed([...counts.keys()].filter(p => counts[p]).sort((a, b) => counts[b] - counts[a] || a - b).map(tile));
-    showCombos(g);
+    combosOf = g; // shown when the Combos & packages view is (showViews)
+    if (view === "combos") showCombos(g);
     showCommanderTrends(g, counts);
 
     // Decklists, newest first, each opening to its cards
@@ -2372,7 +2383,10 @@ async function showCommander(key) {
   }
 
   // Combos and packages these decks play, each with how many of them play all of it
+  let combosOf = null, combosShown = null; // the group whose combos and packages are wanted, and are shown
   function showCombos(g) {
+    combosShown = g;
+    const packages = getPackages();
     const m = g.members.length, these = g.all ? `${lead} decks` : "these decks";
     const combos = groupCombos(comboDecks(shard, g.members, c => leaders.includes(c)).filter(c => c.decks && c.decks >= 0.01 * m));
     $("combos-lede").textContent = combos.length
@@ -2460,7 +2474,8 @@ async function showCommander(key) {
   function drawPackages() {
     const box = $("packages-graph");
     if (!box.offsetParent || !current) return;
-    packageCharts(box, { shard, packages, members: current.members, names, lead, these: "these decks",
+    if (combosShown !== current) return; // drawn once the view shows them
+    packageCharts(box, { shard, packages: getPackages(), members: current.members, names, lead, these: "these decks",
       lists: packageLists, w: tournament?.w ?? 0, period: tournament?.period ?? "" });
     if (results && !packageLists) listsFile(key).then(data => { if (!packageLists) { packageLists = data; drawPackages(); drawCombos(); } }, () => {});
   }
@@ -2472,7 +2487,7 @@ async function showCommander(key) {
   let comboPackages = [];
   function drawCombos() {
     const box = $("combos-graph");
-    if (!box.offsetParent || !current) return;
+    if (!box.offsetParent || !current || combosShown !== current) return;
     packageCharts(box, { shard, packages: comboPackages, members: current.members, names, lead, these: "these decks",
       lists: packageLists, w: tournament?.w ?? 0, period: tournament?.period ?? "", noun: "combo",
       least: Math.max(3, 0.01 * current.members.length) });
@@ -2548,7 +2563,11 @@ async function showCommander(key) {
     $("commander-how").textContent = how[view];
     $("commander-source").hidden = view !== "tournaments";
     if (view === "trends") showMonths(); // drawn at the size it's shown at
-    if (view === "combos") { drawPackages(); drawCombos(); }
+    if (view === "combos") {
+      if (combosOf && combosShown !== combosOf) showCombos(combosOf);
+      drawPackages();
+      drawCombos();
+    }
   };
 
   // Decks made per month, over every deck of its (not only the newest the page has)
@@ -2577,6 +2596,7 @@ async function showCommander(key) {
   await showBuild();
   commanderMessage("");
   $("commander-page").hidden = false;
+  showEvents();
   if (view === "trends") showMonths(); // again, now the page shows: drawn at the size it's shown at
   drawPackages();
 }
@@ -3705,6 +3725,7 @@ const fromWatchParam = text => text.split(",").map(x => x.split(".")).filter(x =
 // Watched printings with their cards' numbers today, found by name (a number changes from deploy to deploy).
 // Ones saved before names were kept look theirs up on Scryfall by the printing, once (save: then kept)
 async function watchedCards(list, save) {
+  if (!list.length) return []; // nothing to look up: the names (about 280 KB) aren't needed
   await getNames();
   let named = false;
   for (const w of list.filter(w => !w.name && !w.slug)) {
@@ -4400,7 +4421,7 @@ async function showPrices() {
     $("price-lookup-note").textContent = "";
     $("price-lookup-results").hidden = true;
     if (q.length < 2) return;
-    try { names ??= await getJson("index/names.json"); } catch { $("price-lookup-note").textContent = "Couldn't load the card names. Please try again."; return; }
+    try { names ??= await getNames(); } catch { $("price-lookup-note").textContent = "Couldn't load the card names. Please try again."; return; }
     if ($("price-lookup").value.trim().toLowerCase() !== q) return; // typed on meanwhile
     const found = [];
     names.forEach((name, card) => name.toLowerCase().includes(q) && found.push(card));
@@ -4418,7 +4439,7 @@ async function showPrices() {
     $("price-lookup-results").hidden = false;
   };
   $("price-lookup").oninput = lookup;
-  $("price-lookup").onfocus = () => getJson("index/names.json").then(n => (names ??= n)).catch(() => {});
+  $("price-lookup").onfocus = () => getNames().then(n => (names ??= n)).catch(() => {});
   $("price-lookup").onkeydown = async e => { // Enter: the first one found
     if (e.key === "Enter") $("price-lookup-results").querySelector("button")?.click();
   };
