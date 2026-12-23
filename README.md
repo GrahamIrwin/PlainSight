@@ -235,6 +235,15 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
      ![The Lands section for a cEDH Ob Nixilis deck: tiles for 25 lands suggested, its 24 (1 fewer), and the 25 to 26 the decks most like it, Ob Nixilis decks and top-cut tournament lists typically play; then lands to add, the most played by the decks most like it first: Verdant Catacombs, Urza's Saga, Raucous Theater, Great Furnace, Exotic Orchard](docs/images/screenshot-deck-lands.webp)
 
+   - **Bracket** (`view=bracket`) says which of the Commander Brackets the deck's cards allow, as Wizards' update of
+     December 14, 2026 has them (`bracketCheck()` in `site/deck.js`), rule by rule, each with the cards that decide it:
+     Game Changers (Scryfall's list; none in brackets 1 and 2, up to 3 in 3 with none of the 12 that are permanent fast
+     mana, up to 6 in 4 with 3 of them), two-card combos (Commander Spellbook's of two cards needing nothing else, of
+     those the commander's decks play) and more than one extra turn (from 4), and mass land denial (only in 5), the last
+     two by Scryfall Tagger's tags, with its tutors for context (no bracket limits them). Brackets 1 and 2 differ only
+     in a deck's intent, which a list can't show, so it says "1 or 2". Then the brackets the builders of the decks most
+     like it gave them (10 or more needed), most of them under the old names (the old 4 and 5 are now 4 or 5, and 5).
+
    ![Deck recommendations for a Derevi deck compared with top-cut tournament decks: cards to add, each with how many of the most alike top-cut decks play it](docs/images/screenshot-deck.webp)
 
    Card-overlap similarity was checked against a "functional" similarity over

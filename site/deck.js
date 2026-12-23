@@ -410,6 +410,46 @@ export function landAdvice(copies, about) {
   return { lands, cards, spells, mv, curve, rows, total, suggested: Math.round(total) };
 }
 
+// === Brackets: which of the Commander Brackets a deck's cards allow ===
+// The brackets as Wizards' update of 2026-12-14 has them (1 and 2 differ only in a deck's intent, not its
+// cards; the old 4 and 5 are 5 now), and its Game Changers that are permanent fast mana, which 3 allows none
+// of and 4 three of (as names: Scryfall's list of Game Changers doesn't say which they are)
+export const BRACKET_NAMES = ["", "Exhibition", "Battlecruiser", "Clash", "High-Power", "Unlimited"];
+export const FAST_MANA_CHANGERS = ["Ancient Tomb", "Chrome Mox", "Gaea's Cradle", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond",
+  "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal", "Serra's Sanctum"];
+export const BRACKET_LIMITS = { clash: 3, highPower: 6, highPowerFastMana: 3 };
+// cards: the deck's card numbers, its commanders among them. Sets of card numbers: gameChangers (Scryfall's list),
+// fastMana (those of them in FAST_MANA_CHANGERS), landDenial and extraTurns (Scryfall Tagger's mass-land-denial and
+// extra-turn), tutors (its tutor tag: no bracket limits them, shown for context); combos: Commander Spellbook's
+// ({cards, needs}, a commander file's), of which the two-card ones are those of two cards needing nothing else.
+// Returns { least: the lowest bracket its cards allow (2: 1 or 2, by intent), rules: [{key, cards (or combos), least,
+// fast (the Game Changers' fast mana)}] }: mass land denial only in 5, more than one extra turn and two-card combos
+// from 4, Game Changers none to 2, 3 (none fast mana) to 3, 6 (3 fast mana) to 4, any to 5
+export function bracketCheck(cards, { gameChangers, fastMana, landDenial, extraTurns, tutors, combos }) {
+  const inDeck = new Set(cards);
+  const of = set => [...inDeck].filter(c => set.has(c)).sort((a, b) => a - b);
+  const gc = of(gameChangers), fast = gc.filter(c => fastMana.has(c));
+  const twoCard = combos.filter(c => c.cards.length === 2 && !c.needs.length && c.cards.every(x => inDeck.has(x)));
+  const mld = of(landDenial), turns = of(extraTurns);
+  const { clash, highPower, highPowerFastMana } = BRACKET_LIMITS;
+  const rules = [
+    { key: "gameChangers", cards: gc, fast,
+      least: !gc.length ? 2 : gc.length <= clash && !fast.length ? 3 : gc.length <= highPower && fast.length <= highPowerFastMana ? 4 : 5 },
+    { key: "combos", combos: twoCard, least: twoCard.length ? 4 : 2 },
+    { key: "landDenial", cards: mld, least: mld.length ? 5 : 2 },
+    { key: "extraTurns", cards: turns, least: turns.length > 1 ? 4 : 2 },
+    { key: "tutors", cards: of(tutors), least: 2 },
+  ];
+  return { least: Math.max(...rules.map(r => r.least)), rules };
+}
+
+// The brackets their builders gave decks ({bracket: 0 for none}): [[bracket, decks]] for 1 to 5, and how many gave one
+export function givenBrackets(decks) {
+  const counts = [0, 0, 0, 0, 0, 0];
+  for (const d of decks) if (d.bracket >= 1 && d.bracket <= 5) counts[d.bracket]++;
+  return { counts: counts.map((k, b) => [b, k]).slice(1), given: counts.reduce((s, k) => s + k, 0) };
+}
+
 // How many lands these decks (a shard's) play, the middle one: their cards leave out basic lands and
 // commanders, so it's 100 less the commanders and the cards that aren't lands (isLand(card): its front
 // is one). Returns { median, decks }
