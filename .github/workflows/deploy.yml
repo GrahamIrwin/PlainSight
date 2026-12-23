@@ -108,3 +108,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT: ${{ steps.upload.outputs.artifact_id }}
           SHA: ${{ steps.version.outputs.sha }}
+      # The crawl's deploys (it starts them with Run workflow) bring a new day's prices: tell MTGSpecBuy
+      # they're live, so its daily check starts now rather than polling for them. SPECBUY_DISPATCH is a
+      # fine-grained token for that repo only (Contents: read and write); without it this is skipped
+      - if: github.event_name == 'workflow_dispatch'
+        run: '[ -z "$GH_TOKEN" ] || gh api repos/GrahamIrwin/MTGSpecBuy/dispatches -f event_type=prices'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.SPECBUY_DISPATCH }}
