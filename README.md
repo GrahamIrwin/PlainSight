@@ -242,7 +242,7 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      those the commander's decks play) and more than one extra turn (from 4), and mass land denial (only in 5), the last
      two by Scryfall Tagger's tags, with its tutors for context (no bracket limits them). Brackets 1 and 2 differ only
      in a deck's intent, which a list can't show, so it says "1 or 2". Then the brackets the builders of the decks most
-     like it gave them (10 or more needed), most of them under the old names (the old 4 and 5 are now 4 or 5, and 5).
+     like it gave them (10 or more needed).
 
    ![Deck recommendations for a Derevi deck compared with top-cut tournament decks: cards to add, each with how many of the most alike top-cut decks play it](docs/images/screenshot-deck.webp)
 
@@ -309,7 +309,11 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
    Decks can also be narrowed to a **bracket**, the one each deck's builder
    gave it (most Moxfield decks have one, few Archidekt ones), alone or with a
-   build. The build and bracket are in the address bar
+   build. Brackets go by Wizards' names since December 14, 2026 everywhere on the site (1 Exhibition, 2 Battlecruiser,
+   3 Clash, 4 High-Power, 5 Unlimited: `BRACKET_NAMES` in `site/deck.js`). The corpus keeps the number each builder
+   gave, most of them before that, when 2 was Core, 3 Upgraded, 4 Optimized and 5 cEDH (the old 4 and 5 are both 5
+   now, and the new 4 is the upper end of the old 3), which "How these are worked out" says.
+   The build and bracket are in the address bar
    (`?commander=…&build=…&bracket=5`), so a view is a link to share.
    `build_decks.py crawl --bracket 5` fetches just one bracket's decks.
 
