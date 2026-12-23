@@ -60,7 +60,7 @@ MTGJSON = "https://mtgjson.com/api/v5"
 WAYBACK = "http://web.archive.org"
 HF = "https://huggingface.co"
 SITE = os.path.join(ROOT, "site", "prices")
-EPOCH = date(1993, 1, 1)  # app.js counts days from it
+EPOCH = date(1993, 1, 1)  # the site counts days from it
 WINDOWS = (7, 30, 90, 365)  # days back the Prices page compares with
 US = ("usd", "usd_foil", "usd_etched")  # the site shows US prices, in the visitor's currency
 # cents: cheaper printings move by cents, which make big percentages. Under $1 because the Prices

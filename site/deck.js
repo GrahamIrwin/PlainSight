@@ -438,7 +438,7 @@ export function averageDeck(shard, members, lands) {
 // half of one: over 142,000 public decks, at Karsten's 0.28 cEDH decks played 5 lands under the formula
 // and casual ones 2; at 3/4 every bracket is about as far under it.
 export const LAND_BASE = 31.42, PER_MANA_VALUE = 3.13, CHEAP_SPELL = 0.28, FAST_MANA = 0.75, SPELL_LAND = 0.5;
-// The Scryfall Tagger tags app.js reads for about(): ramp, rituals, card draw, and removal that gives its
+// The Scryfall Tagger tags deck-page.js reads for about(): ramp, rituals, card draw, and removal that gives its
 // target's controller a land (Path to Exile), which is tagged ramp too but isn't ours
 export const LAND_TAGS = ["tag:ramp", "tag:ritual", "tag:card-advantage", "tag:cantrip", "tag:donate-rampant-growth"];
 // copies: Map card -> copies, of the deck but its commanders. about(card): {land (its front is one),

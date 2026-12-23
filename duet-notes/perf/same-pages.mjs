@@ -55,15 +55,21 @@ async function sections(base, address) {
 async function settle(p) {
   await p.waitForLoadState("networkidle").catch(() => {});
   await p.waitForFunction(() => ![...document.querySelectorAll("[id$=-message]")].some(m => !m.hidden && /Loading|Searching|Fetching/.test(m.textContent)), null, { timeout: 60000 }).catch(() => {});
-  await p.waitForTimeout(700);
+  let last = null, same = 0;
+  for (let i = 0; i < 40 && same < 3; i++) {
+    await p.waitForTimeout(300);
+    const now = await p.evaluate(SHOWN);
+    same = now === last && !/Finding the/.test(now) ? same + 1 : 0;
+    last = now;
+  }
 }
 
 let differ = 0, compared = 0;
-for (const address of pages) {
-  const [x, y] = [await sections(a, address), await sections(b, address)];
+await Promise.all(Array.from({length:5},async()=>{let address;const q=pages;while((address=q.shift())!==undefined){
+  const [x, y] = await Promise.all([sections(a, address), sections(b, address)]);
   const labels = x.map(([l]) => l).join(" | "), labelsB = y.map(([l]) => l).join(" | ");
-  if (labels !== labelsB) { differ++; console.log(`✗ ${address}: different sections\n  ${labels}\n  ${labelsB}`); continue; }
-  const bad = x.filter(([, t], i) => t !== y[i][1]);
+  if (labels !== labelsB) { differ++; console.log(`✗ ${address}: different sections\n  ${labels}\n  ${labelsB}`); }
+  const bad = x.filter(([l, t]) => y.some(([m]) => m === l) && t !== y.find(([m]) => m === l)[1]);
   compared += x.length;
   if (bad.length) {
     differ++;
@@ -74,7 +80,7 @@ for (const address of pages) {
       console.log(`✗ ${address} ${l}: first difference at ${k}\n  main:   ${JSON.stringify(t.slice(Math.max(0, k - 80), k + 120))}\n  branch: ${JSON.stringify(u.slice(Math.max(0, k - 80), k + 120))}`);
     }
   } else console.log(`✓ ${address}: ${x.length} sections the same`);
-}
+}}));
 await browser.close();
-console.log(differ ? `${differ} of ${pages.length} pages differ` : `All ${pages.length} pages (${compared} sections) the same`);
+console.log(differ ? `${differ} of pages differ` : `All pages (${compared} sections) the same`);
 process.exit(differ ? 1 : 0);

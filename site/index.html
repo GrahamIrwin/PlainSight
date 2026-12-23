@@ -23,6 +23,27 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; }
     catch { document.documentElement.dataset.theme = "dark"; }
   </script>
+  <script>
+    // Every script the page will need, asked for at once, where a browser would find each only on reading the one
+    // before it. Which page it is, as app.js has it; what each needs (tests/modules.test.mjs checks it's all there)
+    {
+      const every = ["page.js", "currency.js"], cards = [...every, "tiles.js", "search.js"], decks = [...cards, "deck.js", "decks.js"];
+      const PAGES = {
+        landing: every,
+        search: [...cards, "search-page.js"],
+        deck: [...decks, "charts.js", "prices.js", "results.js", "graphs.js", "deck-page.js"],
+        card: [...decks, "trends.js", "results.js", "card-page.js"],
+        commander: [...decks, "charts.js", "prices.js", "trends.js", "results.js", "graphs.js", "commander-page.js"],
+        tournaments: [...decks, "trends.js", "results.js", "tournaments-page.js"],
+        trends: [...decks, "trends.js", "trends-page.js"],
+        prices: [...decks, "charts.js", "prices.js", "trends.js", "results.js", "prices-page.js"],
+      };
+      const params = new URLSearchParams(location.search);
+      const page = ["deck", "card", "commander", "tournaments", "trends", "prices"].find(p => params.has(p))
+        ?? (params.has("commanders") ? "commander" : [...params.keys()].some(k => k !== "sort") ? "search" : "landing");
+      for (const href of PAGES[page]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
+    }
+  </script>
   <style>
     @font-face {
       font-family: 'Beleren Bold';
@@ -344,7 +365,7 @@
     }
     .card-art img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
     .card-art img.loaded { opacity: 1; }
-    .card-art.near { animation: shimmer 1.6s linear infinite; } /* on screen (cardImg in app.js) */
+    .card-art.near { animation: shimmer 1.6s linear infinite; } /* on screen (cardImg in tiles.js) */
     .card-art:has(img.loaded) { animation: none; }
     .card:hover .card-art, .card:focus-visible .card-art {
       transform: translateY(-4px); box-shadow: 0 2px 3px rgb(0 0 0 / .25), 0 18px 28px -12px rgb(0 0 0 / .6);
@@ -796,7 +817,7 @@
     .trend-windows { justify-content: center; margin-bottom: var(--sp-4); }
     .trend-summary { text-align: center; margin: var(--sp-4) 0 0; }
     .price-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-5); }
-    /* A page's sections, one at a time (showSections in app.js), and how they're worked out */
+    /* A page's sections, one at a time (showSections in decks.js), and how they're worked out */
     /* Tabs, underlined, so they read as what's shown, apart from the pills over them that narrow it. A phone's
        are one row that scrolls sideways */
     .section-views { justify-content: center; gap: 0 var(--sp-1); margin: var(--sp-5) 0 var(--sp-4); border-bottom: 1px solid var(--rule); }
@@ -856,7 +877,7 @@
       background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 2px var(--sp-2);
       font-size: var(--fs-xs); font-variant-numeric: tabular-nums; box-shadow: var(--shadow-sm);
     }
-    /* Month charts (monthChart in app.js): the price chart's look, bars or lines; faded months have few decks */
+    /* Month charts (monthChart in charts.js): the price chart's look, bars or lines; faded months have few decks */
     .price-chart .faint { opacity: .4; }
     .price-chart .bar { fill: var(--link); }
     .price-chart .other { fill: none; stroke: var(--ink-faint); stroke-width: 1.5; stroke-linejoin: round; }
