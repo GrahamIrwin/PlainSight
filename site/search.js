@@ -84,6 +84,18 @@ export function buildIndex(meta, columns) {
   const n = columns.cmc.length;
   const weight = meta.counts.map(d => (d ? (1 + Math.log(n / d)) ** 2 : 0));
   const termIndex = new Map(meta.terms.map((t, i) => [t, i]));
+  const index = { ...meta, n, columns, weight, termIndex };
+  // The tags' words are only for reading a query, so they're worked out the first time one is read:
+  // the deck, commander, Trends, Prices and Tournaments pages build the index for its columns alone
+  let tags;
+  const tagWords = () => (tags ??= wordsOfTags(meta));
+  for (const key of ["tagVariants", "vocab", "implies"]) {
+    Object.defineProperty(index, key, { get: () => tagWords()[key], enumerable: true, configurable: true });
+  }
+  return index;
+}
+
+function wordsOfTags(meta) {
   // Every name a tag goes by (slug, label, community aliases), as normalized word sets
   const tagVariants = [];
   for (const term of meta.terms) {
@@ -94,16 +106,19 @@ export function buildIndex(meta, columns) {
     }
   }
   const vocab = new Set(tagVariants.flatMap(v => v.words));
+  // The names using each word, in order (a word is in a name's set once)
+  const usesOf = new Map();
+  for (const v of tagVariants) for (const w of v.words) (usesOf.get(w) ?? usesOf.set(w, []).get(w)).push(v);
   // Words that only ever describe one card type in tag names imply it: every tag mentioning
   // "nonbasic" also says "land", so "nonbasic hate" means nonbasic land hate
   const implies = {};
   for (const w of vocab) {
     if (TYPE_WORDS.includes(w)) continue;
-    const uses = tagVariants.filter(v => v.words.includes(w));
+    const uses = usesOf.get(w);
     const always = TYPE_WORDS.filter(t => uses.every(v => v.words.includes(t)));
     if (uses.length >= 3 && always.length) implies[w] = always;
   }
-  return { ...meta, n, columns, weight, termIndex, tagVariants, vocab, implies };
+  return { tagVariants, vocab, implies };
 }
 
 // Turns a plain-English query into feature groups: [[{term, credit}], ...].

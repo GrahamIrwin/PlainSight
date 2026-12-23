@@ -1,7 +1,7 @@
 // Profiles PlainSight as a phone: a 384×854 viewport, 4x CPU throttling, and Chrome DevTools' Fast 4G or
 // Slow 4G network, one fresh browser profile per page (nothing cached). For each page it records the
 // requests, the bytes over the wire (own code, own data, card images and other sites apart), main-thread
-// script time, long tasks, and the time to usable: when the page's own content is showing, its loading
+// time (taskMs: all of it, from Performance.getMetrics; longMs: in tasks over 50 ms, which block input), long tasks, and the time to usable: when the page's own content is showing, its loading
 // message gone and, for pages of cards, the first card image in view loaded.
 //
 //   node duet-notes/perf/profile.mjs [base URL] [fast|slow|both] [runs] [page names, comma-separated]
@@ -102,7 +102,7 @@ async function profile(page, conditions) {
   return {
     usable, requests: counts, bytes: kinds,
     scriptMs: Math.round(metrics.ScriptDuration * 1000), taskMs: Math.round(metrics.TaskDuration * 1000),
-    longTasks: long.length, longestTask: Math.round(Math.max(0, ...long.map(l => l[1]))),
+    longMs: Math.round(long.reduce((s, [, d]) => s + d, 0)), longTasks: long.length, longestTask: Math.round(Math.max(0, ...long.map(l => l[1]))),
     blockingMs: Math.round(long.reduce((s, [, d]) => s + Math.max(0, d - 50), 0)),
     files: files.sort((a, b) => b[1] - a[1]),
   };

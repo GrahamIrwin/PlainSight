@@ -1,0 +1,20 @@
+✓ ?commander=kinnan-bonder-prodigy: 12 sections the same
+✓ ?commander=derevi-empyrial-tactician: 12 sections the same
+✓ ?commander=thrasios-triton-hero_tymna-the-weaver: 12 sections the same
+✓ ?commander=atraxa-praetors-voice&view=combos: 12 sections the same
+✓ ?commander=edgar-markov&bracket=3: 12 sections the same
+✓ ?commander=derevi-empyrial-tactician&bracket=5: 12 sections the same
+✓ ?q=cheap+green+elves+that+ramp: 1 sections the same
+✓ ?q=board+wipe&sort=price: 1 sections the same
+✓ ?q=sol+ring: 1 sections the same
+✓ ?trends: 4 sections the same
+✓ ?trends&w=7: 4 sections the same
+✓ ?prices: 8 sections the same
+✓ ?prices&view=reserve: 8 sections the same
+✓ ?tournaments: 4 sections the same
+✓ ?commanders: 1 sections the same
+✓ ?card=sol-ring: 1 sections the same
+✓ ?card=rhystic-study&decks=tournament: 1 sections the same
+✓ ?deck: 11 sections the same
+✓ ?tournaments&pilot=1: 1 sections the same
+All 19 pages (118 sections) the same

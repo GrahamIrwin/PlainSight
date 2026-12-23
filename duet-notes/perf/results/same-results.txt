@@ -1,0 +1,10 @@
+1805 searches rank the same
+34852 slugs find the same card
+kinnan-bonder-prodigy: 2472 decks, 5 builds, the same builds, groups and packages
+derevi-empyrial-tactician: 3644 decks, 6 builds, the same builds, groups and packages
+atraxa-praetors-voice: 3153 decks, 5 builds, the same builds, groups and packages
+thrasios-triton-hero_tymna-the-weaver: 1123 decks, 5 builds, the same builds, groups and packages
+edgar-markov: 3342 decks, 3 builds, the same builds, groups and packages
+teysa-karlov: 1311 decks, 6 builds, the same builds, groups and packages
+ojer-axonil-deepest-might: 638 decks, 5 builds, the same builds, groups and packages
+All 36,689 checks the same.

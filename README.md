@@ -346,7 +346,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
    ![Swords to Plowshares' play rate in Derevi decks month by month since December 2023, between about 55% and 80%](docs/images/screenshot-overtime.webp)
 
-   Its **Combos & packages** section lists the Commander Spellbook combos its decks play and its
+   Its **Combos & packages** section (worked out the first time it's shown, as it takes a moment for a
+   commander with thousands of decks) lists the Commander Spellbook combos its decks play and its
    **packages**: cards its decks play together far more often than chance (`findPackages`), compared
    among decks of the same build, as tuned and with as many Game Changers (`packageGroups`), so cards
    don't go together just for being in the same kind of deck. Packages show as a list ("31% of these

@@ -31,6 +31,28 @@ export function slugTable(names) {
   return slugs;
 }
 
+// slugTable's lookup without the table: {get(slug)}, the same card for every slug, found by looking through the
+// names in order until one has it (a page reads one or two, of cards near the top), the whole table built only
+// once a few are looked up
+export function slugFinder(names) {
+  let table = null;
+  const found = new Map();
+  return {
+    get(slug) {
+      if (!slug || typeof slug !== "string") return undefined;
+      if (table) return table.get(slug);
+      if (found.has(slug)) return found.get(slug);
+      if (found.size >= 3) return (table = slugTable(names)).get(slug);
+      let card;
+      for (let c = 0; c < names.length; c++) {
+        if (names[c] && slugOf(names[c]) === slug) { card = c; break; }
+      }
+      found.set(slug, card);
+      return card;
+    },
+  };
+}
+
 // A card as an address has it: its slug, or (from an older link) its number. null: no such card
 export const cardFromParam = (text, slugs) => (/^\d+$/.test(text ?? "") ? Number(text) : slugs.get(text) ?? null);
 
@@ -565,9 +587,10 @@ export function packageGroups(shard, builds, { lands = new Set(), gameChangers =
   (builds.length ? builds : [shard.decks.map((_, d) => d)]).forEach((members, b) => {
     const counts = playCounts(shard, members);
     const top = new Set([...counts.keys()].filter(p => !lands.has(p)).sort((x, y) => counts[y] - counts[x]).slice(0, TUNED_TOP));
-    const tuned = d => shard.decks[d].cards.reduce((k, p) => k + top.has(p), 0);
+    // Each deck's count, once: the sort below would count it again at every comparison
+    const tuned = new Map(members.map(d => [d, shard.decks[d].cards.reduce((k, p) => k + top.has(p), 0)]));
     const bands = Math.max(1, Math.min(TUNED_BANDS, Math.floor(members.length / BAND_DECKS)));
-    [...members].sort((x, y) => tuned(x) - tuned(y)).forEach((d, i) => {
+    [...members].sort((x, y) => tuned.get(x) - tuned.get(y)).forEach((d, i) => {
       const k = shard.decks[d].cards.reduce((n, p) => n + gameChangers.has(shard.cards[p]), 0);
       groups[d] = (b * TUNED_BANDS + Math.floor(i * bands / members.length)) * 4 + (k === 0 ? 0 : k <= 3 ? 1 : k <= 7 ? 2 : 3);
     });

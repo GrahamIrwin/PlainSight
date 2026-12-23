@@ -1,0 +1,8366 @@
+[
+ {
+  "net": "fast",
+  "name": "landing",
+  "run": 0,
+  "usable": 1291,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 128,
+  "taskMs": 704,
+  "longMs": 112,
+  "longTasks": 1,
+  "longestTask": 112,
+  "blockingMs": 62,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "landing",
+  "run": 1,
+  "usable": 1672,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 149,
+  "taskMs": 884,
+  "longMs": 130,
+  "longTasks": 1,
+  "longestTask": 130,
+  "blockingMs": 80,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "landing",
+  "run": 2,
+  "usable": 1581,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 105,
+  "taskMs": 683,
+  "longMs": 93,
+  "longTasks": 1,
+  "longestTask": 93,
+  "blockingMs": 43,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "search",
+  "run": 0,
+  "usable": 4185,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 10,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 908492,
+   "other": 1033
+  },
+  "scriptMs": 127,
+  "taskMs": 2408,
+  "longMs": 1071,
+  "longTasks": 4,
+  "longestTask": 827,
+  "blockingMs": 871,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "search",
+  "run": 1,
+  "usable": 4167,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 10,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 908492,
+   "other": 1031
+  },
+  "scriptMs": 148,
+  "taskMs": 2788,
+  "longMs": 1088,
+  "longTasks": 5,
+  "longestTask": 764,
+  "blockingMs": 838,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "search",
+  "run": 2,
+  "usable": 4026,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 10,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 908492,
+   "other": 1032
+  },
+  "scriptMs": 155,
+  "taskMs": 2583,
+  "longMs": 1070,
+  "longTasks": 5,
+  "longestTask": 673,
+  "blockingMs": 820,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "commander",
+  "run": 0,
+  "usable": 8027,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 210069,
+   "other": 1034
+  },
+  "scriptMs": 159,
+  "taskMs": 6103,
+  "longMs": 4274,
+  "longTasks": 6,
+  "longestTask": 2401,
+  "blockingMs": 3974,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "commander",
+  "run": 1,
+  "usable": 7444,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 210069,
+   "other": 1034
+  },
+  "scriptMs": 165,
+  "taskMs": 5377,
+  "longMs": 3732,
+  "longTasks": 7,
+  "longestTask": 2113,
+  "blockingMs": 3382,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "commander",
+  "run": 2,
+  "usable": 7607,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 210069,
+   "other": 1040
+  },
+  "scriptMs": 167,
+  "taskMs": 5498,
+  "longMs": 3875,
+  "longTasks": 6,
+  "longestTask": 2277,
+  "blockingMs": 3575,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "trends",
+  "run": 0,
+  "usable": 5506,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 3,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 229387,
+   "other": 1036
+  },
+  "scriptMs": 196,
+  "taskMs": 4599,
+  "longMs": 2488,
+  "longTasks": 7,
+  "longestTask": 1571,
+  "blockingMs": 2138,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "trends",
+  "run": 1,
+  "usable": 6370,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 3,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 229387,
+   "other": 1036
+  },
+  "scriptMs": 292,
+  "taskMs": 4956,
+  "longMs": 3113,
+  "longTasks": 6,
+  "longestTask": 2058,
+  "blockingMs": 2813,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "trends",
+  "run": 2,
+  "usable": 5377,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 3,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 229387,
+   "other": 1038
+  },
+  "scriptMs": 211,
+  "taskMs": 3936,
+  "longMs": 2092,
+  "longTasks": 5,
+  "longestTask": 1220,
+  "blockingMs": 1842,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "prices",
+  "run": 0,
+  "usable": 4073,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 255990,
+   "other": 1036
+  },
+  "scriptMs": 195,
+  "taskMs": 3744,
+  "longMs": 1594,
+  "longTasks": 7,
+  "longestTask": 645,
+  "blockingMs": 1244,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "prices",
+  "run": 1,
+  "usable": 4602,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 255990,
+   "other": 1034
+  },
+  "scriptMs": 239,
+  "taskMs": 4163,
+  "longMs": 2033,
+  "longTasks": 7,
+  "longestTask": 961,
+  "blockingMs": 1683,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "prices",
+  "run": 2,
+  "usable": 4095,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 255990,
+   "other": 1034
+  },
+  "scriptMs": 256,
+  "taskMs": 3988,
+  "longMs": 1535,
+  "longTasks": 7,
+  "longestTask": 763,
+  "blockingMs": 1185,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "tournaments",
+  "run": 0,
+  "usable": 4046,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1043
+  },
+  "scriptMs": 234,
+  "taskMs": 3067,
+  "longMs": 1814,
+  "longTasks": 5,
+  "longestTask": 1340,
+  "blockingMs": 1564,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "tournaments",
+  "run": 1,
+  "usable": 3803,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1036
+  },
+  "scriptMs": 241,
+  "taskMs": 2733,
+  "longMs": 1519,
+  "longTasks": 5,
+  "longestTask": 1113,
+  "blockingMs": 1269,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "tournaments",
+  "run": 2,
+  "usable": 3708,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1036
+  },
+  "scriptMs": 203,
+  "taskMs": 2563,
+  "longMs": 1394,
+  "longTasks": 2,
+  "longestTask": 1211,
+  "blockingMs": 1294,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "deck",
+  "run": 0,
+  "usable": 7127,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 178335,
+   "other": 1042
+  },
+  "scriptMs": 223,
+  "taskMs": 6411,
+  "longMs": 3731,
+  "longTasks": 11,
+  "longestTask": 1967,
+  "blockingMs": 3181,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "deck",
+  "run": 1,
+  "usable": 6167,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 178335,
+   "other": 1046
+  },
+  "scriptMs": 185,
+  "taskMs": 5115,
+  "longMs": 3143,
+  "longTasks": 11,
+  "longestTask": 1782,
+  "blockingMs": 2593,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ },
+ {
+  "net": "fast",
+  "name": "deck",
+  "run": 2,
+  "usable": 6386,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 2,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 178335,
+   "other": 1034
+  },
+  "scriptMs": 232,
+  "taskMs": 5353,
+  "longMs": 2882,
+  "longTasks": 8,
+  "longestTask": 1267,
+  "blockingMs": 2482,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "landing",
+  "run": 0,
+  "usable": 5987,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 130,
+  "taskMs": 739,
+  "longMs": 96,
+  "longTasks": 1,
+  "longestTask": 96,
+  "blockingMs": 46,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "landing",
+  "run": 1,
+  "usable": 6364,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 215,
+  "taskMs": 1056,
+  "longMs": 170,
+  "longTasks": 1,
+  "longestTask": 170,
+  "blockingMs": 120,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "landing",
+  "run": 2,
+  "usable": 6285,
+  "requests": {
+   "code": 7,
+   "data": 0,
+   "images": 6,
+   "other": 1
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 0,
+   "images": 458488,
+   "other": 0
+  },
+  "scriptMs": 150,
+  "taskMs": 940,
+  "longMs": 108,
+  "longTasks": 1,
+  "longestTask": 108,
+  "blockingMs": 58,
+  "files": [
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "search",
+  "run": 0,
+  "usable": 12781,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 18,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 1080377,
+   "other": 1034
+  },
+  "scriptMs": 176,
+  "taskMs": 4537,
+  "longMs": 994,
+  "longTasks": 4,
+  "longestTask": 704,
+  "blockingMs": 794,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "search",
+  "run": 1,
+  "usable": 13538,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 18,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 1080377,
+   "other": 1030
+  },
+  "scriptMs": 183,
+  "taskMs": 4278,
+  "longMs": 1534,
+  "longTasks": 5,
+  "longestTask": 1099,
+  "blockingMs": 1284,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "search",
+  "run": 2,
+  "usable": 13013,
+  "requests": {
+   "code": 7,
+   "data": 30,
+   "images": 18,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 262408,
+   "images": 1080377,
+   "other": 1038
+  },
+  "scriptMs": 192,
+  "taskMs": 4171,
+  "longMs": 1311,
+  "longTasks": 5,
+  "longestTask": 923,
+  "blockingMs": 1061,
+  "files": [
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?q=cheap+green+elves+that+ramp",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "index/t/712.json",
+    5080
+   ],
+   [
+    "index/t/711.json",
+    4763
+   ],
+   [
+    "index/t/4.json",
+    4686
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/710.json",
+    2963
+   ],
+   [
+    "index/c/14.json",
+    2641
+   ],
+   [
+    "index/c/34.json",
+    2637
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/26.json",
+    2608
+   ],
+   [
+    "index/c/32.json",
+    2606
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/13.json",
+    2544
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/709.json",
+    1750
+   ],
+   [
+    "index/t/453.json",
+    1113
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "commander",
+  "run": 0,
+  "usable": 20520,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 465202,
+   "other": 1042
+  },
+  "scriptMs": 225,
+  "taskMs": 7534,
+  "longMs": 4706,
+  "longTasks": 7,
+  "longestTask": 2725,
+  "blockingMs": 4356,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "commander",
+  "run": 1,
+  "usable": 20497,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 465202,
+   "other": 1034
+  },
+  "scriptMs": 246,
+  "taskMs": 7571,
+  "longMs": 5047,
+  "longTasks": 7,
+  "longestTask": 2460,
+  "blockingMs": 4697,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "commander",
+  "run": 2,
+  "usable": 20766,
+  "requests": {
+   "code": 7,
+   "data": 38,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1177255,
+   "images": 465202,
+   "other": 1036
+  },
+  "scriptMs": 232,
+  "taskMs": 7229,
+  "longMs": 4975,
+  "longTasks": 7,
+  "longestTask": 2526,
+  "blockingMs": 4625,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/1354.json",
+    216253
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "decks/results/1354.json",
+    99200
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?commander=kinnan-bonder-prodigy",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/23.json",
+    2623
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/27.json",
+    2611
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/10.json",
+    2581
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/84.json",
+    2567
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/4.json",
+    2509
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/5.json",
+    2473
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/522.json",
+    2388
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "trends",
+  "run": 0,
+  "usable": 16504,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 6,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 499753,
+   "other": 1036
+  },
+  "scriptMs": 271,
+  "taskMs": 5022,
+  "longMs": 2182,
+  "longTasks": 6,
+  "longestTask": 1292,
+  "blockingMs": 1882,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "trends",
+  "run": 1,
+  "usable": 16492,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 6,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 499753,
+   "other": 1040
+  },
+  "scriptMs": 269,
+  "taskMs": 4874,
+  "longMs": 2081,
+  "longTasks": 6,
+  "longestTask": 1254,
+  "blockingMs": 1781,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "trends",
+  "run": 2,
+  "usable": 16470,
+  "requests": {
+   "code": 7,
+   "data": 55,
+   "images": 6,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 975640,
+   "images": 499753,
+   "other": 1040
+  },
+  "scriptMs": 264,
+  "taskMs": 4738,
+  "longMs": 2043,
+  "longTasks": 6,
+  "longestTask": 1203,
+  "blockingMs": 1743,
+  "files": [
+   [
+    "decks/trends.json",
+    296811
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?trends",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/112.json",
+    2663
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/38.json",
+    2645
+   ],
+   [
+    "index/c/115.json",
+    2642
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/49.json",
+    2632
+   ],
+   [
+    "index/c/24.json",
+    2631
+   ],
+   [
+    "index/c/54.json",
+    2626
+   ],
+   [
+    "index/c/80.json",
+    2625
+   ],
+   [
+    "index/c/182.json",
+    2622
+   ],
+   [
+    "index/c/48.json",
+    2621
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/248.json",
+    2617
+   ],
+   [
+    "index/c/185.json",
+    2614
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/92.json",
+    2605
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/212.json",
+    2596
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/250.json",
+    2592
+   ],
+   [
+    "index/c/301.json",
+    2589
+   ],
+   [
+    "index/c/228.json",
+    2589
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/39.json",
+    2582
+   ],
+   [
+    "index/c/36.json",
+    2579
+   ],
+   [
+    "index/c/204.json",
+    2578
+   ],
+   [
+    "index/c/266.json",
+    2574
+   ],
+   [
+    "index/c/261.json",
+    2570
+   ],
+   [
+    "index/c/323.json",
+    2563
+   ],
+   [
+    "index/c/329.json",
+    2558
+   ],
+   [
+    "index/c/313.json",
+    2557
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/350.json",
+    2549
+   ],
+   [
+    "index/c/286.json",
+    2546
+   ],
+   [
+    "index/c/264.json",
+    2545
+   ],
+   [
+    "index/c/424.json",
+    2537
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/395.json",
+    2531
+   ],
+   [
+    "index/c/352.json",
+    2522
+   ],
+   [
+    "index/c/344.json",
+    2521
+   ],
+   [
+    "index/c/302.json",
+    2521
+   ],
+   [
+    "index/c/310.json",
+    2493
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/521.json",
+    2408
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "prices",
+  "run": 0,
+  "usable": 14141,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 611013,
+   "other": 1048
+  },
+  "scriptMs": 233,
+  "taskMs": 4737,
+  "longMs": 1407,
+  "longTasks": 7,
+  "longestTask": 735,
+  "blockingMs": 1057,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "prices",
+  "run": 1,
+  "usable": 14163,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 611013,
+   "other": 1044
+  },
+  "scriptMs": 224,
+  "taskMs": 4865,
+  "longMs": 1594,
+  "longTasks": 7,
+  "longestTask": 862,
+  "blockingMs": 1244,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "prices",
+  "run": 2,
+  "usable": 13952,
+  "requests": {
+   "code": 7,
+   "data": 53,
+   "images": 5,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 789499,
+   "images": 611013,
+   "other": 1048
+  },
+  "scriptMs": 236,
+  "taskMs": 4375,
+  "longMs": 1401,
+  "longTasks": 7,
+  "longestTask": 723,
+  "blockingMs": 1051,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/movers-30.json",
+    162687
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "prices/reserved.json",
+    43286
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?prices",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/134.json",
+    2738
+   ],
+   [
+    "index/c/202.json",
+    2659
+   ],
+   [
+    "index/c/47.json",
+    2654
+   ],
+   [
+    "index/c/136.json",
+    2652
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/159.json",
+    2638
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/278.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/137.json",
+    2599
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/238.json",
+    2591
+   ],
+   [
+    "index/c/201.json",
+    2586
+   ],
+   [
+    "index/c/60.json",
+    2585
+   ],
+   [
+    "index/c/141.json",
+    2585
+   ],
+   [
+    "index/c/44.json",
+    2576
+   ],
+   [
+    "index/c/285.json",
+    2575
+   ],
+   [
+    "index/c/205.json",
+    2574
+   ],
+   [
+    "index/c/8.json",
+    2565
+   ],
+   [
+    "index/c/230.json",
+    2564
+   ],
+   [
+    "index/c/226.json",
+    2559
+   ],
+   [
+    "index/c/363.json",
+    2555
+   ],
+   [
+    "index/c/299.json",
+    2551
+   ],
+   [
+    "index/c/336.json",
+    2550
+   ],
+   [
+    "index/c/275.json",
+    2548
+   ],
+   [
+    "index/c/312.json",
+    2543
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/456.json",
+    2536
+   ],
+   [
+    "index/c/380.json",
+    2533
+   ],
+   [
+    "index/c/394.json",
+    2529
+   ],
+   [
+    "index/c/391.json",
+    2527
+   ],
+   [
+    "index/c/422.json",
+    2520
+   ],
+   [
+    "index/c/447.json",
+    2519
+   ],
+   [
+    "index/c/416.json",
+    2518
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/527.json",
+    2512
+   ],
+   [
+    "index/c/467.json",
+    2510
+   ],
+   [
+    "index/c/419.json",
+    2507
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/539.json",
+    2469
+   ],
+   [
+    "index/c/517.json",
+    2468
+   ],
+   [
+    "index/c/506.json",
+    2466
+   ],
+   [
+    "index/c/450.json",
+    2458
+   ],
+   [
+    "index/c/498.json",
+    2445
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/c/519.json",
+    2381
+   ],
+   [
+    "index/c/515.json",
+    2349
+   ],
+   [
+    "prices/days.json",
+    905
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "tournaments",
+  "run": 0,
+  "usable": 11475,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1038
+  },
+  "scriptMs": 255,
+  "taskMs": 2739,
+  "longMs": 1736,
+  "longTasks": 4,
+  "longestTask": 1413,
+  "blockingMs": 1536,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "tournaments",
+  "run": 1,
+  "usable": 11283,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1032
+  },
+  "scriptMs": 152,
+  "taskMs": 2546,
+  "longMs": 1419,
+  "longTasks": 3,
+  "longestTask": 1264,
+  "blockingMs": 1269,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "tournaments",
+  "run": 2,
+  "usable": 11951,
+  "requests": {
+   "code": 7,
+   "data": 34,
+   "images": 0,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1062863,
+   "images": 0,
+   "other": 1040
+  },
+  "scriptMs": 239,
+  "taskMs": 3329,
+  "longMs": 2015,
+  "longTasks": 3,
+  "longestTask": 1739,
+  "blockingMs": 1865,
+  "files": [
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "decks/results/index.json",
+    232963
+   ],
+   [
+    "decks/results/ranking.json",
+    207033
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/released.json",
+    55744
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?tournaments",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/104.json",
+    2684
+   ],
+   [
+    "index/c/66.json",
+    2670
+   ],
+   [
+    "index/c/42.json",
+    2657
+   ],
+   [
+    "index/c/194.json",
+    2654
+   ],
+   [
+    "index/c/40.json",
+    2651
+   ],
+   [
+    "index/c/95.json",
+    2643
+   ],
+   [
+    "index/c/75.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/156.json",
+    2635
+   ],
+   [
+    "index/c/163.json",
+    2628
+   ],
+   [
+    "index/c/56.json",
+    2622
+   ],
+   [
+    "index/c/18.json",
+    2618
+   ],
+   [
+    "index/c/12.json",
+    2614
+   ],
+   [
+    "index/c/74.json",
+    2608
+   ],
+   [
+    "index/c/70.json",
+    2601
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/21.json",
+    2599
+   ],
+   [
+    "index/c/50.json",
+    2597
+   ],
+   [
+    "index/c/209.json",
+    2597
+   ],
+   [
+    "index/c/16.json",
+    2597
+   ],
+   [
+    "index/c/37.json",
+    2594
+   ],
+   [
+    "index/c/130.json",
+    2590
+   ],
+   [
+    "index/c/51.json",
+    2584
+   ],
+   [
+    "index/c/64.json",
+    2564
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "currency.js",
+    2423
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "deck",
+  "run": 0,
+  "usable": 17642,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 4,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 407773,
+   "other": 1042
+  },
+  "scriptMs": 246,
+  "taskMs": 4851,
+  "longMs": 2093,
+  "longTasks": 8,
+  "longestTask": 1154,
+  "blockingMs": 1693,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "deck",
+  "run": 1,
+  "usable": 17334,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 4,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 407773,
+   "other": 1040
+  },
+  "scriptMs": 189,
+  "taskMs": 4344,
+  "longMs": 1868,
+  "longTasks": 7,
+  "longestTask": 1051,
+  "blockingMs": 1518,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ },
+ {
+  "net": "slow",
+  "name": "deck",
+  "run": 2,
+  "usable": 16996,
+  "requests": {
+   "code": 7,
+   "data": 44,
+   "images": 4,
+   "other": 2
+  },
+  "bytes": {
+   "code": 176279,
+   "data": 1553111,
+   "images": 407773,
+   "other": 1038
+  },
+  "scriptMs": 247,
+  "taskMs": 4725,
+  "longMs": 2177,
+  "longTasks": 8,
+  "longestTask": 1249,
+  "blockingMs": 1777,
+  "files": [
+   [
+    "decks/3002.json",
+    396639
+   ],
+   [
+    "decks/signatures.json",
+    290307
+   ],
+   [
+    "index/names.json",
+    284116
+   ],
+   [
+    "prices/cards.json",
+    190719
+   ],
+   [
+    "index/columns.json",
+    124958
+   ],
+   [
+    "app.js",
+    88287
+   ],
+   [
+    "index/meta.json",
+    53811
+   ],
+   [
+    "decks/results/lists/3002.json",
+    41687
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/results/3002.json",
+    27051
+   ],
+   [
+    "decks/index.json",
+    26526
+   ],
+   [
+    "deck.js",
+    26205
+   ],
+   [
+    "?deck",
+    25051
+   ],
+   [
+    "fonts/Beleren2016-Bold.woff",
+    22899
+   ],
+   [
+    "index/aliases.json",
+    9654
+   ],
+   [
+    "search.js",
+    6911
+   ],
+   [
+    "spindown.js",
+    4503
+   ],
+   [
+    "index/t/1033.json",
+    4290
+   ],
+   [
+    "index/c/109.json",
+    2685
+   ],
+   [
+    "index/c/20.json",
+    2660
+   ],
+   [
+    "index/c/122.json",
+    2644
+   ],
+   [
+    "index/c/124.json",
+    2640
+   ],
+   [
+    "index/c/17.json",
+    2636
+   ],
+   [
+    "index/c/25.json",
+    2628
+   ],
+   [
+    "index/c/183.json",
+    2627
+   ],
+   [
+    "index/c/191.json",
+    2623
+   ],
+   [
+    "index/c/53.json",
+    2612
+   ],
+   [
+    "index/c/19.json",
+    2612
+   ],
+   [
+    "index/c/28.json",
+    2611
+   ],
+   [
+    "index/c/174.json",
+    2610
+   ],
+   [
+    "index/c/9.json",
+    2608
+   ],
+   [
+    "index/c/58.json",
+    2608
+   ],
+   [
+    "index/c/67.json",
+    2600
+   ],
+   [
+    "index/c/107.json",
+    2592
+   ],
+   [
+    "index/c/46.json",
+    2586
+   ],
+   [
+    "index/c/63.json",
+    2586
+   ],
+   [
+    "index/c/22.json",
+    2568
+   ],
+   [
+    "index/c/6.json",
+    2542
+   ],
+   [
+    "index/c/11.json",
+    2538
+   ],
+   [
+    "index/c/7.json",
+    2513
+   ],
+   [
+    "index/c/396.json",
+    2505
+   ],
+   [
+    "index/c/1.json",
+    2494
+   ],
+   [
+    "index/c/3.json",
+    2491
+   ],
+   [
+    "index/c/15.json",
+    2490
+   ],
+   [
+    "index/c/2.json",
+    2458
+   ],
+   [
+    "index/c/0.json",
+    2434
+   ],
+   [
+    "currency.js",
+    2423
+   ],
+   [
+    "index/t/2197.json",
+    2286
+   ],
+   [
+    "index/t/1032.json",
+    1093
+   ],
+   [
+    "index/t/2389.json",
+    392
+   ],
+   [
+    "index/t/1289.json",
+    330
+   ]
+  ]
+ }
+]
