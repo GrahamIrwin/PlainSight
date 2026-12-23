@@ -87,6 +87,7 @@ Every one passes `node --test` and the three Python test files, and none conflic
 | 11 | `duet/commander-opening` | 11 | A commander's page opens on its art |
 | 12 | `duet/landing-cover` | 11 | The landing page's mosaic; the README's pictures retaken |
 | 13 | `duet/page-modules` | 12 | `app.js` split by page |
+| 14 | `duet/no-competitor-links` | | No links to another tournament site, on the site or in the README |
 
 Apart from those, on `main` alone:
 
@@ -118,8 +119,6 @@ script, is what it waits for; that server doesn't gzip the data as the live site
 ### Worth knowing next
 
 - A commander's page is still the slowest: its deck file is the biggest thing it waits for.
-- The Tournaments data's first two years link to a site that also ranks commanders (credited in the README). Whether
-  to keep the link is the owner's call.
 
 ## Running the tools
 
