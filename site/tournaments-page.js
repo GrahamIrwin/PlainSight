@@ -150,11 +150,10 @@ export async function showTournaments() {
     const infos = await Promise.all(page.map(r => Promise.all(r.key.split("-").map(c => cardInfo(+c)))));
     if (current.rows !== rows) return;
     $("tour-rows").replaceChildren(...page.map((r, i) => {
-      const href = files.has(r.key) ? tournamentLink(r.key) : "https://edhtop16.com/commander/"
-        + encodeURIComponent(r.key.split("-").map(c => names[c]).sort().join(" / "));
+      const who = files.has(r.key) ? ["a", { className: "who", href: tournamentLink(r.key) }] : ["span", { className: "who" }]; // no page: no link
       return el("tr", {},
         el("td", { className: "rank", textContent: i + 1 }),
-        el("td", {}, el("a", { className: "who", href, ...(files.has(r.key) ? {} : { target: "_blank", rel: "noopener" }) },
+        el("td", {}, el(...who,
           el("span", { className: "thumbs" }, ...infos[i].map(info => el("img", { src: artCrop(info.id), alt: "", loading: "lazy" }))),
           el("span", { textContent: r.name }))),
         ...rankCells(r, all.field[w][0], field, ["ppg", "wins", "cut"]));
