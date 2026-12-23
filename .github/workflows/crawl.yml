@@ -53,12 +53,11 @@ jobs:
         run: python3 scripts/build_decks.py results --hours 0.25
         env:
           TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
-      # Half the time on each site. The upload step runs even after a failed crawl: a failed crawl
-      # keeps what it fetched (each deck is saved as it arrives)
+      # Both sites at once, each at its own pace, so each gets the whole time (it was 2.4 hours each, one
+      # after the other). The upload step runs even after a failed crawl: a failed crawl keeps what it
+      # fetched (each deck is saved as it arrives)
       - if: ${{ !cancelled() && env.DECKS == 'true' }}
-        run: python3 scripts/build_decks.py crawl --hours 2.4 --no-upload
-      - if: ${{ !cancelled() && env.DECKS == 'true' }}
-        run: python3 scripts/build_decks.py crawl --site moxfield --hours 2.4 --no-upload
+        run: python3 scripts/build_decks.py crawl --site both --hours 4.8 --no-upload
       # Merged with the release first: a local crawl may have uploaded since this one downloaded it.
       # Then a deploy
       - if: ${{ !cancelled() && env.DECKS == 'true' }}
