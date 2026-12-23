@@ -292,6 +292,8 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
    browser: spherical k-means over the same IDF-weighted cards, leaving out
    lands (they split decks by budget, not plan), one build per 50 decks to
    start, dropping builds under 8% of the decks and merging ones too alike.
+   That and the packages are worked out in a Web Worker (`site/deck-worker.js`), so the page shows all the
+   decks and can be scrolled and tapped meanwhile; a browser that can't start it works them out on the page.
    A build is named for the Scryfall Tagger tag whose cards it plays the most
    more of than the commander's other decks ("Poison mechanics", "+1/+1
    counters matter"); `build_decks.py build` stores the tags of each
@@ -860,6 +862,7 @@ ornament is `--brass-text`, and green that's read is `--link`, not `--accent`, w
   `python docs/figures/screenshots.py` retakes the screenshots while `scripts/serve.py` runs (Playwright)
 - `site/index.html`, `site/app.js`: the page
 - `site/search.js`: query parsing and ranking
+- `site/deck-worker.js`: works out builds and packages with `deck.js` in a Web Worker, so the page never freezes for them
 - `site/deck.js`: decklist parsing, similar decks, recommendations, builds, trends and tournament results
 - `worker/deck-link.js`: Cloudflare Worker that turns a deck link into a decklist
 - `site/currency.js`: currency detection, exchange rate and price formatting

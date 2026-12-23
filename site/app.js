@@ -5,11 +5,11 @@ import {
 import { CURRENCIES, detectCurrency, usdRate, moneyFormatter } from "./currency.js";
 import {
   nameLookup, parseDecklist, decodeShard, similarDecks, foldCopies, recommend, closestCommanders,
-  findBuilds, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
+  DECK_WORK, packShard, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
   pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugFinder, cardFromParam, keyParam, keyFromParam,
-  bracketCheck, givenBrackets, BRACKET_NAMES, FAST_MANA_CHANGERS, BRACKET_LIMITS,
+  bracketCheck, givenBrackets, BRACKET_NAMES, FAST_MANA_CHANGERS, BRACKET_LIMITS, MAX_BUILDS, DECKS_PER_BUILD,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -1157,11 +1157,39 @@ async function openPackage(cards, { shard, names, lead, these, lists, w, period,
   $("package-alts").hidden = false;
 }
 
+// DECK_WORK (deck.js) done by deck-worker.js, off the page's own thread; here instead if the browser can't
+let deckWorker, workId = 0;
+const working = new Map(); // id -> [resolve, reject]
+async function workOut(work, shard, options) {
+  try {
+    deckWorker ??= Object.assign(new Worker(new URL("./deck-worker.js", import.meta.url), { type: "module" }), {
+      onmessage: ({ data: { id, result, error } }) => {
+        const [done, fail] = working.get(id);
+        working.delete(id);
+        if (error) fail(new Error(error)); else done(result);
+      },
+      onerror: () => { // it couldn't start
+        for (const [, fail] of working.values()) fail(new Error("deck-worker.js didn't start"));
+        working.clear();
+        deckWorker = null;
+      },
+    });
+    const id = ++workId, packed = packShard(shard);
+    return await new Promise((done, fail) => {
+      working.set(id, [done, fail]);
+      deckWorker.postMessage({ id, work, shard: packed, options }, [packed.counts.buffer, packed.all.buffer]);
+    });
+  } catch (err) {
+    console.warn("Working out builds or packages on the page:", err);
+    return DECK_WORK[work](shard, options);
+  }
+}
+
 // A commander's packages (findPackages'), strongest first, compared among decks of the same build, as tuned
 // and with as many Game Changers (packageGroups): [{cards: card numbers, combos: how many combos have all of it}]
-function commanderPackages(shard, { lands, builds, staples }) {
-  const groups = packageGroups(shard, builds, { lands, gameChangers: new Set(index.game_changers ?? []) });
-  return findPackages(shard, { lands, staples: new Set(staples.map(c => shard.position.get(c))), groups })
+async function commanderPackages(shard, { lands, builds, staples }) {
+  return (await workOut("packages", shard, { lands, builds, gameChangers: new Set(index.game_changers ?? []),
+    staples: new Set(staples.map(c => shard.position.get(c))) }))
     .map(p => p.cards.map(q => shard.cards[q]))
     .map(cards => ({ cards, combos: shard.combos.filter(c => cards.every(x => c.cards.includes(x))).length }));
 }
@@ -1603,7 +1631,7 @@ async function findSimilar(key) {
 
   // Packages this commander's decks play, how much of each your deck has: found the first time they show
   // (that takes a moment for a commander with many decks), drawn at the size they're shown at
-  let packages = null, combos = null, packageLists = null;
+  let packages = null, finding = null, combos = null, packageLists = null;
   const shown = deckShown = {};
   delete $("deck-packages").dataset.open;
   $("deck-packages-panel").hidden = false;
@@ -1633,8 +1661,12 @@ async function findSimilar(key) {
         least: Math.max(3, 0.01 * all.length), lists: packageLists, w: tw ?? 0, period: tournament?.period ?? "", have: inDeck });
     } else {
       if (!packages) {
-        const lands = landsIn(shard);
-        packages = commanderPackages(shard, { lands, builds: findBuilds(shard, { ignore: lands }), staples: decks.staples ?? [] });
+        finding ??= commanderPackages(shard, { lands: landsIn(shard), staples: decks.staples ?? [] }).then(found => {
+          packages = found;
+          if (deckShown === shown) drawPackages();
+        });
+        box.replaceChildren(el("p", { className: "muted", textContent: "Finding the packages…" }));
+        return;
       }
       packageCharts(box, { shard, packages, members: all, names, lead, these: "these decks",
         lists: packageLists, w: tw ?? 0, period: tournament?.period ?? "", have: inDeck });
@@ -2349,52 +2381,72 @@ async function showCommander(key, decks, file) {
   // failing that, a word its deck names share, or its most distinctive card
   const skip = new Set(lead.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'+-]*/gu));
   const named = new Set();
-  const builds = [];
-  for (const members of findBuilds(shard, { ignore: lands })) {
-    const tags = buildTags(shard, members);
-    const tag = tags.find(t => !named.has(t));
-    named.add(tag);
-    builds.push({
-      members, tags,
-      name: tag ? tagLabel(tag) : buildName(shard, members, skip)
-        ?? (await getNames())[shard.cards[distinctive(shard, members, { n: 1, ignore: lands })[0]]],
-    });
-  }
-  const groups = [{ name: "All decks", members: shard.decks.map((_, d) => d), all: true }, ...builds];
-  $("builds-lede").textContent = builds.length ? "" : `Too few ${lead} decks, or too alike, to tell builds apart.`;
-  $("builds-lede").hidden = !!builds.length;
-  $("builds-row").hidden = !builds.length;
+  const builds = [], groups = [{ name: "All decks", members: shard.decks.map((_, d) => d), all: true }];
+  let buildsFound = false; // until then, the page shows all the decks
+  const findingBuilds = workOut("builds", shard, { lands }).then(async found => {
+    for (const members of found) {
+      const tags = buildTags(shard, members);
+      const tag = tags.find(t => !named.has(t));
+      named.add(tag);
+      builds.push({
+        members, tags,
+        name: tag ? tagLabel(tag) : buildName(shard, members, skip)
+          ?? (await getNames())[shard.cards[distinctive(shard, members, { n: 1, ignore: lands })[0]]],
+      });
+    }
+    groups.push(...builds);
+    buildsFound = true;
+  });
+  if (params.has("build")) await findingBuilds; // a link to one of them
   // The build's decks of one bracket (the one its builder gave it), or all of them. The URL holds
   // both (the build by name), so a view of a commander is a link to share.
   let build = groups.find(g => g.name === params.get("build")) ?? groups[0];
   let bracket = Math.max(0, BRACKETS.findIndex((_, b) => b && String(b) === params.get("bracket")));
-  const showBuilds = () => chipRow($("builds"), groups.map((g, i) =>
-    [g, withCount(g.name, i ? `${Math.round(g.members.length / n * 100)}%` : n)]), build, g => { build = g; showBuilds(); showBuild(); });
+  const showBuilds = () => {
+    const none = buildsFound && !builds.length;
+    $("builds-lede").textContent = none ? `Too few ${lead} decks, or too alike, to tell builds apart.` : "";
+    $("builds-lede").hidden = !none;
+    $("builds-row").hidden = none;
+    chipRow($("builds"), groups.map((g, i) =>
+      [g, withCount(g.name, i ? `${Math.round(g.members.length / n * 100)}%` : n)]), build, g => { build = g; showBuilds(); showBuild(); });
+    // Room for the ones being found, so little moves when they come
+    if (!buildsFound) $("builds").append(...Array.from({ length: Math.min(MAX_BUILDS - 1, Math.floor(n / DECKS_PER_BUILD)) },
+      () => el("span", { className: "chip-coming", ariaHidden: "true", textContent: "\u00a0" })));
+  };
+  if (n < 2 * DECKS_PER_BUILD) await findingBuilds; // none, found at once
   showBuilds();
+  if (!buildsFound) findingBuilds.then(() => {
+    showBuilds();
+    showBuildsHow();
+  }).catch(console.error);
 
   // Packages, with the decks in groups of alike ones (see packageGroups), each with the combos it's part of
   // (Displacer Kitten and Teferi: with Sol Ring, or Mana Vault, ...)
   // Found the first time the Combos & packages view shows: they take a while for a commander with thousands of decks
-  let packages = null;
-  const getPackages = () => (packages ??= commanderPackages(shard, { lands, builds: builds.map(b => b.members), staples: decks.staples ?? [] }));
+  let packages = null, findingPackages = null;
+  const getPackages = () => (findingPackages ??= findingBuilds.then(() =>
+    commanderPackages(shard, { lands, builds: builds.map(b => b.members), staples: decks.staples ?? [] })).then(found => (packages = found)));
 
   const ofBracket = (members, b) => members.filter(d => shard.decks[d].bracket === b);
   $("bracket-filter").hidden = !shard.decks.some(d => d.bracket);
   function showBuild() {
     if (!ofBracket(build.members, bracket).length) bracket = 0;
     setParams({ build: build.all ? null : build.name, bracket: bracket || null });
-    const given = build.members.length - ofBracket(build.members, 0).length;
-    $("commander-builds-how").textContent = (builds.length
-      ? `Builds: ${lead} decks split into ${builds.length} by the cards they play (lands left out: they mostly show a budget), `
-        + "each named for the kind of card (Scryfall Tagger tag) it plays more of than the rest. " : "")
-      + `Brackets are the ones each deck's builder gave it: ${percent(given / build.members.length)} of these decks have one. ${OLD_BRACKETS}`
-      + (bracket === 5 && tournament ? ` With bracket 5, cards also show how their decks did in tournaments in the last ${tournament.period}.` : "");
+    showBuildsHow();
     chipRow($("brackets"), BRACKETS.map((label, b) => {
       const k = b ? ofBracket(build.members, b).length : build.members.length;
       return [b, withCount(label, k), !k];
     }), bracket, b => { bracket = b; showBuild(); });
     return showGroup(!bracket ? build : { ...build, all: false, members: ofBracket(build.members, bracket),
       name: [build.all ? "" : build.name, `bracket ${bracket}`].filter(Boolean).join(", ") });
+  }
+  function showBuildsHow() {
+    const given = build.members.length - ofBracket(build.members, 0).length;
+    $("commander-builds-how").textContent = (builds.length
+      ? `Builds: ${lead} decks split into ${builds.length} by the cards they play (lands left out: they mostly show a budget), `
+        + "each named for the kind of card (Scryfall Tagger tag) it plays more of than the rest. " : "")
+      + `Brackets are the ones each deck's builder gave it: ${percent(given / build.members.length)} of these decks have one. ${OLD_BRACKETS}`
+      + (bracket === 5 && tournament ? ` With bracket 5, cards also show how their decks did in tournaments in the last ${tournament.period}.` : "");
   }
 
   let current;
@@ -2540,9 +2592,21 @@ async function showCommander(key, decks, file) {
 
   // Combos and packages these decks play, each with how many of them play all of it
   let combosOf = null, combosShown = null; // the group whose combos and packages are wanted, and are shown
-  function showCombos(g) {
+  let combosNext = null; // and are being shown, once the packages are found
+  async function showCombos(g) {
+    combosNext = g;
+    if (!packages) {
+      $("combos-lede").textContent = "Finding the combos and packages…";
+      try {
+        await getPackages();
+      } catch (err) {
+        console.error(err);
+        $("combos-lede").textContent = "Couldn't work out the combos and packages. Please refresh to try again.";
+        return;
+      }
+      if (combosNext !== g) return; // another build or bracket picked meanwhile
+    }
     combosShown = g;
-    const packages = getPackages();
     const m = g.members.length, these = g.all ? `${lead} decks` : "these decks";
     const combos = groupCombos(comboDecks(shard, g.members, c => leaders.includes(c)).filter(c => c.decks && c.decks >= 0.01 * m));
     $("combos-lede").textContent = combos.length
@@ -2631,7 +2695,7 @@ async function showCommander(key, decks, file) {
     const box = $("packages-graph");
     if (!box.offsetParent || !current) return;
     if (combosShown !== current) return; // drawn once the view shows them
-    packageCharts(box, { shard, packages: getPackages(), members: current.members, names, lead, these: "these decks",
+    packageCharts(box, { shard, packages, members: current.members, names, lead, these: "these decks",
       lists: packageLists, w: tournament?.w ?? 0, period: tournament?.period ?? "" });
     if (results && !packageLists) listsFile(key).then(data => { if (!packageLists) { packageLists = data; drawPackages(); drawCombos(); } }, () => {});
   }
