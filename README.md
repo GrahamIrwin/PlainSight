@@ -167,6 +167,13 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      half of how often any deck with that commander plays the card, so the list is what decks like yours play more than usual rather than
      staples. **Cards to cut** are yours that similar decks rarely play, shown
      with their images like the cards to add.
+   - **Budget**, on cards to add, keeps to a price for each card, or for all of them together, by each card's
+     cheapest printing, in the visitor's currency (`budget=`, `spend=all`). Together, `spendOn()` in `site/deck.js`
+     picks the up to 15 cards whose scores add up to the most for the money (a knapsack), not just the cheapest or
+     the first that fit. Each card then names one of yours to take out for it (`pairCuts()`): the one the most of the
+     similar decks playing the add leave out, at least half of them ("Instead of Cultivate, which 12 of the 18 decks
+     with this card don't play"), a land only for a land, and each of your cards once. A deck compared with another
+     commander's decks gets no such pairs, as those never play its cards.
 
      <picture>
        <source media="(prefers-color-scheme: dark)" srcset="docs/images/shared-cards-dark.svg">

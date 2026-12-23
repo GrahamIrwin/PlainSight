@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   nameLookup, parseDecklist, decodeShard, similarDecks, foldCopies, recommend, closestCommanders,
-  DECK_WORK, packShard, unpackShard, findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
+  spendOn, pairCuts, DECK_WORK, packShard, unpackShard, findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, cardResults, packageResults, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards,
   playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies, finishesWith, tournamentCommanders,
   landAdvice, medianLands, LAND_BASE, PER_MANA_VALUE, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
@@ -104,6 +104,31 @@ test("recommendations: what similar decks play that you don't; cuts: what they d
   assert.deepEqual(adds.slice(0, 2).map(a => a.card), [10, 14]);
   assert.ok(!adds.some(a => mine.includes(a.card)));
   assert.equal(cuts[0].card, 99); // no deck plays it
+});
+
+test("upgrading on a budget: the most worth for the money, each in place of a card of yours", () => {
+  const price = { 1: 500, 2: 300, 3: 300, 4: -1, 5: 10, 6: 0 };
+  const adds = [[1, .5], [2, .3], [3, .3], [4, .9], [5, .01], [6, -.1]].map(([card, score]) => ({ card, score }));
+  const spend = (total, most) => spendOn(adds, c => price[c], total, most).map(a => a.card);
+  assert.deepEqual(spend(610), [2, 3, 5]); // together worth more than card 1 alone; 4 has no price, 6 isn't worth adding
+  assert.deepEqual(spend(610, 1), [1]);
+  assert.deepEqual(spend(599), [1, 5]);
+  assert.deepEqual(spend(5), []);
+  assert.deepEqual(spend(0), []);
+  // Never over, whatever the prices
+  for (let n = 1; n <= 40; n++) {
+    const some = Array.from({ length: 30 }, (_, c) => ({ card: c, score: ((c * 37 * n) % 101) / 100 })), cents = c => (c * 53 * n) % 997;
+    const picked = spendOn(some, cents, 1234);
+    assert.ok(picked.reduce((s, a) => s + cents(a.card), 0) <= 1234 && picked.length <= 15);
+  }
+
+  // Similar decks: three with card 10, none of which plays your 20, two of them your 21; 30 is a land.
+  // The one deck with 11 plays the rest of yours, so nothing makes room for it
+  const shard = decodeShard({ cards: [10, 11, 20, 21, 22, 30, 31], decks: [[1, "", "", [0, 4]], [2, "", "", [0, 3, 1]], [3, "", "", [0, 1, 2, 1, 2]]] });
+  const kind = c => (c >= 30 ? "Land" : c === 21 || c === 10 ? "Creature" : "Instant");
+  const cuts = [20, 21, 22, 30].map(card => ({ card }));
+  assert.deepEqual([...pairCuts(shard, shard.decks, [10, 11, 31], cuts, kind)],
+    [[10, { card: 20, without: 3, of: 3 }], [31, { card: 30, without: 1, of: 1 }]]);
 });
 
 test("closest commanders by signature cards", () => {
