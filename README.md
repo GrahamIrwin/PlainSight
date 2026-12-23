@@ -861,6 +861,10 @@ part of one 20, a group of cards 17. Buttons, tabs and card names are 15 or 17; 
 A section (`.panel`) has no frame of its own, only a hairline between it and the next: frames are for what's in it (cards,
 rows, figures).
 
+A commander's page opens on its art (Scryfall's art crop; partners' side by side), as wide as the window, with the name
+and figures over it (`.opening`). A scrim keeps that text at 5:1 or better over any art, so its colors are the same in
+both themes; the card beside it carries the artist's credit.
+
 ## Files
 
 - `scripts/build_index.py`: downloads data from Scryfall, vectorizes the cards, writes the index
