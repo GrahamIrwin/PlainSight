@@ -419,12 +419,18 @@ with tempfile.TemporaryDirectory() as tmp:
     assert build_decks.top_commanders(10) == [("A", "A"), ("B", "B // B2"), ("D", "D")]
     assert build_decks.top_commanders(None, ranked=False)[-1] == ("E", "E")  # a new card: no rank yet
 
-    # The daily crawl's turns: under COVERED decks first, every day, oldest first; then the rest, crawled
-    # longest ago first (oldest first on a tie). "Old" led old decks but can't lead one now
-    decks = {"A": 900, "B": 3, "D": 49, "E": 0, "F": 80, "Old": 2}
-    crawled = {"A": "2026-11-01", "B": "2026-11-30", "D": "2026-12-01", "E": "", "F": "2026-11-01", "Old": ""}.get
-    first = {"A": "1994-04-01", "B": "2020-01-01", "D": "1995-01-01", "E": "2026-11-20", "F": "1993-08-05"}
-    assert build_decks.crawl_order(decks, crawled, first, "2026-12-01") == ["B", "E", "Old", "F", "A", "D"]
+    # The daily crawl's turns: under COVERED decks first, when due (a new card's every day, one under two years
+    # old weekly, an older one monthly), oldest first; then the rest, crawled longest ago first (oldest first on a
+    # tie). "Old" led old decks but can't lead one now
+    decks = {"A": 900, "B": 3, "D": 49, "E": 0, "F": 80, "Old": 2, "G": 5, "H": 4, "N": 1}
+    crawled = {"A": "2026-11-01", "B": "2026-11-30", "D": "2026-12-01", "E": "", "F": "2026-11-01", "Old": "",
+               "G": "2026-10-20", "H": "2026-11-28", "N": "2026-11-30"}.get
+    first = {"A": "1994-04-01", "B": "2020-01-01", "D": "1995-01-01", "E": "2026-11-20", "F": "1993-08-05",
+             "G": "2001-01-01", "H": "2025-06-01", "N": "2026-10-01"}
+    # B (printed 2020) was searched a day ago, H (2025) three days ago: neither is due; G (2001), 42 days ago, is;
+    # N (two months old) is, every day
+    assert build_decks.crawl_order(decks, crawled, first, "2026-12-01") == ["G", "N", "E", "Old", "F", "A", "H", "B", "D"]
+    assert [build_decks.recrawl_days(p, "2026-12-01") for p in ["2026-11-20", "2025-06-01", "2001-01-01", "~"]] == [1, 7, 30, 1]
     # --only: any case, and a double-faced card by its front face
     assert build_decks.full_names(["a", "B"], {c["oracle_id"]: c["name"] for c in oracle}) == ["A", "B // B2"]
     assert build_decks.full_names(["r"], {"x": "R // R", "y": "R // R2"}) == ["R // R2"]  # not the reversible printing
@@ -450,6 +456,26 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         urllib.request.urlopen, build_decks.time.sleep = real
     assert [round(s) for s in slept] == [0, 1 + 7, 1 + 60], slept  # plus a second between requests
+    # Searches go out at most one per SEARCH_DELAY to each site, as well as a second apart: other requests in between
+    answers, slept = [{}, {}, {}], []
+    clock = [1000.0]
+    def sleep(seconds):  # time passes as it's waited
+        slept.append(seconds)
+        clock[0] += seconds
+    urllib.request.urlopen, build_decks.time.sleep = fake_urlopen, sleep
+    real_time, build_decks.time.time = build_decks.time.time, lambda: clock[0]
+    build_decks._last.clear()
+    try:
+        build_decks.get_json("/decks/v3/?page=1")  # a search: no wait
+        build_decks.get_json("/decks/123/")  # a deck: a second after it
+        build_decks.get_json("/decks/v3/?page=2")  # a search: SEARCH_DELAY after the first
+    finally:
+        urllib.request.urlopen, build_decks.time.sleep = real
+        build_decks.time.time = real_time
+    # The deck a second after the first search; the second search 6 seconds after the first, and no wait for the site
+    assert slept == [0, 0, 1, 5, 0], slept
+    assert build_decks.is_search("/v2/decks/search?q=x") and build_decks.is_search("/v2/cards/search?q=x")
+    assert not build_decks.is_search("/v3/decks/all/abc")
 
     lead = {}
     def fake_get_json(path, base=build_decks.ARCHIDEKT):
@@ -521,6 +547,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert query("/v2/decks/search") and all(q["minBracket"] == q["maxBracket"] == ["5"] for q in query("/v2/decks/search"))
     with open("crawl_state.json", encoding="utf-8") as f:
         assert {"A (bracket 5)", "moxfield:A (bracket 5)"} <= set(json.load(f))
+    # Both sites at once (--site both): a deck from each, and both turns in the one crawl state
+    build_decks.get_json = fake_get_json
+    before = corpus_now()
+    assert build_decks.crawl_both(1, only=["a"], bracket=3)
+    added = [d for i, d in corpus_now().items() if i not in before]
+    assert sorted(type(d["id"]).__name__ for d in added) == ["int", "str"] and all(d["commanders"] == ["A"] for d in added)
+    with open("crawl_state.json", encoding="utf-8") as f:
+        assert {"A (bracket 3)", "moxfield:A (bracket 3)", "A (bracket 5)", "moxfield:A (bracket 5)"} <= set(json.load(f))
     # A site error on one commander's search skips it, unmarked so it's first in line next time,
     # rather than stopping the crawl
     def failing(path, base=build_decks.ARCHIDEKT):

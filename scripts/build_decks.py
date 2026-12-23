@@ -41,7 +41,16 @@ COMMANDER_FORMAT = 3  # Archidekt's deckFormat id for Commander / EDH
 DELAY = 1.0  # seconds between requests; Archidekt is a small team, so crawl politely
 MIN_CARDS, MAX_CARDS = 95, 105  # roughly complete 100-card decks
 MAX_PAGES = 50  # the search API stops returning results after ~50 pages
-COVERED = 50  # decks a commander should have: one with fewer is looked for again every day
+COVERED = 50  # decks a commander should have: one with fewer is looked for again (see crawl_order)
+# How often a commander with fewer than COVERED decks is searched for again, by how long ago its card was first
+# printed: [(days since first printed, days between searches)]. On 2026-12-22, 555 of the 638 searches of
+# Archidekt's daily turns, nearly all for cards printed years ago, found no new deck
+RECRAWL = [(120, 1), (730, 7)]  # older: RECRAWL_OLD
+RECRAWL_OLD = 30
+# Searches go out at most one per SEARCH_DELAY seconds to each site, besides DELAY between all its requests:
+# on 2026-12-22, Archidekt answered 429 (wait a minute) 82 times, about every dozen requests once a crawl's
+# turns searched for commander after commander, and Moxfield 42 times; never while it fetched decks
+SEARCH_DELAY = {"Archidekt": 6.0, "Moxfield": 3.0}
 MOX_PAGES = 100  # Moxfield's search stops at 10,000 decks: 100 pages of 100
 STATE = "crawl_state.json"  # when each commander was last crawled, so crawls take turns
 # (Moxfield's turns are "moxfield:<commander>"). A deck's id says where it's from: Archidekt's are
@@ -51,18 +60,31 @@ COMBOS_URL = "https://json.commanderspellbook.com/variants.json.gz"  # Commander
 COMBOS = "combos.json.gz"
 
 
-_last = {}  # per site: when its next request may go out
+_last = {}  # per site (and per site's searches): when its next request may go out
 _lock = threading.Lock()
+
+
+def is_search(path):
+    """A search of decks or cards (Archidekt's /decks/v3/, Moxfield's /v2/.../search), which the sites
+    limit more tightly than fetching a deck"""
+    return path.startswith("/decks/v3/") or "/search?" in path
 
 
 def get_json(path, base=ARCHIDEKT, post=None, headers=None):
     """GET an Archidekt (or Moxfield, or TopDeck.gg) API path, or POST `post` (as JSON) to one, at most
-    one request per DELAY seconds to each site (TOPDECK_DELAY to TopDeck), across threads, retrying on
-    errors. headers: more to send (an API key)."""
+    one request per DELAY seconds to each site (TOPDECK_DELAY to TopDeck) and one search per
+    SEARCH_DELAY, across threads, retrying on errors. headers: more to send (an API key)."""
     site = {MOXFIELD: "Moxfield", TOPDECK: "TopDeck.gg"}.get(base, "Archidekt")
     sent = post and json.dumps(post).encode()
     headers = {**HEADERS, **({"Content-Type": "application/json"} if post else {}), **(headers or {})}
+    searching = base != TOPDECK and is_search(path)
     for attempt in range(5):
+        if searching:  # its turn among searches first (other requests go out meanwhile), then the site's next
+            with _lock:
+                now = time.time()
+                _last[(base, "search")] = max(_last.get((base, "search"), 0) + SEARCH_DELAY.get(site, 0), now)
+                wait = _last[(base, "search")] - now
+            time.sleep(wait)
         with _lock:
             now = time.time()  # one reading: a second, later one could make the wait negative
             _last[base] = max(_last.get(base, 0) + (TOPDECK_DELAY if base == TOPDECK else DELAY), now)
@@ -518,14 +540,24 @@ def first_printed(printings_file="default_cards.jsonl.gz"):
     return first
 
 
+def recrawl_days(printed, today):
+    """Days between searches for a commander with fewer than COVERED decks, its card first printed on
+    `printed` ("~": unknown, as for a card not printed yet): daily while it's new, then less often"""
+    if printed == "~" or not printed:
+        return 1
+    age = (date.fromisoformat(today) - date.fromisoformat(printed)).days
+    return next((every for within, every in RECRAWL if age <= within), RECRAWL_OLD)
+
+
 def crawl_order(decks, crawled, first, today):
     """The commanders to crawl, in turn (names): decks: {name: decks of it}; crawled(name): when it was
     last crawled on this site ("": never); first: {name: first printed} of the cards that can lead a
     deck (others are in decks as old decks' commanders). First every one with fewer than COVERED
-    decks not crawled today, oldest first: new ones' decks keep coming, and for one that has every
-    deck the site has, a search that finds nothing new is quick. Then the rest, crawled longest ago
-    first, oldest first among those."""
-    under = sorted((c for c in decks if c in first and decks[c] < COVERED and crawled(c) < today), key=lambda c: (first[c], c))
+    decks that's due a search (recrawl_days: every day while its card is new, weekly, then monthly), oldest
+    first: new ones' decks keep coming, and an old card with few decks seldom gets one. Then the rest,
+    crawled longest ago first, oldest first among those."""
+    due = lambda c: not crawled(c) or (date.fromisoformat(today) - date.fromisoformat(crawled(c))).days >= recrawl_days(first[c], today)
+    under = sorted((c for c in decks if c in first and decks[c] < COVERED and crawled(c) < today and due(c)), key=lambda c: (first[c], c))
     rest = sorted(set(decks) - set(under), key=lambda c: (crawled(c), first.get(c, "~"), c))
     return under + rest
 
@@ -601,13 +633,15 @@ def share(state, state_path=STATE, results_path=RESULTS):
 
 
 def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_path=STATE, site="archidekt",
-          bracket=None):
+          bracket=None, together=None):
     """First the decks updated most recently on `site` (new decks, and new versions of ones we have),
     then up to per_commander more decks for each commander in crawl_order's turn (every one with
     fewer than COVERED decks, every day, oldest first), until `hours` run out.
     With `top`: instead, the `top` most played commanders, each topped up to per_commander of the
     site's decks, several at once (as fast as DELAY allows). With `bracket`: only decks their
-    builders gave that bracket. Decks go to decks-new.jsonl.gz (see compact)."""
+    builders gave that bracket. Decks go to decks-new.jsonl.gz (see compact).
+    together: {state, lock, stop} shared with a crawl of the other site running beside this one (crawl_both):
+    the crawl state both write, the lock around it, and the Event that stops both."""
     moxfield = site == "moxfield"
     if moxfield:
         oracles = printing_oracles()  # Moxfield decks list printings
@@ -620,12 +654,12 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
     # A commander's key in state; a bracket's crawl takes its own turns, apart from the commander's
     turn = lambda c: ("moxfield:" if moxfield else "") + c + (f" (bracket {bracket})" if bracket else "")
     deadline = time.time() + hours * 3600 if hours else float("inf")
-    stop = threading.Event()  # Ctrl+C: threads finish their request but save nothing more
-    lock = threading.Lock()  # around the corpus, the file and the counts
+    stop = together["stop"] if together else threading.Event()  # Ctrl+C: threads finish their request but save nothing more
+    lock = together["lock"] if together else threading.Lock()  # around the corpus, the file, the counts and the state
     corpus = winners(corpus_files())  # what's known of each deck, not the decks: those stay on disk
     have = {i: "" if d.removed else d.updated for i, d in corpus.items()}  # a deck found gone is fetched again
-    state = {}
-    if os.path.exists(state_path):
+    state = together["state"] if together else {}
+    if not together and os.path.exists(state_path):
         with open(state_path, encoding="utf-8") as f:
             state = json.load(f)
     names = card_names() if os.path.exists("oracle_cards.jsonl.gz") else {}  # from build_index.py
@@ -725,7 +759,7 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
             if leaders and not top and not only and per_commander:
                 printed = first_printed() if os.path.exists("default_cards.jsonl.gz") else {}
                 first = {name: printed.get(o, "~") for o, name in leaders}
-            while not top and per_commander and time.time() < deadline:
+            while not top and per_commander and time.time() < deadline and not stop.is_set():
                 if only:
                     queue = [c for c in only if c not in done]
                 else:  # recounted each time: crawling one commander turns up decks for others
@@ -741,9 +775,10 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
                 added = crawl_one(commander, per_commander)
                 if added is None:
                     continue
-                state[turn(commander)] = date.today().isoformat()
-                with open(state_path, "w", encoding="utf-8") as f:
-                    json.dump(state, f, ensure_ascii=False, indent=0, sort_keys=True)
+                with lock:
+                    state[turn(commander)] = date.today().isoformat()
+                    with open(state_path, "w", encoding="utf-8") as f:
+                        json.dump(state, f, ensure_ascii=False, indent=0, sort_keys=True)
                 print(f"[{len(done)}] {commander}: +{added} decks ({progress()})\n", flush=True)
         except KeyboardInterrupt:
             with lock:  # waits out a deck being written, and no thread writes another
@@ -756,6 +791,43 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
         share(state, state_path)
     else:
         print("Share it with the site (merged with the release first): python scripts/build_decks.py share", flush=True)
+
+
+def crawl_both(per_commander, only=None, hours=None, top=None, upload=False, state_path=STATE, bracket=None):
+    """crawl() on Archidekt and Moxfield at once, each at its own pace (DELAY and SEARCH_DELAY are per
+    site), so each gets the whole time rather than half of it. They share the crawl state, and append
+    to the same decks-new.jsonl.gz under one lock. Ctrl+C stops both; then the upload, if asked for."""
+    together = {"state": {}, "lock": threading.Lock(), "stop": threading.Event()}
+    if os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as f:
+            together["state"] = json.load(f)
+    failed = []
+
+    def run(site):
+        try:
+            crawl(per_commander, only, hours, top, upload=False, state_path=state_path, site=site, bracket=bracket,
+                  together=together)
+        except Exception as e:  # the other site goes on: what this one fetched is saved
+            failed.append(site)
+            print(f"  ! The {site.capitalize()} crawl stopped: {e!r}", flush=True)
+    threads = [threading.Thread(target=run, args=(site,), daemon=True) for site in ("archidekt", "moxfield")]
+    for t in threads:
+        t.start()
+    try:
+        for t in threads:
+            while t.is_alive():
+                t.join(1)  # with a timeout, so Ctrl+C gets through on Windows
+    except KeyboardInterrupt:
+        with together["lock"]:  # waits out a deck being written, and no thread writes another
+            together["stop"].set()
+        print("\nStopped. Everything fetched so far is saved.", flush=True)
+        for t in threads:
+            t.join()
+    if upload:
+        share(together["state"], state_path)
+    else:
+        print("Share it with the site (merged with the release first): python scripts/build_decks.py share", flush=True)
+    return not failed
 
 
 # === Build site/decks/ ===
@@ -1697,15 +1769,16 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("crawl", help="download decks from Archidekt or Moxfield into the corpus")
-    c.add_argument("--site", choices=["archidekt", "moxfield"], default="archidekt",
-                   help="where to crawl (default: %(default)s); moxfield needs build_index.py's default_cards")
+    c.add_argument("--site", choices=["archidekt", "moxfield", "both"], default="archidekt",
+                   help="where to crawl (default: %(default)s; both: the two at once, each at its own pace); "
+                        "moxfield needs build_index.py's default_cards")
     c.add_argument("--per-commander", type=int, default=100,
                    help="new decks to fetch per commander (0: only recently updated decks)")
     c.add_argument("--only", nargs="*", help="crawl just these commanders (card names; double-faced ones by either)")
     c.add_argument("--hours", type=float, help="stop after this long")
     c.add_argument("--top", type=int, help="instead: top up the N most played commanders to --per-commander decks each")
     c.add_argument("--bracket", type=int, choices=range(1, 6), help="only decks their builders gave this bracket")
-    c.add_argument("--rate", type=float, default=1 / DELAY, help="requests a second (default: %(default)g)")
+    c.add_argument("--rate", type=float, default=1 / DELAY, help="requests a second to each site (default: %(default)g)")
     c.add_argument("--no-upload", action="store_true",
                    help="don't merge with and upload to the deck-corpus release when the crawl stops")
     r = sub.add_parser("results", help="download the last two years' cEDH tournament results from TopDeck.gg "
@@ -1725,6 +1798,9 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(errors="replace")  # deck names with emoji can't crash a non-UTF-8 console
     if args.cmd == "crawl":
         DELAY = 1 / args.rate
+        if args.site == "both":
+            sys.exit(0 if crawl_both(args.per_commander, args.only, args.hours, args.top, upload=not args.no_upload,
+                                     bracket=args.bracket) else 1)
         crawl(args.per_commander, args.only, args.hours, args.top, upload=not args.no_upload, site=args.site,
               bracket=args.bracket)
     elif args.cmd == "results":
