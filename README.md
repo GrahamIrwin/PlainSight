@@ -36,6 +36,11 @@ The site's own address is a landing page of its own (no header or search): the n
 the site is, and a tile for each part (Find cards at `?search`, Deck recommendations, Commanders, Trends, Prices and Tournaments),
 each with a card's art (hard-coded Scryfall art crops, so the page needs no data of its own).
 
+Every page has its own title: a search's words, a commander's, card's or pilot's name, or the part of the site
+("Trends · PlainSight"). A link shared in Discord and the like shows the same picture and description whichever page
+it's to (the Open Graph tags in `site/index.html` and `site/preview.jpg`): those apps don't run scripts, and pages here
+differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the picture.
+
 ![The landing page: PlainSight, a line on what the site is, and six tiles with card art: Find cards, Deck recommendations, Commanders, Trends, Prices and Tournaments](docs/images/screenshot-landing.webp)
 
 ![Searching “cheap green elves that ramp”: the terms it matched, and Llanowar Elves, Elvish Mystic and other cheap green mana elves, each a 100% match](docs/images/screenshot-search.webp)

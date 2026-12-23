@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PlainSight</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='17' y='3' width='66' height='94' rx='8' fill='%23111'/><rect x='22' y='8' width='56' height='84' rx='5' fill='%236b3f1d'/><ellipse cx='50' cy='50' rx='21' ry='32' fill='%23d9822b'/><ellipse cx='50' cy='50' rx='14' ry='24' fill='%23345f93'/></svg>">
-  <meta name="description" content="Search Magic: The Gathering cards by describing what they do, in plain English.">
+  <meta name="description" content="Search Magic: The Gathering cards in plain English, get recommendations for your Commander deck, and see what commanders' decks play, cEDH tournament results and card prices.">
+  <!-- What a link to the site shows in Discord and the like (preview.jpg: docs/figures/screenshots.py). They don't run
+       scripts, so every page's link shows the same -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PlainSight">
+  <meta property="og:title" content="PlainSight: a plain-English card catalogue">
+  <meta property="og:description" content="Search every Magic card in plain English, get recommendations for your Commander deck, and see what decks really play, cEDH tournament results and card prices.">
+  <meta property="og:url" content="https://grahamirwin.github.io/PlainSight/">
+  <meta property="og:image" content="https://grahamirwin.github.io/PlainSight/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PlainSight's landing page: Find cards, Deck recommendations, Commanders, Trends, Prices and Tournaments, each with a card's art">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     // Dark by default; the toggle's choice is remembered
     try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; }

@@ -204,6 +204,8 @@ if (!landing) {
     : tournamentsMode ? "mode-tournaments" : pricesMode ? "mode-prices" : "mode-cards");
   here.setAttribute("aria-current", "page");
   intoRow(here.parentElement, here);
+  // The tab's title: the search, or the part of the site, until a commander's, card's or pilot's page has its name
+  document.title = `${searching && params.get("q") ? `“${params.get("q")}”` : here.textContent} · PlainSight`;
 }
 
 let index;
