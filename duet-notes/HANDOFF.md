@@ -67,45 +67,59 @@ their builders gave, shown only with 10 or more. Checked in the browser on a Kin
 Changers, 8 of them fast mana, 2 two-card combos) and the Derevi deck (Bracket 3). README updated; `node --test`
 passes with a new `bracketCheck` test.
 
-## What isn't finished, and where to resume
+## All twelve next steps are done, and wait to be merged
 
-1. **Bracket names elsewhere (S).** The commander page's bracket row still uses the old names (Core, Upgraded,
-   Optimized, cEDH; AUDIT, Correctness 1). `BRACKET_NAMES` in `deck.js` on the feature branch has the new ones;
-   once it merges, use them in the commander page's bracket chips and README. The crawl stores the number, so no
-   data change.
-2. **`names.json` off the critical path (M; AUDIT perf 6).** Needs a build change (each commander's link name
-   in `decks/index.json`), which phase 2 deliberately left alone. Start in `scripts/build_decks.py`, where
-   `index.json` is written, then `showCommander` in `app.js`.
-3. **Kinnan's page's 1 s of k-means (M; AUDIT perf 7).** `findBuilds` in a module Worker, or yielding between
-   rounds. Don't rewrite `Math.hypot(...c)`: a loop isn't bit-for-bit the same. Prove sameness with
-   `duet-notes/perf/same-results.mjs`.
-4. **Small speedups (S each; AUDIT perf 9 to 12):** `ranking.json` when Pilots opens; the first two landing tiles
-   eager; the exchange rate cached in localStorage; `released.json` only for Trends.
-5. **Contrast (S; AUDIT, Correctness 2; DESIGN rollout step 1).** The token values are in
-   `duet-notes/mockups/a-polish/override.css` (the first two `:root` blocks). Check with
-   `duet-notes/audit/walk.mjs`.
-6. **Titles and link previews (S; AUDIT, SEO 1 and 2).** Set `document.title` on every view; add static Open
-   Graph tags (one image for the site).
-7. **Splitting `app.js` by page (M; AUDIT perf 8).** Mind the deploy's `sed`, which adds `?v=` only in
-   `index.html` and `app.js`.
-8. **The visual refresh (DESIGN rollout).** Six steps, starting with tokens only.
+Each step is a branch on top of the one before it, so they merge in this order (or all at once, by merging the last).
+Every one passes `node --test` and the three Python test files, and none conflicts with `main` as of Dec 23.
 
-## Next steps, in order
-
-| # | Step | Difficulty | Suggested model and effort |
+| Merge order | Branch | Steps | What it does |
 |---|---|---|---|
-| 1 | Review and merge `duet/perf` (it changes nothing users see) | S | Opus, medium, for the review |
-| 2 | Merge `duet/feature-bracket-check`, then the new bracket names everywhere | S | Opus, medium |
-| 3 | Merge `duet/crawl`; watch two daily runs' logs for 429s | S | Sonnet, low, to read the logs |
-| 4 | Contrast tokens and views as tabs (DESIGN steps 1 and 3) | S | Sonnet, medium |
-| 5 | The four small speedups (AUDIT perf 9 to 12) | S | Sonnet, medium |
-| 6 | Titles and Open Graph tags | S | Sonnet, low |
-| 7 | Crawl option A from CRAWL.md: crawl in the second daily run too | S | Sonnet, medium |
-| 8 | `names.json` off the critical path (build change plus app change) | M | Opus, high |
-| 9 | `findBuilds` in a Worker, results proven the same | M | Opus, high |
-| 10 | Feature #2, Upgrade on a budget (FEATURES.md) | M | Opus, high |
-| 11 | DESIGN steps 2, 4, 5 and 6 (type scale, flatter panels, B's commander header and landing) | M | Opus, medium |
-| 12 | Split `app.js` into page modules | L | Opus, high |
+| 1 | `duet/perf-and-bracket` | 1, 2 | `duet/perf` and `duet/feature-bracket-check` together, conflicts resolved |
+| 2 | `duet/bracket-names` | 2 | The new bracket names everywhere, with a note that most decks were labelled under the old ones |
+| 3 | `duet/contrast-and-tabs` | 4 | Text at 4.5:1 or better in both themes; a page's sections as tabs |
+| 4 | `duet/small-speedups` | 5 | `ranking.json` with Pilots, `released.json` with new cards, the exchange rate kept, two landing pictures first |
+| 5 | `duet/titles-and-previews` | 6 | A title for every page, Open Graph tags and `site/preview.jpg` |
+| 6 | `duet/names-off-critical-path` | 8 | `decks/leaders.json` (50 KB) opens a commander's page; `names.json` (285 KB) fills in after |
+| 7 | `duet/builds-in-worker` | 9 | Builds and packages in `site/deck-worker.js`, the same results |
+| 8 | `duet/upgrade-on-a-budget` | 10 | A budget for cards to add, per card or together, each with a cut (`budget=`, `spend=all`) |
+| 9 | `duet/type-and-spacing` | 11 | 7 text sizes and 7 gaps |
+| 10 | `duet/flatter-panels` | 11 | Sections without boxes; two cards across on a phone |
+| 11 | `duet/commander-opening` | 11 | A commander's page opens on its art |
+| 12 | `duet/landing-cover` | 11 | The landing page's mosaic; the README's pictures retaken |
+| 13 | `duet/page-modules` | 12 | `app.js` split by page |
+
+Apart from those, on `main` alone:
+
+- `duet/crawl` (step 3), with one fix on top: a commander that isn't due a search waits behind every one with enough
+  decks, so "weekly" and "monthly" hold. After merging, look at two daily runs' logs for 429s
+  (`grep -c "answered 429"`).
+- `duet/crawl-twice-a-day` (step 7) sits on it. Merge it only once those two runs show few.
+
+### How the same results were checked
+
+- `same-results.mjs`: 36,801 checks, among them 67 commanders' builds and packages through the worker, as `main`'s.
+- `same-pages.mjs`: before and after the split, 19 pages and 119 sections, their text and drawings the same.
+- `same-dialogs.mjs`: before and after the split, a card's details and every tab in them on six pages, a package's
+  details, the search's terms and filters, comparing with an average deck, the watchlist, theme and currency.
+- axe-core on every page, a computer's width and a phone's, nothing found. It can't judge text over a gradient or
+  a picture, so those were worked out: 4.5:1 or better on the page out to its edges, 5:1 or better over any art.
+
+Median of 2 runs before and after the split alone, on a phone at 4x CPU, 150 ms latency and about 10 Mbit/s: landing 1.0 → 0.7 s, a search
+2.2 → 2.0 s, Trends 3.3 → 3.1 s, Tournaments 2.7 → 2.5 s, a commander's page 12.9 → 12.8 s (its data, not its
+script, is what it waits for; that server doesn't gzip the data as the live site does).
+
+### Not checked
+
+- Exchange rates live (the rate's host was blocked here): prices in other currencies weren't seen converted.
+- `screenshot-deck-lands.webp` and `screenshot-overtime.webp` in the README are still the old look:
+  `docs/figures/screenshots.py` has no step that takes them.
+- The deploy itself. Its `sed` now runs over every `site/*.js`; that was tried on served copies only.
+
+### Worth knowing next
+
+- A commander's page is still the slowest: its deck file is the biggest thing it waits for.
+- The Tournaments data's first two years link to a site that also ranks commanders (credited in the README). Whether
+  to keep the link is the owner's call.
 
 ## Running the tools
 
