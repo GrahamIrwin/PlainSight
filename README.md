@@ -852,6 +852,13 @@ The palette is the `:root` blocks at the top of `site/index.html`'s stylesheet, 
 any of its papers, and on a pressed button's green, is at least 4.5:1 (WCAG AA): brass that's read rather than
 ornament is `--brass-text`, and green that's read is `--link`, not `--accent`, which is for fills.
 
+### Type and spacing
+
+Every size of text is one of seven (`--fs-xs` to `--fs-3xl`: 13, 15, 17, 20, 24, 32 and 48 px; body text is `--fs-m`, 16 px
+on a phone), and every gap, margin and padding over 2 px one of seven (`--sp-1` to `--sp-7`: 4, 8, 12, 16, 24, 32 and
+48 px). Headings go by level: a page's name 32 (the site's own up to 48, and larger on the landing page), a section 24, a
+part of one 20, a group of cards 17. Buttons, tabs and card names are 15 or 17; counts and notes 13.
+
 ## Files
 
 - `scripts/build_index.py`: downloads data from Scryfall, vectorizes the cards, writes the index
