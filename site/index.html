@@ -37,12 +37,12 @@
       --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
       --bg-top: #f6eedc; --bg: #eee3cb; --bg-edge: #e2d3b2;
       --paper: #faf4e6; --paper-2: #f1e7d2; --paper-3: #e7dabe;
-      --ink: #2b1e14; --ink-soft: #6a5440; --ink-faint: #6f5c47;
-      --rule: #d5c19b; --brass: #a8834a; --brass-text: #785a2a; /* brass, dark enough to read */
+      --ink: #2b1e14; --ink-soft: #6a5440; --ink-faint: #6b5842;
+      --rule: #d5c19b; --brass: #a8834a; --brass-text: #735526; /* brass, dark enough to read */
       --glow: rgb(168 131 74 / .25); /* round a field being typed in */
       --accent: #3f6b4c; --accent-hover: #345a40; --on-accent: #f7f1e3; --accent-soft: #dfe7d6;
       --link: #3a6447; --focus: #a8642a;
-      --up: #3a6447; --down: #a3402a;
+      --up: #3a6447; --down: #993a25;
       --tie-strong: #2c6b43; --tie-weak: #d2c9bb; /* the synergy graph's ranked lines, strongest to weakest */
       --shadow-sm: 0 1px 2px rgb(60 40 20 / .12);
       --shadow-md: 0 2px 4px rgb(60 40 20 / .10), 0 10px 24px -8px rgb(60 40 20 / .28);
@@ -319,6 +319,7 @@
       display: grid; gap: var(--sp-5); margin-top: var(--sp-5);
       grid-template-columns: repeat(auto-fill, minmax(min(176px, 42vw), 1fr));
     }
+    @media (max-width: 600px) { .gallery { column-gap: var(--sp-4); } }
     .card {
       display: flex; flex-direction: column; gap: var(--sp-2); padding: 0; margin: 0; text-align: left;
       background: none; border: 0; cursor: pointer; border-radius: 12px;
@@ -492,13 +493,12 @@
     #deck-results { margin-top: var(--sp-6); }
     .deck-heading { font-size: var(--fs-xl); margin: var(--sp-6) 0 var(--sp-1); }
     .deck-lede { margin: 0 0 var(--sp-3); font-size: var(--fs-s); }
-    /* Each section of results is a card of its own, headed by the footer's brass diamond */
+    /* A section of results: a heading with the footer's brass diamond, then its content, straight on the page (its
+       own cards, rows and figures have the only frames), with a hairline between one section and the next */
     /* Opening or closing one is the visitor's choice; the heading is the toggle */
-    .panel {
-      margin-top: var(--sp-5); padding: 0 var(--sp-5);
-      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-sm);
-    }
+    .panel { margin-top: var(--sp-4); }
     .panel[open] { padding-bottom: var(--sp-5); }
+    .panel:not([hidden]) ~ .panel { border-top: 1px solid var(--rule); margin-top: 0; }
     .panel[hidden] { display: none; }
     .panel > summary {
       display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) 0; margin: 0;
@@ -517,8 +517,6 @@
     }
     .panel[open] > summary::after { transform: rotate(225deg) translateY(-1px); }
     .panel .more-wrap { margin-top: var(--sp-5); }
-    .panel .type-filter button:not([aria-pressed="true"]) { background: var(--paper); }
-    @media (max-width: 600px) { .panel { padding: 0 var(--sp-4); border-radius: 12px; } .panel[open] { padding-bottom: var(--sp-5); } .panel > summary { padding: var(--sp-4) 0; } }
     .deck-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); align-items: start; }
     @media (min-width: 900px) { .deck-list { grid-template-columns: 1fr 1fr; } }
     .deck-list details { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
@@ -762,7 +760,7 @@
     /* Tabs, underlined, so they read as what's shown, apart from the pills over them that narrow it. A phone's
        are one row that scrolls sideways */
     .section-views { justify-content: center; gap: 0 var(--sp-1); margin: var(--sp-5) 0 var(--sp-4); border-bottom: 1px solid var(--rule); }
-    .section-views button, .panel .section-views button:not([aria-pressed="true"]) {
+    .section-views button {
       padding: var(--sp-2) var(--sp-4) var(--sp-2); border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; margin-bottom: -1px;
       background: none; color: var(--ink-soft); font: var(--fs-m)/1.4 'Beleren Bold', Georgia, serif;
     }
