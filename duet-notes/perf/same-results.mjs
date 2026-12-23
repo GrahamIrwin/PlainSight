@@ -74,6 +74,16 @@ for (const slug of commanders) {
   const staples = new Set((decks.staples ?? []).map(c => a.position.get(c)));
   same(`packages of ${slug}`, oldDeck.findPackages(a, { lands, staples, groups: groupsA }), newDeck.findPackages(b, { lands, staples, groups: groupsB }));
   checks += 4;
+  // And as deck-worker.js works them out, from a shard handed over to it
+  if (newDeck.DECK_WORK) {
+    const handed = () => newDeck.unpackShard(structuredClone(newDeck.packShard(b)));
+    same(`the worker's builds of ${slug}`, buildsA, newDeck.DECK_WORK.builds(handed(), { lands }));
+    const found = oldDeck.findPackages(a, { lands, staples, groups: groupsA });
+    same(`the worker's packages of ${slug}`, found, newDeck.DECK_WORK.packages(handed(), { lands, staples, gameChangers: gc }));
+    same(`the worker's packages of ${slug}, its builds known`, found,
+      newDeck.DECK_WORK.packages(handed(), { lands, staples, gameChangers: gc, builds: buildsA }));
+    checks += 3;
+  }
   console.log(`${slug}: ${a.decks.length} decks, ${buildsA.length} builds, the same builds, groups and packages`);
 }
 console.log(`All ${checks.toLocaleString()} checks the same.`);

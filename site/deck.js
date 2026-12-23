@@ -638,6 +638,29 @@ export function packageGroups(shard, builds, { lands = new Set(), gameChangers =
   return groups;
 }
 
+// === Work for deck-worker.js: a commander's builds and packages, worked out away from the page ===
+// What they need of a shard, small and quick to hand over: the decks' cards in one list, with each deck's count
+export function packShard({ cards, plays, precon, decks }) {
+  const counts = Int32Array.from(decks, d => d.cards.length);
+  const all = new Int32Array(counts.reduce((a, b) => a + b, 0));
+  let i = 0;
+  for (const d of decks) {
+    all.set(d.cards, i);
+    i += d.cards.length;
+  }
+  return { cards, plays, precon, counts, all };
+}
+export function unpackShard({ cards, plays, precon, counts, all }) {
+  let i = 0;
+  return { cards, plays, precon, decks: Array.from(counts, k => ({ cards: all.subarray(i, i += k) })) };
+}
+// lands, staples: Sets of positions in shard.cards; gameChangers: a Set of card numbers; builds: findBuilds', if known
+export const DECK_WORK = {
+  builds: (shard, { lands }) => findBuilds(shard, { ignore: lands }),
+  packages: (shard, { lands, staples, gameChangers, builds = findBuilds(shard, { ignore: lands }) }) =>
+    findPackages(shard, { lands, staples, groups: packageGroups(shard, builds, { lands, gameChangers }) }),
+};
+
 // Combos as Markdown for a deck's primer: each one's cards, other pieces it needs, what comes first,
 // its steps and what it makes. Cards are [[Card Name]] (their front face) and mana symbols
 // [[symbol:g]], which Moxfield's primers show as the card and the symbol. combos: shard.combos';

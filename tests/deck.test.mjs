@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   nameLookup, parseDecklist, decodeShard, similarDecks, foldCopies, recommend, closestCommanders,
-  findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
+  DECK_WORK, packShard, unpackShard, findBuilds, distinctive, averageDeck, playedDifferently, buildName, buildTags, findPackages, packageGroups, comboDecks, groupCombos, comboPrimer,
   decodeTrends, cardResults, packageResults, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards,
   playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies, finishesWith, tournamentCommanders,
   landAdvice, medianLands, LAND_BASE, PER_MANA_VALUE, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
@@ -132,6 +132,13 @@ test("builds: decks that play different cards split apart, and are named for the
   assert.deepEqual(buildTags(shard, poison), ["poison-mechanics"]); // ramp: every deck plays it
   assert.deepEqual(buildTags(shard, builds.find(b => b !== poison)), ["proliferate"]);
   assert.deepEqual(averageDeck(shard, poison, new Set([30])), { spells: range(0, 20), lands: [30] });
+  // The same handed over to deck-worker.js as worked out here, packages too
+  const handed = unpackShard(structuredClone(packShard(shard))), lands = new Set([30]);
+  assert.deepEqual(DECK_WORK.builds(handed, { lands }), builds);
+  const options = { lands, staples: new Set(), gameChangers: new Set([3]) };
+  assert.deepEqual(DECK_WORK.packages(handed, options), DECK_WORK.packages(shard, options));
+  assert.deepEqual(DECK_WORK.packages(handed, { ...options, builds }), findPackages(shard, { lands,
+    groups: packageGroups(shard, builds, { lands, gameChangers: options.gameChangers }) }));
 });
 
 test("packages: cards played together, but not just for being in the same group of decks, nor the precon", () => {
