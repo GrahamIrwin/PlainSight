@@ -2757,7 +2757,7 @@ function vsRows(groups, sections, names) {
           const tip = groups.flatMap((x, j) => (Math.abs(shares[j] - shares[i]) < OVERLAP
             ? [`${groupLabel(x).replace(/ \(.*/, "")}: ${shareText(shares[j])} (${decksText(x.plays.get(r.card) ?? 0)})`] : [])).join("\n");
           const side = shares[i] < 0.35 ? " tip-start" : shares[i] > 0.65 ? " tip-end" : "";
-          const dot = el("span", { className: `dot ${g.key}${side}`, style: `left:${shares[i] * 100}%`, tabIndex: 0,
+          const dot = el("span", { className: `dot ${g.key}${side}`, style: `left:${shares[i] * 100}%`, tabIndex: 0, role: "img",
             ariaLabel: `${names[r.card]}, ${tip.replaceAll("\n", ", ")}` });
           dot.dataset.tip = tip;
           return dot;
