@@ -129,8 +129,8 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # Cards in index order: 0 = the commander, 1 = a basic land, then c0..c96
     cards = [{"oracle_id": "cmdr", "name": "Cmdr", "type_line": "Legendary Creature"},
-             {"oracle_id": "island", "type_line": "Basic Land — Island"}]
-    cards += [{"oracle_id": f"c{i}", "type_line": "Creature"} for i in range(97)]
+             {"oracle_id": "island", "name": "Island", "type_line": "Basic Land — Island"}]
+    cards += [{"oracle_id": f"c{i}", "name": f"Card {i}", "type_line": "Creature"} for i in range(97)]
     corpus = {i: {**deck, "id": i, "updated": f"2026-09-0{i}"} for i in range(1, 6)}
     build_decks.BUILD_DECKS = 5  # so these few decks get tags
     corpus[5]["cards"] = {"cmdr": 1, "c96": 1, "c0": 1}
@@ -197,6 +197,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert index["decks"] == 5 and index["commanders"][0] == ["0", 5]
     with open(os.path.join(out, "signatures.json"), encoding="utf-8") as f:
         assert json.load(f)["0"][:1] == [shard["signature"][0]]  # kept out of index.json, which every page reads
+    with open(os.path.join(out, "leaders.json"), encoding="utf-8") as f:  # the commanders' names, for their pages' links
+        assert json.load(f) == {"cards": [0], "names": [cards[0]["name"]]}
+    assert build_decks.link_name("Jötun Grunt") == "jotun-grunt" and build_decks.link_name("Æther Vial // Back") == "aether-vial"
+    # Partners apart, in order; the second Bind left out, as its link goes to the first
+    assert build_decks.leader_names(["3-1", "1", "2"], ["Bind", "Ann, the First", "Bind // Loose", "Bo"]) == {
+        "cards": [1, 2], "names": ["Ann, the First", "Bo"]}
     assert index["since"] == ["2026-07-06", "2026-09-04", "2026-09-27"], index["since"]  # the 90, 30 and 7 day windows
     assert index["staples"][:2] == [2, 3] and len(index["staples"]) == 97  # every card these few decks play is in 4 or 5 of 5
     assert shard["price"] == 300 and shard["bracket"] == 3  # basic lands are left out of the price

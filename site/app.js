@@ -462,11 +462,23 @@ const getColumns = () => (columnsData ??= getJson("index/columns.json").catch(er
 // Links name cards (deck.js: slugOf), as a card's number changes from deploy to deploy: once the names are in,
 // they're what links are written with, and how a link's names are read back
 let linkNames = null, slugs = new Map();
+let namesIn = false; // every card's name is in linkNames, not only the commanders'
 const getNames = () => (cardNames ??= getJson("index/names.json").then(names => {
-  linkNames = names;
-  slugs = slugFinder(names); // as slugTable(names), looked up as needed
-  return names;
+  // The commanders' names were in first (getLeaders): the same array, filled in, so what has it has every name
+  linkNames = linkNames ? Object.assign(linkNames, names) : names;
+  namesIn = true;
+  slugs = slugFinder(linkNames); // as slugTable(names), looked up as needed
+  return linkNames;
 }).catch(err => { cardNames = null; throw err; }));
+// Just the commanders' names (decks/leaders.json, under a fifth of the size), enough to read a commander's
+// address and start its page
+const getLeaders = () => getJson("decks/leaders.json").then(({ cards, names }) => {
+  if (linkNames) return;
+  linkNames = [];
+  let card = 0;
+  cards.forEach((gap, i) => (linkNames[card += gap] = names[i]));
+  slugs = new Map(linkNames.flatMap((name, c) => [[slugOf(name), c]]));
+});
 const cardParam = (card, name = linkNames?.[card]) => (name ? slugOf(name) : String(card));
 const commanderParam = key => (linkNames ? keyParam(key, linkNames) : key);
 const commanderPages = () => getDeckIndex().then(d => new Set(d.commanders.map(c => c[0]))); // the commanders with a page
@@ -596,6 +608,7 @@ async function showCardWith(card) {
   plainCard();
   const ctx = cardContext;
   if (!ctx || card === undefined || !ctx.shard.position.has(card)) return;
+  if (!namesIn && (!await getNames().catch(() => null) || openedCard !== card)) return;
   const { shard, names, lead } = ctx;
   const name = frontName(names[card]);
   const decksWith = shard.plays[shard.position.get(card)];
@@ -1257,13 +1270,17 @@ const deckMessage = text => {
   $("deck-message").hidden = !text;
 };
 
+let deckBasics; // what every page about decks needs; loadDeckData adds the cards' names
+const loadDeckBasics = () => (deckBasics ??= Promise.all([getMeta(), getColumns(), getDeckIndex(), usdRate(currency)])
+  .then(([meta, columns, decks, rate]) => {
+    money = moneyFormatter(currency, rate);
+    index = buildIndex(meta, columns);
+    return decks;
+  }).catch(err => { deckBasics = null; throw err; })); // try again next time
 let deckData;
 function loadDeckData() {
-  deckData ??= Promise.all([getMeta(), getColumns(), getNames(),
-    getDeckIndex(), usdRate(currency), getAliases()])
-    .then(([meta, columns, names, decks, rate, aliases]) => {
-      money = moneyFormatter(currency, rate);
-      index = buildIndex(meta, columns);
+  deckData ??= Promise.all([loadDeckBasics(), getNames(), getAliases()])
+    .then(([decks, names, aliases]) => {
       let lookup; // for reading a pasted decklist: worked out the first time one is read
       return { names, get lookup() { return (lookup ??= nameLookup(names, aliases)); }, decks, files: new Set(decks.commanders.map(c => c[0])) };
     });
@@ -2262,8 +2279,26 @@ function tagLabel(tag) {
   return label[0].toUpperCase() + label.slice(1);
 }
 
-async function showCommander(key) {
-  const { names, decks } = await loadDeckData();
+// A commander's page, by what its address calls it. Its name comes from leaders.json, so what shows first (its
+// signature and most played cards) doesn't wait for every card's name; the rest of the page does (see below)
+async function openCommander(who) {
+  const basics = loadDeckBasics(), all = getNames();
+  for (const p of [basics, all]) p.catch(() => {}); // awaited, and their errors shown, below
+  await getLeaders().catch(() => {});
+  let key = keyFromParam(who, slugs);
+  if (!key?.split("-").every(c => linkNames?.[c])) { // not one of them, or no such file: look through every card
+    await all;
+    key = keyFromParam(who, slugs);
+  }
+  const shard = key && getJson(`decks/${key}.json`); // no need to wait for the index
+  shard?.catch?.(() => {});
+  // Links that open on another part of the page need every card's name first
+  if (params.has("view") || params.has("results") || params.has("package") || params.get("bracket") === "5") await all;
+  await showCommander(key, await basics, shard);
+}
+async function showCommander(key, decks, file) {
+  const names = linkNames; // the commanders' names, and once getNames is done, every card's
+  const allNamed = namesIn;
   const entry = decks.commanders.find(c => c[0] === key);
   if (!entry) {
     await showCommanders();
@@ -2273,7 +2308,7 @@ async function showCommander(key) {
   setParams({ commander: commanderParam(key) }); // an older link's numbers, as names: copied, it stays put
   document.title = `${lead} · PlainSight`;
   const leaders = key.split("-").map(Number);
-  const [shard, infos] = await Promise.all([getJson(`decks/${key}.json`).then(decodeShard), Promise.all(leaders.map(cardInfo))]);
+  const [shard, infos] = await Promise.all([file.then(decodeShard), Promise.all(leaders.map(cardInfo))]);
   const results = shard.results ? await resultsFile(key).catch(() => null) : null;
   const n = shard.decks.length;
   cardContext = { key, lead, shard, names, results: !!results };
@@ -2314,16 +2349,17 @@ async function showCommander(key) {
   // failing that, a word its deck names share, or its most distinctive card
   const skip = new Set(lead.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'+-]*/gu));
   const named = new Set();
-  const builds = findBuilds(shard, { ignore: lands }).map(members => {
+  const builds = [];
+  for (const members of findBuilds(shard, { ignore: lands })) {
     const tags = buildTags(shard, members);
     const tag = tags.find(t => !named.has(t));
     named.add(tag);
-    return {
+    builds.push({
       members, tags,
       name: tag ? tagLabel(tag) : buildName(shard, members, skip)
-        ?? names[shard.cards[distinctive(shard, members, { n: 1, ignore: lands })[0]]],
-    };
-  });
+        ?? (await getNames())[shard.cards[distinctive(shard, members, { n: 1, ignore: lands })[0]]],
+    });
+  }
   const groups = [{ name: "All decks", members: shard.decks.map((_, d) => d), all: true }, ...builds];
   $("builds-lede").textContent = builds.length ? "" : `Too few ${lead} decks, or too alike, to tell builds apart.`;
   $("builds-lede").hidden = !!builds.length;
@@ -2377,12 +2413,16 @@ async function showCommander(key) {
       ? "What these decks play far more than other commanders' decks."
       : `What this build plays far more than other ${lead} decks`
         + (g.tags?.length ? `: ${g.tags.map(t => tagLabel(t).toLowerCase()).join(", ")}.` : ".");
-    showSignature((all ? shard.signature.map(c => shard.position.get(c)).filter(p => p !== undefined)
-      : distinctive(shard, g.members, { n: SIGNATURE_SHOWN, ignore: lands })).slice(0, SIGNATURE_SHOWN).map(tile));
+    const signatureCards = (all ? shard.signature.map(c => shard.position.get(c)).filter(p => p !== undefined)
+      : distinctive(shard, g.members, { n: SIGNATURE_SHOWN, ignore: lands })).slice(0, SIGNATURE_SHOWN).map(tile);
+    showSignature(signatureCards);
 
-    showPlayed([...counts.keys()].filter(p => counts[p]).sort((a, b) => counts[b] - counts[a] || a - b).map(tile));
+    const playedCards = [...counts.keys()].filter(p => counts[p]).sort((a, b) => counts[b] - counts[a] || a - b).map(tile);
+    showPlayed(playedCards);
+    if (view === "cards") await Promise.all([...signatureCards, ...playedCards].map(t => cardInfo(t.card))); // so they show with the page
+    if (current !== g) return; // another build or bracket, picked meanwhile
     combosOf = g; // shown when the Combos & packages view is (showViews)
-    if (view === "combos") showCombos(g);
+    if (view === "combos" && testPackage !== undefined) showCombos(g);
     showCommanderTrends(g, counts);
 
     // Decklists, newest first, each opening to its cards
@@ -2396,8 +2436,8 @@ async function showCommander(key) {
             el("span", { className: "deck-name", textContent: deck.name || "Untitled deck" }),
             openDeck(deck.id),
             el("span", { className: "deck-meta", textContent: `updated ${deck.updated} · ${deck.cards.length} cards besides basic lands` })));
-        details.addEventListener("toggle", () => details.append(el("div", { className: "deck-body type-groups" },
-          ...typeGroups([...deck.cards].map(p => shard.cards[p]), names))), { once: true });
+        details.addEventListener("toggle", async () => details.append(el("div", { className: "deck-body type-groups" },
+          ...typeGroups([...deck.cards].map(p => shard.cards[p]), await getNames()))), { once: true });
         return el("li", {}, details);
       }));
       shown += PAGE_LISTS;
@@ -2406,7 +2446,8 @@ async function showCommander(key) {
     $("more-lists").onclick = moreLists;
     moreLists();
 
-    return showAverage(g); // after the rest, as it's the most to load
+    const average = showAverage(g).catch(() => ($("average-lede").textContent = "Couldn't load the average deck. Please refresh to try again."));
+    if (view === "average") await average; // else it's still loading as the page shows
   }
 
   // The average deck, of the build's public decks (and bracket), or of every tournament deck, or
@@ -2450,6 +2491,8 @@ async function showCommander(key) {
       landsOf = from.lands;
       name = averageFrom === "topcut" ? "tournament decks that made the top cut" : "tournament decks";
     }
+    await getNames(); // for the basic lands and the list to copy
+    if (averageShown !== shown) return;
     const counts = playCounts(from, members);
     const share = p => counts[p] / members.length;
     const average = averageDeck(from, members, landsOf);
@@ -2637,7 +2680,7 @@ async function showCommander(key) {
   const deckCount = new Map(decks.commanders);
   $("alike-lede").textContent = "The commanders whose decks play the most of the same cards, and the cards that make them alike."
     + (entry[1] < ALIKE_DECKS ? ` With ${decksText(entry[1])} of its own, a first guess: from the commanders with ${ALIKE_DECKS} or more.` : "");
-  showAlike(shard.alike.map(([other, pct, why]) => ({ key: other, name: commanderNames(other, names),
+  const fillAlike = () => showAlike(shard.alike.map(([other, pct, why]) => ({ key: other, name: commanderNames(other, names),
     detail: [`${pct}% alike · ${decksText(deckCount.get(other) ?? 0)}`, `Both play ${why.map(c => names[c]).join(", ")}`] })));
   let view = views.some(([v]) => v === params.get("view")) ? params.get("view")
     : results && (params.has("results") || params.has("package")) ? "tournaments" : "cards";
@@ -2667,6 +2710,7 @@ async function showCommander(key) {
       + "with yours on Deck recommendations. Two commanders are as alike as those lists are: 100% would be the same "
       + "cards, played as much. Both play: the shared cards that count the most. Commanders with 50 decks or more.",
   };
+  let testPackage; // tries a package in the tournament decks (null: it has none); undefined until every name is in
   const showViews = () => {
     showSections($("commander-page"), $("commander-views"), views, view, v => {
       view = v;
@@ -2676,7 +2720,7 @@ async function showCommander(key) {
     $("commander-how").textContent = how[view];
     $("commander-source").hidden = view !== "tournaments";
     if (view === "trends") showMonths(); // drawn at the size it's shown at
-    if (view === "combos") {
+    if (view === "combos" && testPackage !== undefined) {
       if (combosOf && combosShown !== combosOf) showCombos(combosOf);
       drawPackages();
       drawCombos();
@@ -2704,9 +2748,22 @@ async function showCommander(key) {
   // Tournament results; picking bracket 5 also notes each card's on its tile
   tournament = null;
   $("results-panel").hidden = !results;
-  const testPackage = results ? showResults(key, results, names, () => (bracket === 5 ? showBuild() : drawPackages())) : null;
   const cedh = card => (bracket === 5 ? tournamentNote(card) : {});
+  // What names cards other than commanders: the alike commanders' shared cards, tournament results, combos and packages
+  const fillRest = () => {
+    fillAlike();
+    testPackage = results ? showResults(key, results, names, () => (bracket === 5 ? showBuild() : drawPackages())) : null;
+  };
+  if (allNamed) fillRest();
   await showBuild();
+  if (!allNamed) getNames().then(() => {
+    fillRest();
+    showViews(); // the one picked meanwhile
+    if (bracket === 5) showBuild();
+  }).catch(err => {
+    console.error(err);
+    commanderMessage("Couldn't load part of this page. Please refresh to try again.");
+  });
   commanderMessage("");
   $("commander-page").hidden = false;
   showEvents();
@@ -4670,9 +4727,9 @@ async function showCardTournaments(card) {
 
 if (commandersMode) {
   commanderMessage("Loading decks…");
-  // A link names its card or commander (an older one numbers it): read once the names are in
+  // A link names its card or commander (an older one numbers it): read once the names are in (a commander's, once the commanders' are)
   (cardKey !== null ? getNames().then(() => showCardPage(cardFromParam(cardKey, slugs)))
-    : commanderKey !== null ? getNames().then(() => showCommander(keyFromParam(commanderKey, slugs))) : showCommanders()).catch(err => {
+    : commanderKey !== null ? openCommander(commanderKey) : showCommanders()).catch(err => {
     console.error(err);
     commanderMessage("Couldn't load the deck data. Please try again.");
   });

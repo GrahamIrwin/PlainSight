@@ -154,6 +154,9 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      10,000 kept (`months`).
      `index.json` lists every commander and its deck count. Nearly every page reads it, so it's
      kept small: about 20 KB over the wire (it was 250 KB with the signature cards in it).
+     `leaders.json` has just the commanders' names, under a fifth of the size of `names.json`, so a commander's
+     page can read its address and show its signature and most played cards without waiting for every card's name.
+     The rest of the page (alike commanders, tournaments, combos, the average deck) fills in once those arrive.
      `signatures.json` (about 245 KB), read only when a deck is pasted, has each commander's
      "signature" cards, the ones its decks play far more often than other decks do.
    - In the browser (`site/deck.js`), decks are compared by cosine similarity
