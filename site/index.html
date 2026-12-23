@@ -1085,6 +1085,14 @@
           <p>cEDH results: the commanders that win, the cards in their decks, top finishes and the pilots behind them.</p>
         </a>
         </nav>
+        <!-- The first two tiles are in view on a phone: their art is asked for as the page is read, not once it's
+             laid out. Only on the landing page itself, as an image that isn't lazy loads even while hidden -->
+        <script>
+          if (!location.search) for (const img of [...document.querySelectorAll(".land-tile img")].slice(0, 2)) {
+            img.fetchPriority = "high";
+            img.loading = "eager";
+          }
+        </script>
       </div>
 
       <div class="intro" id="intro" hidden>

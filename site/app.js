@@ -2271,8 +2271,7 @@ async function showCommander(key) {
   setParams({ commander: commanderParam(key) }); // an older link's numbers, as names: copied, it stays put
   document.title = `${lead} · PlainSight`;
   const leaders = key.split("-").map(Number);
-  const [shard, infos, released] = await Promise.all([getJson(`decks/${key}.json`).then(decodeShard),
-    Promise.all(leaders.map(cardInfo)), getReleased()]);
+  const [shard, infos] = await Promise.all([getJson(`decks/${key}.json`).then(decodeShard), Promise.all(leaders.map(cardInfo))]);
   const results = shard.results ? await resultsFile(key).catch(() => null) : null;
   const n = shard.decks.length;
   cardContext = { key, lead, shard, names, results: !!results };
@@ -2624,9 +2623,9 @@ async function showCommander(key) {
     const pick = (p, detail, bar) => ({ card: shard.cards[p], type: typeOf(shard.cards[p]), detail, bar, ...cedh(shard.cards[p]) });
     showRising(recent.length ? risingCards(shard, g.members, recent)
       .map(x => pick(x.p, `${percent(x.was)} → ${played(x.decks, x.share)}`, x.share)) : []);
-    showNewCards([...counts.keys()].filter(p => counts[p] && isNew(released, shard.cards[p]))
+    whenNewShown($("new-cards"), released => showNewCards([...counts.keys()].filter(p => counts[p] && isNew(released, shard.cards[p]))
       .sort((a, b) => counts[b] - counts[a] || a - b)
-      .map(p => pick(p, played(counts[p], counts[p] / g.members.length), counts[p] / g.members.length)));
+      .map(p => pick(p, played(counts[p], counts[p] / g.members.length), counts[p] / g.members.length))));
   }
 
   // The page's sections, one at a time (in the URL); a link into the tournament results opens on them
@@ -2703,7 +2702,7 @@ async function showCommander(key) {
   // Tournament results; picking bracket 5 also notes each card's on its tile
   tournament = null;
   $("results-panel").hidden = !results;
-  const testPackage = results ? showResults(key, results, names, released, () => (bracket === 5 ? showBuild() : drawPackages())) : null;
+  const testPackage = results ? showResults(key, results, names, () => (bracket === 5 ? showBuild() : drawPackages())) : null;
   const cedh = card => (bracket === 5 ? tournamentNote(card) : {});
   await showBuild();
   commanderMessage("");
@@ -2903,7 +2902,7 @@ function tournamentNote(card) {
 // {lead, period, byCard: card -> cardResults' result, with a story: the whole of it, in words}
 let tournament = null;
 // onPeriod: called after another period is picked
-function showResults(key, results, names, released, onPeriod) {
+function showResults(key, results, names, onPeriod) {
   const leads = key.split("-").map(c => names[c]);
   const lead = leads.join(" & ");
   $("results-source").href = "https://edhtop16.com/commander/" + encodeURIComponent([...leads].sort().join(" / "));
@@ -3050,11 +3049,13 @@ function showResults(key, results, names, released, onPeriod) {
       ? "Decks with these win more than the commander's other decks. Open a card for the numbers."
       : `No card clearly raises the win rate of these ${decks.toLocaleString()} decks.`);
     showWinsMore(more.map(tile));
-    const fresh = cards.filter(x => isNew(released, x.card)).sort((a, b) => b.lift - a.lift);
-    $("results-new-lede").textContent = few || (fresh.length
-      ? `New cards in ${MIN_RESULT_DECKS} or more of these decks, best results first.`
-      : `No new card is in ${MIN_RESULT_DECKS} or more of these decks yet.`);
-    showResultsNew(fresh.map(tile));
+    whenNewShown($("results-new"), released => {
+      const newer = cards.filter(x => isNew(released, x.card)).sort((a, b) => b.lift - a.lift);
+      $("results-new-lede").textContent = few || (newer.length
+        ? `New cards in ${MIN_RESULT_DECKS} or more of these decks, best results first.`
+        : `No new card is in ${MIN_RESULT_DECKS} or more of these decks yet.`);
+      showResultsNew(newer.map(tile));
+    });
     const less = cards.filter(x => x.lift < 0 && x.evidence <= -SIGNAL).sort((a, b) => a.lift - b.lift);
     $("wins-less-lede").textContent = few || (less.length
       ? "Decks with these win less: worth a second look."
@@ -3150,7 +3151,7 @@ const SORT_NAMES = { decks: "tournament decks", points: "match points", ppg: "ma
   cut: "share of decks making the top cut" };
 
 async function showTournaments() {
-  const [all, { names, files }, released] = await Promise.all([getResultsIndex(), loadDeckData(), getReleased()]);
+  const [all, { names, files }] = await Promise.all([getResultsIndex(), loadDeckData()]);
   if (!all) return tournamentsMessage("No tournament results yet.");
   // The Trends filters, less what doesn't apply: bracket (every deck here is cEDH), deck price (a
   // casual deck's) and min decks (the table has its own, of tournament decks). Disabled fields
@@ -3186,7 +3187,7 @@ async function showTournaments() {
       statTile("Win rate", percent1(field.rate), "of the average deck: about 1 game in 5, as draws keep it under 1 in 4"),
       statTile("Points per game", field.ppg.toFixed(2), "by the average deck: 5 for a win, 1 for a draw"));
     showLeaderboard(rows, field);
-    drawRanking();
+    whenShown($("ranking").parentElement, drawRanking);
 
     // Cards, across commanders: each compared only within the commanders that play it
     const cards = all.cards.flatMap((card, i) => {
@@ -3200,15 +3201,17 @@ async function showTournaments() {
     });
     const more = cards.filter(x => x.lift > 0 && x.evidence >= SIGNAL).sort((a, b) => b.lift - a.lift);
     const less = cards.filter(x => x.lift < 0 && x.evidence <= -SIGNAL).sort((a, b) => a.lift - b.lift);
-    const fresh = cards.filter(x => isNew(released, x.card)).sort((a, b) => b.lift - a.lift);
     $("tour-more-lede").textContent = more.length ? "Their decks win more than the same commanders' decks without them."
       : "No card clearly raises its decks' win rate yet.";
-    $("tour-new-lede").textContent = fresh.length ? "New cards that enough decks play to compare, best results first."
-      : "No new card is in enough decks to compare yet.";
+    whenNewShown($("tour-new"), released => {
+      const newer = cards.filter(x => isNew(released, x.card)).sort((a, b) => b.lift - a.lift);
+      $("tour-new-lede").textContent = newer.length ? "New cards that enough decks play to compare, best results first."
+        : "No new card is in enough decks to compare yet.";
+      showTourNew(newer.map(tile));
+    });
     $("tour-less-lede").textContent = less.length ? "Their decks win less: often a sign of a slower or older style of deck."
       : "No card clearly lowers its decks' win rate yet.";
     showTourMore(more.map(tile));
-    showTourNew(fresh.map(tile));
     showTourLess(less.map(tile));
   }
 
@@ -3265,11 +3268,11 @@ async function showTournaments() {
   }
 
   // Pilot rankings (decks/results/ranking.json): the pilots with a few decks or more, for the period
-  // shown, PAGE_ROWS at a time
-  const ranking = getJson("decks/results/ranking.json").catch(() => null);
+  // shown, PAGE_ROWS at a time. Fetched (200 KB) the first time Pilots shows
+  let ranking;
   let rankBy = "points", shownRanked = PAGE_ROWS;
   async function drawRanking() {
-    const data = await ranking;
+    const data = await (ranking ??= getJson("decks/results/ranking.json").catch(() => null));
     $("ranking").hidden = !data;
     if (!data) return;
     const v = data.windows.indexOf(all.windows[w]);
@@ -3577,7 +3580,9 @@ const percent = x => `${Math.round(x * 100)}%`;
 const thousands = new Intl.NumberFormat().format;
 const played = (decks, share) => `${percent(share)} play it (${thousands(decks)} ${decks === 1 ? "deck" : "decks"})`;
 let releasedPromise; // index/released.json: first release, in days since 1993-01-01
-const getReleased = () => (releasedPromise ??= getJson("index/released.json"));
+const getReleased = () => (releasedPromise ??= getJson("index/released.json").catch(err => { releasedPromise = null; throw err; }));
+// draw(released) once el, which shows new cards, is on screen, so a page fetches those dates only to show them
+const whenNewShown = (el, draw) => whenShown(el, () => getReleased().then(draw, () => {}));
 const today = Math.floor((Date.now() - Date.UTC(1993, 0, 1)) / 864e5);
 const isNew = (released, card) => released[card] >= today - NEW_DAYS;
 const showRising = typedGallery($("rising-types"), $("rising"), $("more-rising"));
