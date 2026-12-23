@@ -624,7 +624,8 @@
     .vs-track .dot { position: absolute; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
     .vs-track .missed { border: 2px solid var(--vs-missed); background: var(--paper); }
     .vs-track .made { background: var(--vs-made); }
-    .vs-rows li.faint > :not(.vs-track), .vs-rows li.faint .span { opacity: .5; } /* could well be chance */
+    .vs-rows li.faint :is(.term, .shares, .shares *) { color: var(--ink-faint); font-weight: normal; } /* could well be chance: paler, still easy to read */
+    .vs-rows li.faint .span { opacity: .5; }
     .vs-rows li.faint .dot:not(:hover):not(:focus) { opacity: .5; }
     /* A dot's share pops up over it when pointed at, tapped or tabbed to; a wider target than the dot */
     .vs-track .dot { cursor: default; z-index: 1; }
@@ -678,7 +679,7 @@
     .up { color: var(--up); }
     .down { color: var(--down); }
     .card-meta .up, .card-meta .down { font-weight: bold; }
-    .card-meta .faint { opacity: .6; font-weight: normal; }
+    .card-meta .faint { color: var(--ink-faint); font-weight: normal; }
     .card-note { font-size: 13px; line-height: 1.35; color: var(--ink-soft); margin-top: -3px; }
     .finish-list .finish {
       display: grid; grid-template-columns: 3.4em 1fr auto; gap: 2px 12px; align-items: baseline;
@@ -824,7 +825,8 @@
     .with-list li > button { justify-self: start; font-size: 16px; max-width: 18em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .with-list small { font-size: 16px; font-variant-numeric: tabular-nums; }
     @media (max-width: 600px) { .with-list { grid-template-columns: 1fr; gap: 2px; } .with-list small { margin-bottom: 8px; } }
-    .gallery .card.faint > * { opacity: .55; } /* too few decks to go on */
+    .gallery .card.faint :is(.card-art, img) { opacity: .55; } /* too few decks to go on */
+    .gallery .card.faint :is(.card-name, .card-meta) { color: var(--ink-faint); }
     .with-panel .link-button { margin-top: 8px; font-size: 16px; }
     #with-kinds { margin-bottom: 4px; }
     .with-panel .price-chart text { font-size: 14px; }
