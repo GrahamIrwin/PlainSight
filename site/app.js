@@ -2385,6 +2385,7 @@ async function showCommander(key, decks, file) {
 
   const art = infos.map(({ name, id }, i) =>
     el("button", { type: "button", className: "card", onclick: () => openCard(id, leaders[i]) }, el("img", { src: imageUrl(id), alt: name })));
+  $("commander-opening").replaceChildren(...infos.map(({ id }) => el("img", { src: artCrop(id), alt: "" })));
   $("commander-art").replaceChildren(art.length > 1 ? overlap(art) : withFlip(art[0], art[0].querySelector("img"), infos[0]));
   const identity = leaders.reduce((m, c) => m | index.columns.identity[c], 0);
   const colors = [..."WUBRG"].filter((_, i) => identity & (1 << i));
