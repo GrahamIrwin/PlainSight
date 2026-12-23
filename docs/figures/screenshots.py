@@ -29,6 +29,12 @@ DECK = """async key => {
   return ['1 Derevi, Empyrial Tactician *CMDR*', ...cards.map(c => '1 ' + names[c])].join(String.fromCharCode(10));
 }"""
 
+PREVIEW = """.top-controls, .spindown, .colophon, .to-top-wrap, .land-tile p { display: none !important }
+.landing { padding-top: 0 !important; max-width: 1080px !important } .land-hero { padding: 26px 0 0 !important }
+.land-hero h1 { font-size: 92px !important } .land-lede { display: none } .land-tagline { margin-top: 8px !important }
+.land-tiles { gap: 16px !important; margin-top: 24px !important } .land-tile img { aspect-ratio: 626 / 272 !important; object-position: 50% 20% }
+.land-tile h2 { margin: 8px 16px 10px !important } body { overflow: hidden }"""
+
 
 def save(page, name, clip):
     """The clipped part of the page, as a WebP small enough for a README"""
@@ -59,6 +65,13 @@ with sync_playwright() as p:
     settle(page)
     tiles = at(page.locator(".land-tiles"))
     save(page, "screenshot-landing", {"x": 0, "y": 0, "width": WIDTH, "height": tiles["y"] + tiles["height"] + 28})
+
+    # 0b. The picture a link to the site shows (og:image in index.html): the landing page, 1200x630, its tiles' text left out
+    page.set_viewport_size({"width": 1200, "height": 630})
+    page.add_style_tag(content=PREVIEW)
+    settle(page)
+    Image.open(io.BytesIO(page.screenshot())).convert("RGB").save(os.path.join(OUT, "..", "..", "site", "preview.jpg"), quality=86, optimize=True)
+    page.set_viewport_size({"width": WIDTH, "height": 900})
 
     # 1. Search: the query, what it matched, and the first two rows of cards
     page.goto(f"{SITE}/?q=cheap+green+elves+that+ramp")
