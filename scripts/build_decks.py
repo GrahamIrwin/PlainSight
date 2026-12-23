@@ -555,10 +555,11 @@ def crawl_order(decks, crawled, first, today):
     deck (others are in decks as old decks' commanders). First every one with fewer than COVERED
     decks that's due a search (recrawl_days: every day while its card is new, weekly, then monthly), oldest
     first: new ones' decks keep coming, and an old card with few decks seldom gets one. Then the rest,
-    crawled longest ago first, oldest first among those."""
+    crawled longest ago first, oldest first among those, and last the ones not due a search yet."""
     due = lambda c: not crawled(c) or (date.fromisoformat(today) - date.fromisoformat(crawled(c))).days >= recrawl_days(first[c], today)
-    under = sorted((c for c in decks if c in first and decks[c] < COVERED and crawled(c) < today and due(c)), key=lambda c: (first[c], c))
-    rest = sorted(set(decks) - set(under), key=lambda c: (crawled(c), first.get(c, "~"), c))
+    few = {c for c in decks if c in first and decks[c] < COVERED}
+    under = sorted((c for c in few if crawled(c) < today and due(c)), key=lambda c: (first[c], c))
+    rest = sorted(set(decks) - set(under), key=lambda c: (c in few, crawled(c), first.get(c, "~"), c))
     return under + rest
 
 

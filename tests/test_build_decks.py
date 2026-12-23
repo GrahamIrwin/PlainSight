@@ -430,6 +430,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # B (printed 2020) was searched a day ago, H (2025) three days ago: neither is due; G (2001), 42 days ago, is;
     # N (two months old) is, every day
     assert build_decks.crawl_order(decks, crawled, first, "2026-12-01") == ["G", "N", "E", "Old", "F", "A", "H", "B", "D"]
+    # One not due waits behind every commander with enough decks, even those crawled since it was
+    assert build_decks.crawl_order({"A": 900, "G": 5}, {"A": "2026-11-30", "G": "2026-11-20"}.get, first, "2026-12-01") == ["A", "G"]
     assert [build_decks.recrawl_days(p, "2026-12-01") for p in ["2026-11-20", "2025-06-01", "2001-01-01", "~"]] == [1, 7, 30, 1]
     # --only: any case, and a double-faced card by its front face
     assert build_decks.full_names(["a", "B"], {c["oracle_id"]: c["name"] for c in oracle}) == ["A", "B // B2"]

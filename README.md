@@ -126,7 +126,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
      fewer than 50 decks, oldest printing first, every day while its card is under 120 days old, weekly
      until it's two years old and monthly after that (new commanders' decks keep coming, and an old card
      with few decks seldom gets a new one: on 2026-12-22, 555 of the daily crawl's 638 searches of
-     Archidekt found nothing), then the rest, least recently crawled first. Searches go out at most one
+     Archidekt found nothing), then the rest, least recently crawled first, with those not due a search yet
+     last. Searches go out at most one
      every 6 seconds on Archidekt and 3 on Moxfield, as well as a second apart: both answer 429 (wait a
      minute, on Archidekt) to a run of searches far sooner than to decks, 82 times that day on Archidekt,
      which cost the crawl more than half its time there.
