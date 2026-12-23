@@ -199,9 +199,12 @@ $("commander-view").hidden = !commandersMode;
 $("trends-view").hidden = !trendsMode;
 $("tournaments-view").hidden = !tournamentsMode;
 $("prices-view").hidden = !pricesMode;
-if (!landing) $(deckMode ? "mode-deck" : commandersMode ? "mode-commanders" : trendsMode ? "mode-trends"
-  : tournamentsMode ? "mode-tournaments" : pricesMode ? "mode-prices" : "mode-cards")
-  .setAttribute("aria-current", "page");
+if (!landing) {
+  const here = $(deckMode ? "mode-deck" : commandersMode ? "mode-commanders" : trendsMode ? "mode-trends"
+    : tournamentsMode ? "mode-tournaments" : pricesMode ? "mode-prices" : "mode-cards");
+  here.setAttribute("aria-current", "page");
+  intoRow(here.parentElement, here);
+}
 
 let index;
 let results = [];
@@ -2017,6 +2020,11 @@ function showSections(root, box, views, current, pick, attr = "view") {
   for (const e of root.querySelectorAll(`[data-${attr}]`)) e.hidden = e.dataset[attr] !== current;
   for (const e of root.querySelectorAll(`[data-${attr}s]`)) e.hidden = !e.dataset[`${attr}s`].split(" ").includes(current);
   chipRow(box, views, current, pick);
+  intoRow(box, box.querySelector('[aria-pressed="true"]'));
+}
+// Scrolls a phone's sideways row (a page's sections, the site's parts) to show the one picked, when it's off the edge
+function intoRow(row, picked) {
+  if (picked) row.scrollLeft = Math.max(0, picked.offsetLeft - row.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2);
 }
 
 // A page's sections (showSections), the one in the URL (view=) shown and kept there. views:

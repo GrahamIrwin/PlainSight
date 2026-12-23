@@ -252,8 +252,9 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    hidden cards in the top 20, against 31% for "most played with this
    commander"), so that's all the browser computes.
    **Pages are laid out the same way** (`showSections()` in `site/app.js`): what a page is about at
-   the top, then what narrows it (a commander's build and bracket), then one row of buttons for its
-   sections, shown one at a time (`view=` in the address bar), each with a line on what it is and
+   the top, then what narrows it (a commander's build and bracket, as pills), then one row of tabs for its
+   sections (underlined, so what's shown looks different from what narrows it; on a phone the row scrolls
+   sideways, as the site's own parts do under its name), shown one at a time (`view=` in the address bar), each with a line on what it is and
    the details under "How these are worked out" at the bottom (`pageSections()`): Prices, a
    commander's page, Trends (commanders, cards), Tournaments (commanders, pilots, cards) and a
    deck's recommendations (against a list, cards to add and cut, lands, combos, packages, tournament check, similar
@@ -825,6 +826,12 @@ and `node --test` (Node 24). `tests/index.test.mjs` runs known searches ("board 
 on the built `site/index/` and checks they still find their staples, and that the tags Lands reads are
 still there: Scryfall's tags change under us. It's skipped until the index is built; the deploy runs it
 after building it, and a failure warns on the run rather than holding the deploy back.
+
+## Colors
+
+The palette is the `:root` blocks at the top of `site/index.html`'s stylesheet, light and dark (the default). Text on
+any of its papers, and on a pressed button's green, is at least 4.5:1 (WCAG AA): brass that's read rather than
+ornament is `--brass-text`, and green that's read is `--link`, not `--accent`, which is for fills.
 
 ## Files
 
