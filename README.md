@@ -696,8 +696,8 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
 
 ## Updating card data
 
-GitHub Actions rebuilds the index and redeploys twice a day (with **Crawl decks**, below) and every
-Monday. To update right away (e.g. on a set's release day), open **Actions → Build and deploy → Run
+GitHub Actions rebuilds the index and redeploys four times a day (twice in each **Crawl decks** run, below)
+and every Monday. To update right away (e.g. on a set's release day), open **Actions → Build and deploy → Run
 workflow**. Pages deploys a commit only once (deploying it again reports success and changes
 nothing), so each deploy is of a commit of its own: the run's files in a new commit on top of it that
 no branch points to. About one in eight of those fails at once ("deployment_failed", Pages' "try again
@@ -705,8 +705,8 @@ later"), so the deploy tries again with a new commit, up to 3 times. It then wai
 serve it, and fails if it doesn't.
 
 The deck corpus is too big for git, so it lives on the `deck-corpus` release.
-**Actions → Crawl decks** adds to it every day. It's scheduled for 22:17 UTC, but GitHub starts it
-hours late (3 to 12.5 hours so far). It adds the day's prices and deploys them first (live about 15
+**Actions → Crawl decks** adds to it twice a day. It's scheduled for 22:17 and 10:17 UTC, but GitHub starts it
+hours late (3 to 12.5 hours so far); a run that starts while the other is still going waits for it. Each adds the day's prices and deploys them first (live about 15
 minutes after it starts), then crawls the day's tournament results, then both sites at once for 4.8
 hours (`--site both`: each at its own pace, so each gets the whole time), then redeploys so Trends
 stays current. To grow it faster, crawl locally:
@@ -774,8 +774,8 @@ and euros (Cardmarket). The Prices tab and card details read it (see **Prices** 
 - **Crawl decks** adds the day's prices from Scryfall's `default_cards` every day
   (`build_prices.py snapshot`), dated by when Scryfall made the file, and deploys them before it
   crawls decks. Scryfall makes it twice a day (about 09:05 and 21:05 UTC in summer, 10:05 and 22:05
-  in winter); the crawl runs before the morning one, so each run adds the day before. It also runs
-  at 10:17 UTC for the prices alone: a day can only be taken until the next morning's file, and once
+  in winter); the crawl runs before the morning one, so each run adds the day before. The
+  second run, at 10:17 UTC, takes them too: a day can only be taken until the next morning's file, and once
   the crawl started 31 hours after the one before and missed a day (2026-11-30).
 - `python scripts/build_prices.py backfill` adds every older day it can find: the Wayback Machine's copies of
   Scryfall's bulk files (a day each, 2023 on; older ones are cut off or have no prices), of
@@ -904,7 +904,7 @@ both themes; the card beside it carries the artist's credit.
 - `.github/workflows/deploy.yml`: rebuild and GitHub Pages deploy (on a push, from the crawl, weekly). A
   deploy from the crawl then tells MTGSpecBuy the day's prices are live (its daily check starts on that),
   with the token in the `SPECBUY_DISPATCH` secret; without it, that step is skipped
-- `.github/workflows/crawl.yml`: daily price snapshot and a deploy, then the deck crawl and tournament results, then a deploy; a second run at 10:17 UTC takes the price snapshot alone
+- `.github/workflows/crawl.yml`: twice a day, the price snapshot and a deploy, then tournament results and the deck crawl, then a deploy
 - `.github/workflows/changelog.yml` and `.github/changelog.py`: post each push's code changes (to `site/`,
   `scripts/` or `worker/`, by commit title) to the PlainSight Discord channel, through the webhook in the
   `DISCORD_CHANGELOG` secret
