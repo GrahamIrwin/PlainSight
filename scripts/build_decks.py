@@ -826,6 +826,9 @@ def crawl(per_commander, only=None, hours=None, top=None, upload=False, state_pa
 #              commanders: every commander with a file: [file name, deck count]. Also windows (days) and
 #              since: the date each window starts (null: not known yet). Nearly every page reads it, so
 #              it's kept small.
+#   leaders.json  the names of the cards that lead a commander with a file: {cards: their numbers, as gaps,
+#              names}, so a commander's page can read its address, and show, without index/names.json (every
+#              card's name). Left out: a card whose link (link_name) a more played card has, as links go to that one
 #   signatures.json  {file name: the SIGNATURE cards its decks play far more often than other decks do},
 #              only for a pasted deck: to find decks with other commanders, and for commanders without
 #              enough decks.
@@ -971,6 +974,21 @@ def played_combos(decks, here, leaders, by_rarest):
 
 def gaps(numbers):
     return [b - a for a, b in zip([0] + numbers, numbers)]
+
+
+def link_name(name):
+    """A card's name as links write it: slugOf in site/deck.js ("Kinnan, Bonder Prodigy" -> kinnan-bonder-prodigy)."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFD", name.split(" // ")[0]) if not unicodedata.category(ch).startswith("M"))
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower().replace("æ", "ae")).strip("-")
+
+
+def leader_names(keys, names):
+    """leaders.json, for the commanders with these file names (names: every card's, by number)."""
+    first = {}
+    for i, name in enumerate(names):
+        first.setdefault(link_name(name), i)
+    leaders = [c for c in sorted({int(c) for key in keys for c in key.split("-")}) if first[link_name(names[c])] == c]
+    return {"cards": gaps(leaders), "names": [names[c] for c in leaders]}
 
 
 def themes(here, n, usual, card_tags, count=THEMES):
@@ -1641,6 +1659,7 @@ def build(corpus, cards, tags=None, out_dir=OUT_DIR, prices=None, today=None, re
     write_json(os.path.join(out_dir, "index.json"),
                {"decks": total, "commanders": commanders, "windows": WINDOWS, "since": since,
                 "staples": sorted(c for c, k in everywhere.items() if k >= STAPLE * total)})
+    write_json(os.path.join(out_dir, "leaders.json"), leader_names([key for key, _ in commanders], [c["name"] for c in cards]))
     write_json(os.path.join(out_dir, "signatures.json"), signatures)
     trends.sort(key=lambda c: (-c[1][0], c[0]))
     names = sorted({t for c in trends for t in c[4]})
