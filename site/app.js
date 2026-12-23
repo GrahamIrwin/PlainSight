@@ -9,6 +9,7 @@ import {
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
   pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugTable, cardFromParam, keyParam, keyFromParam,
+  bracketCheck, givenBrackets, BRACKET_NAMES, FAST_MANA_CHANGERS, BRACKET_LIMITS,
 } from "./deck.js";
 
 const PAGE_SIZE = 30;
@@ -1567,6 +1568,10 @@ async function findSimilar(key) {
   showRows($("near-combos"), $("more-near-combos"), near.map(c => comboRow({ core: c.cards, options: [{ card: null, decks: c.decks, combo: c }] },
     decksSay, away(c)[0])));
 
+  // Its bracket: what its cards allow, and what the decks most like it call themselves
+  showBracket({ cards: [...inDeck], shard, own: key === ownKey, lead, names, pool,
+    alike: pool === "public" ? similar.slice(0, neighbors).map(r => r.deck) : null });
+
   // Packages this commander's decks play, how much of each your deck has: found the first time they show
   // (that takes a moment for a commander with many decks), drawn at the size they're shown at
   let packages = null, combos = null, packageLists = null;
@@ -1723,7 +1728,7 @@ async function findSimilar(key) {
   $("deck-results").hidden = false;
   deckSections = pageSections($("deck-results"), $("deck-views"), [["against", fromDeck?.average ? "Against the average deck"
     : "Against their list"], ["adds", "Cards to add"],
-    ["cuts", "Cards to cut"], ["lands", "Lands"], ["combos", "Combos"], ["packages", "Packages & combos"], ["tournament", "Tournament check"], ["similar", "Similar decks"],
+    ["cuts", "Cards to cut"], ["lands", "Lands"], ["bracket", "Bracket"], ["combos", "Combos"], ["packages", "Packages & combos"], ["tournament", "Tournament check"], ["similar", "Similar decks"],
     ["worth", "What it's worth"]], $("deck-how"), {
     against: "Their list against yours: what's in theirs and not yours, and in yours and not theirs, each ranked by how "
       + "the commander's tournament decks with it did against those without.",
@@ -1735,6 +1740,13 @@ async function findSimilar(key) {
     lands: landsHow(),
     combos: "Combos from Commander Spellbook that this commander's decks play: in your deck, or one card away (a card "
       + "in your colors).",
+    bracket: "The Commander Brackets as Wizards' update of December 14, 2026 has them. By its cards: Game Changers (Scryfall's "
+      + `list) none in brackets 1 and 2, up to ${BRACKET_LIMITS.clash} in 3 with none of them fast mana (${FAST_MANA_CHANGERS.join(", ")}), up to `
+      + `${BRACKET_LIMITS.highPower} in 4 with ${BRACKET_LIMITS.highPowerFastMana} of them fast mana; two-card combos (Commander Spellbook's, of two cards needing nothing else, among those `
+      + "this commander's decks play) and more than one extra turn from bracket 4; mass land denial only in 5 (Scryfall "
+      + "Tagger's tags for the last two, and for tutors, which no bracket limits). What a bracket also asks of a deck's intent (how "
+      + "many turns before it wins, bracket 1's theme) can't be read from its list. Decks like yours: the brackets the builders of "
+      + "the decks most like it gave them on Moxfield and Archidekt, most of them before the update.",
     tournament: "How the commander's cEDH tournament decks with each card did against those without it.",
     similar: "The decks behind these picks, and commanders whose decks play the most of your cards.",
     worth: "Each card at its cheapest printing, now and 30 days and a year ago (over the cards priced then).",
@@ -1745,6 +1757,98 @@ async function findSimilar(key) {
   }, fromDeck ? "against" : "adds", v => v === "packages" && drawPackages());
 }
 let deckShown = null; // the deck shown last, so what's loaded late for one shown before is dropped
+
+// === Bracket: which of the Commander Brackets a deck's cards allow (bracketCheck), rule by rule, and the
+// brackets the decks most like it were given (alike: those decks, null when they're tournament lists) ===
+let bracketTags = null; // Tagger's mass land denial, extra turn and tutor cards (index/t/), fetched once
+const BRACKET_TAGS = ["tag:mass-land-denial", "tag:extra-turn", "tag:tutor"];
+const getBracketTags = () => (bracketTags ??= Promise.all(BRACKET_TAGS.map(t => index.termIndex.has(t)
+  ? getJson(`index/t/${index.termIndex.get(t)}.json`).then(gaps => new Set(decodePosting(gaps))) : new Set()))
+  .catch(err => { bracketTags = null; throw err; }));
+const bracketName = b => (b <= 2 ? "Bracket 1 or 2" : `Bracket ${b}`);
+const bracketNote = b => (b <= 2 ? `${BRACKET_NAMES[1]} or ${BRACKET_NAMES[2]}, by what the deck is for` : BRACKET_NAMES[b]);
+// The names builders picked from before the update of 2026-12-14
+const OLD_BRACKETS = ["", "Exhibition", "Core", "Upgraded", "Optimized", "cEDH"];
+const MIN_GIVEN = 10; // decks like yours giving a bracket: fewer are too few to go on
+let bracketShown = null;
+async function showBracket({ cards, shard, own, lead, names, alike }) {
+  const shown = bracketShown = {};
+  const panel = $("deck-bracket-panel");
+  let tags;
+  try {
+    tags = await getBracketTags();
+  } catch {
+    panel.hidden = false;
+    $("bracket-lede").textContent = "Couldn't load what the bracket check needs. Please try again.";
+    return;
+  }
+  if (bracketShown !== shown) return;
+  const [landDenial, extraTurns, tutors] = tags;
+  const gameChangers = new Set(index.game_changers ?? []);
+  const fastMana = new Set(FAST_MANA_CHANGERS.map(n => names.indexOf(n)).filter(c => c >= 0));
+  const { least, rules } = bracketCheck(cards, { gameChangers, fastMana, landDenial, extraTurns, tutors, combos: shard.combos });
+  const rule = key => rules.find(r => r.key === key);
+  const gc = rule("gameChangers"), combos = rule("combos"), mld = rule("landDenial"), turns = rule("extraTurns"), tut = rule("tutors");
+  const n = (k, one, many = `${one}s`) => `${k.toLocaleString()} ${k === 1 ? one : many}`;
+  const fastText = gc.fast.length ? `${gc.fast.length} of them fast mana` : "none of them fast mana";
+  $("bracket-lede").textContent = "Which of the Commander Brackets (as Wizards' update of December 14, 2026 has them) your deck's "
+    + "cards allow, rule by rule. A bracket also asks about intent, like how many turns your deck takes to win, which a list "
+    + "can't show: talk it over with your table.";
+
+  // The verdict, its Game Changers, and what decks like it call themselves
+  const given = alike && givenBrackets(alike);
+  const mostGiven = given?.given >= MIN_GIVEN ? given.counts.reduce((best, c) => (c[1] > best[1] ? c : best)) : null;
+  $("bracket-stats").replaceChildren(
+    statTile("Its cards allow", bracketName(least), bracketNote(least)),
+    statTile("Game Changers", String(gc.cards.length), gc.cards.length ? fastText : "none in the deck"),
+    ...(mostGiven ? [statTile("Decks like yours say", `Bracket ${mostGiven[0]}`,
+      `${mostGiven[1].toLocaleString()} of the ${given.given.toLocaleString()} that give one (of the ${alike.length.toLocaleString()} most alike)`)] : []));
+
+  // A row per rule: what decides it, and its cards
+  const cardsRow = list => (list.length ? [el("div", { className: "combo-cards" }, ...list.map(c => miniCard(c)))] : []);
+  const row = (title, verdict, over, text, extra = []) => el("li", {},
+    el("h3", {}, title, el("small", { className: over ? "over" : "", textContent: verdict })), el("p", { textContent: text }), ...extra);
+  const allows = b => (b <= 2 ? "any bracket" : b === 5 ? "bracket 5 only" : `bracket ${b} and up`);
+  const { clash, highPower, highPowerFastMana } = BRACKET_LIMITS;
+  const gcText = !gc.cards.length ? "None in your deck, so this allows any bracket."
+    : gc.least === 3 ? `${n(gc.cards.length, "Game Changer")}, ${fastText}: bracket 3 allows up to ${clash}, none of them fast mana.`
+    : gc.least === 4 ? `${n(gc.cards.length, "Game Changer")}, ${fastText}: bracket 3 allows ${clash} with none fast mana, and 4 allows up to ${highPower}, ${highPowerFastMana} of them fast mana.`
+    : `${n(gc.cards.length, "Game Changer")}, ${fastText}: more than bracket 4 allows (${highPower}, ${highPowerFastMana} of them fast mana), so only 5.`;
+  const ofCombos = `of the ${n(shard.combos.length, "Commander Spellbook combo")} ${own ? lead : `${lead} (the closest commander's)`} decks play most`;
+  $("bracket-rules").replaceChildren(
+    row("Game Changers", allows(gc.least), gc.least > 3, gcText, cardsRow(gc.cards)),
+    row("Two-card combos", allows(combos.least), combos.least > 3, combos.combos.length
+      ? `${n(combos.combos.length, "two-card combo")} in your deck, ${ofCombos}: brackets 1 to 3 don't allow them when you mean to win with them. A combo that needs an opponent's cards doesn't count.`
+      : `None in your deck, ${ofCombos}. Combos fewer of these decks play aren't checked.`,
+    combos.combos.length ? [el("div", { className: "combo-cards" }, ...combos.combos.map(c => el("span", { className: "pair-row" }, ...joined(c.cards.map(x => miniCard(x))))))] : []),
+    row("Mass land denial", allows(mld.least), mld.least > 3, mld.cards.length
+      ? `${n(mld.cards.length, "card")} that Scryfall Tagger marks as mass land denial, which only bracket 5 allows.`
+      : "None in your deck (by Scryfall Tagger's mass land denial tag).", cardsRow(mld.cards)),
+    row("Extra turns", allows(turns.least), turns.least > 3, !turns.cards.length ? "None in your deck (by Scryfall Tagger's extra turn tag)."
+      : turns.cards.length === 1 ? "1 card that takes an extra turn: any bracket, as long as you don't mean to take more than one."
+      : `${n(turns.cards.length, "card")} that take extra turns: brackets 1 to 3 ask that you don't mean to take more than one, so 4 unless you don't.`,
+    cardsRow(turns.cards)),
+    row("Tutors", "no limit", false, tut.cards.length ? `${n(tut.cards.length, "tutor")} (Scryfall Tagger's tutor tag): no bracket limits them, but a table will want to know.`
+      : "None in your deck (by Scryfall Tagger's tutor tag). No bracket limits them.",
+    tut.cards.length ? [el("div", { className: "term-items" }, ...tut.cards.map(c => cardButton(c, names)))] : []));
+
+  // The brackets decks like it were given
+  $("bracket-given-box").hidden = !alike;
+  if (alike) {
+    $("bracket-given-lede").textContent = given.given && given.given < MIN_GIVEN
+      ? `Only ${n(given.given, "deck")} of the ${alike.length.toLocaleString()} most like yours ${given.given === 1 ? "was" : "were"} given a bracket by ${given.given === 1 ? "its builder" : "their builders"}: too few to go on.`
+      : given.given
+      ? `The brackets their builders gave ${given.given.toLocaleString()} of the ${alike.length.toLocaleString()} decks most like yours (the rest gave none). `
+        + "Most chose before the update, under the old names; the old 4 (Optimized) is now 4 or 5, and the old 5 (cEDH) is 5."
+      : `None of the ${alike.length.toLocaleString()} decks most like yours was given a bracket by its builder.`;
+    $("bracket-given").replaceChildren(...(given.given >= MIN_GIVEN ? given.counts.map(([b, k]) => el("li", {},
+      el("span", { textContent: `${b} ${OLD_BRACKETS[b]}` }),
+      el("span", { className: "bar" }, el("span", { style: `width:${(k / given.given) * 100}%` })),
+      el("small", { textContent: `${percent(k / given.given)} (${n(k, "deck")})` }))) : []));
+  }
+  panel.hidden = false;
+  deckSections(); // its button, if the page's sections were drawn before this was ready
+}
 
 // What landAdvice needs to know of a card: whether its front is a land or it has one on its back, its
 // mana value, and whether Scryfall Tagger has it as ramp, a ritual or card draw (index/t/ LAND_TAGS, fetched once)
