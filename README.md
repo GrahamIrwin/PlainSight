@@ -832,7 +832,9 @@ after building it, and a failure warns on the run rather than holding the deploy
 - `site/deck.js`: decklist parsing, similar decks, recommendations, builds, trends and tournament results
 - `worker/deck-link.js`: Cloudflare Worker that turns a deck link into a decklist
 - `site/currency.js`: currency detection, exchange rate and price formatting
-- `.github/workflows/deploy.yml`: rebuild and GitHub Pages deploy (on a push, from the crawl, weekly)
+- `.github/workflows/deploy.yml`: rebuild and GitHub Pages deploy (on a push, from the crawl, weekly). A
+  deploy from the crawl then tells MTGSpecBuy the day's prices are live (its daily check starts on that),
+  with the token in the `SPECBUY_DISPATCH` secret; without it, that step is skipped
 - `.github/workflows/crawl.yml`: daily price snapshot and a deploy, then the deck crawl and tournament results, then a deploy; a second run at 10:17 UTC takes the price snapshot alone
 - `.github/workflows/changelog.yml` and `.github/changelog.py`: post each push's code changes (to `site/`,
   `scripts/` or `worker/`, by commit title) to the PlainSight Discord channel, through the webhook in the
