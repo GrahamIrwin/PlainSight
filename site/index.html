@@ -237,6 +237,8 @@
     .money { position: relative; }
     .money::before { content: attr(data-symbol); position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); }
     .money input { width: 110px; padding-left: 22px; }
+    .scope-row.budget { justify-content: flex-start; margin: 10px 0; }
+    .scope-row.budget .money { display: block; }
     select { appearance: none; padding-right: 32px !important; cursor: pointer;
       background-image: linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%);
       background-position: right 16px center, right 11px center; background-size: 5px 5px; background-repeat: no-repeat; }
@@ -1186,6 +1188,12 @@
           <details class="panel" open>
             <summary><h2 class="deck-heading">Cards to add</h2></summary>
             <p class="muted deck-lede" id="adds-lede"></p>
+            <div class="scope-row budget" role="group" aria-labelledby="add-budget-label">
+              <label class="label" id="add-budget-label" for="add-budget">Budget</label>
+              <span class="money field" id="add-budget-money" data-symbol="$"><input type="number" id="add-budget" min="0" step="any" inputmode="decimal" placeholder="any"></span>
+              <div class="chips type-filter" id="add-budget-for" role="group" aria-label="The budget is for"></div>
+            </div>
+            <p class="muted deck-lede" id="add-budget-note" role="status" hidden></p>
             <div class="chips type-filter" id="add-types" role="group" aria-label="Card type"></div>
             <div class="gallery" id="adds"></div>
             <div class="more-wrap"><button id="more-adds" class="btn-quiet" type="button" hidden>Show more</button></div>

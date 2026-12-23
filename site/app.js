@@ -5,7 +5,7 @@ import {
 import { CURRENCIES, detectCurrency, usdRate, moneyFormatter } from "./currency.js";
 import {
   nameLookup, parseDecklist, decodeShard, similarDecks, foldCopies, recommend, closestCommanders,
-  DECK_WORK, packShard, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, comboDecks, groupCombos, comboPrimer,
+  spendOn, pairCuts, MAX_SWAPS, DECK_WORK, packShard, playCounts, distinctive, averageDeck, playedDifferently, buildName, buildTags, comboDecks, groupCombos, comboPrimer,
   decodeTrends, withCards, filterCommanders, trendingCommanders, trendingCards, commandersPlaying, risingCards, trendingCombos,
   cardResults, packageResults, MIN_RESULT_DECKS, finishesWith, playedMoreWith, winsMoreWith, synergyGraph, packageMap, packageGraph, playRateByMonth, resultsByMonth, winTies,
   pairCounts, tournamentCommanders, landAdvice, medianLands, LAND_TAGS, slugOf, slugFinder, cardFromParam, keyParam, keyFromParam,
@@ -1424,6 +1424,8 @@ async function showAgainst(target, mine, ownKey) {
 // A commander's tournament decks (results/lists/), or only those that made the top cut, as a shard
 // to match a deck with: each named for its record, its number in the lists file as its id
 let deckPool = params.get("decks") ?? "public"; // public, tournament or topcut
+// The budget for cards to add: in the visitor's currency (null: none), for all of them together or for each
+let budget = { amount: Number(params.get("budget")) || null, all: params.get("spend") === "all" };
 // A commander's tournament results (decks/results/<key>.json), fetched once however many sections read them
 const resultFiles = new Map();
 const resultsFile = key => {
@@ -1590,10 +1592,46 @@ async function findSimilar(key) {
   // Cards to add, within the deck's color identity, filterable by type
   const { identity } = index.columns;
   const colors = (commanders.length ? commanders : [...parsed.cards]).reduce((m, c) => m | identity[c], 0);
-  const picks = adds.filter(a => (identity[a.card] & ~colors) === 0).slice(0, MAX_ADDS)
-    .map(a => ({ card: a.card, type: typeOf(a.card), detail: `in ${a.decks} of ${neighbors} decks`, bar: a.decks / neighbors, ...tournamentNote(a.card) }));
+  const offered = adds.filter(a => (identity[a.card] & ~colors) === 0);
+  const tileOf = a => ({ card: a.card, type: typeOf(a.card), detail: `in ${a.decks} of ${neighbors} decks`, bar: a.decks / neighbors, ...tournamentNote(a.card) });
+  const picks = offered.slice(0, MAX_ADDS).map(tileOf);
   $("adds-lede").textContent = `What the ${neighbors} ${poolDecks} most like yours play that yours doesn't, favoring cards they play more than most ${lead} ${poolDecks} do.`;
-  await showAdds(picks);
+  // Within a budget (budget= in the visitor's currency, spend=all: for all of them together, else for each),
+  // each with a card of yours to take out for it, when the decks compared with are your commander's
+  const priceOf = card => index.columns.price[card];
+  const drawAdds = () => {
+    const { amount, all } = budget;
+    setParams({ budget: amount, spend: amount !== null && all ? "all" : null });
+    chipRow($("add-budget-for"), [[false, "Each card"], [true, "All together"]], all, v => { budget = { amount, all: v }; drawAdds(); });
+    $("add-budget-note").hidden = amount === null;
+    if (amount === null) return showAdds(picks);
+    const cents = amount / (money.rate ?? 1) * 100;
+    const chosen = all ? new Set(spendOn(offered.slice(0, MAX_ADDS), priceOf, cents).map(a => a.card))
+      : new Set(offered.filter(a => priceOf(a.card) >= 0 && priceOf(a.card) <= cents).map(a => a.card));
+    const within = offered.filter(a => chosen.has(a.card)).slice(0, MAX_ADDS).map(tileOf);
+    const swaps = key === ownKey ? pairCuts(matched, similar.slice(0, neighbors).map(r => r.deck), within.map(p => p.card), cuts, typeOf) : new Map();
+    const most = money.formatUsd(cents / 100), sum = money.formatUsd(within.reduce((s, p) => s + priceOf(p.card), 0) / 100);
+    const cardsText = `${within.length.toLocaleString()} ${within.length === 1 ? "card" : "cards"}`;
+    $("add-budget-note").textContent = (!within.length ? `None of the cards to add costs ${most} or less.`
+      : all ? `${cardsText} for ${sum} in all: the ones that do the most for ${most}, up to ${MAX_SWAPS}.`
+        : `${cardsText} at ${most} or less each.`)
+      + (within.length ? ` By each card's cheapest printing.${swaps.size ? " “Instead of” is the card of yours that the similar decks playing it leave out the most." : ""}` : "");
+    return showAdds(within.map(p => {
+      const swap = swaps.get(p.card);
+      const without = swap && (swap.of === 1 ? "the one deck with this card doesn't play"
+        : swap.without === swap.of ? `none of the ${decksText(swap.of)} with this card play` : `${swap.without} of the ${decksText(swap.of)} with this card don't play`);
+      const instead = swap && `Instead of ${frontName(names[swap.card])}, which ${without}`;
+      return { ...p, note: [instead, p.note].filter(Boolean).join(" · ") || undefined };
+    }));
+  };
+  $("add-budget-money").dataset.symbol = money.symbol;
+  $("add-budget").value = budget.amount ?? "";
+  $("add-budget").oninput = () => {
+    const typed = $("add-budget").value.trim();
+    budget = { ...budget, amount: typed !== "" && Number(typed) >= 0 ? Number(typed) : null };
+    drawAdds();
+  };
+  await drawAdds();
 
   // Combos: Commander Spellbook's that this commander's decks play, in your deck or one card from it
   // (a card in your colors, not another commander)

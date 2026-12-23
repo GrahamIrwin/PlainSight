@@ -248,6 +248,70 @@ export function recommend(shard, similar, deckCards, { neighbors = NEIGHBORS, di
   return { adds, cuts, neighbors: top.length };
 }
 
+// === Upgrading on a budget ===
+// The cards to add (recommend's adds) worth the most together for the money: at most `most` of them, their
+// prices (priceOf(card), negative: none known) adding up to at most total. "Worth" is recommend's score, so the
+// best set isn't just the cheapest cards, nor the first few that fit. Best first
+export const MAX_SWAPS = 15;
+export function spendOn(adds, priceOf, total, most = MAX_SWAPS) {
+  const STEPS = 1000; // the money, in steps: prices round up to one, so the sum never goes over
+  const cards = adds.filter(a => a.score > 0 && priceOf(a.card) >= 0 && priceOf(a.card) <= total);
+  const cost = cards.map(a => (total ? Math.ceil(priceOf(a.card) / total * STEPS - 1e-9) : 0));
+  const width = STEPS + 1;
+  // best[k * width + s]: the most worth of k cards costing s steps or less; took: whether card i is one of them
+  const best = new Float64Array((most + 1) * width), took = cards.map(() => new Uint8Array((most + 1) * width));
+  cards.forEach((a, i) => {
+    for (let k = most; k > 0; k--) for (let s = STEPS; s >= cost[i]; s--) {
+      const worth = best[(k - 1) * width + s - cost[i]] + a.score;
+      if (worth > best[k * width + s]) {
+        best[k * width + s] = worth;
+        took[i][k * width + s] = 1;
+      }
+    }
+  });
+  const picked = new Set();
+  for (let i = cards.length - 1, k = most, s = STEPS; i >= 0 && k > 0; i--) {
+    if (!took[i][k * width + s]) continue;
+    picked.add(cards[i]);
+    k--;
+    s -= cost[i];
+  }
+  // What rounding up left over
+  let rest = total - [...picked].reduce((sum, a) => sum + priceOf(a.card), 0);
+  for (const a of cards) {
+    if (picked.size >= most || picked.has(a) || priceOf(a.card) > rest) continue;
+    picked.add(a);
+    rest -= priceOf(a.card);
+  }
+  return cards.filter(a => picked.has(a));
+}
+
+// For each card to add, one of your cards (cuts: recommend's) to take out for it: the one
+// the most of the similar decks playing the add leave out, at least half of them; of those left out as often, one of
+// the same type (kindOf(card)) first, then the one the fewest of all the commander's decks play. A land only makes room for a land, and each of your
+// cards for one add. Returns Map add -> {card, without, of}: "without" of the "of" decks with the add don't play it
+export function pairCuts(shard, decks, adds, cuts, kindOf) {
+  const sets = decks.map(d => new Set(d.cards));
+  const plays = card => shard.plays[shard.position.get(card)] ?? 0;
+  const left = new Set(cuts.map(c => c.card).sort((a, b) => plays(a) - plays(b)));
+  const pairs = new Map();
+  for (const add of adds) {
+    const having = sets.filter(s => s.has(shard.position.get(add)));
+    let best = null;
+    for (const card of left) {
+      if ((kindOf(card) === "Land") !== (kindOf(add) === "Land")) continue;
+      const p = shard.position.get(card);
+      const without = having.reduce((k, s) => k + !s.has(p), 0), same = kindOf(card) === kindOf(add);
+      if (without * 2 < having.length || !without) continue;
+      if (!best || without > best.without || (without === best.without && same && !best.same)) best = { card, without, same };
+    }
+    if (!best) continue;
+    left.delete(best.card);
+    pairs.set(add, { card: best.card, without: best.without, of: having.length });
+  }
+  return pairs;
+}
+
 // === Builds: a commander's decks, grouped by the cards they share ===
 // Spherical k-means over the decks' cards, each weighted by how rare it is among them (IDF),
 // starting from a build per DECKS_PER_BUILD decks (up to MAX_BUILDS): one with under MIN_BUILD of
