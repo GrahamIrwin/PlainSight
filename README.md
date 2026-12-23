@@ -128,9 +128,14 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
    - `build_decks.py crawl` downloads decks through Archidekt's API (one request a
      second) into the deck corpus (see [The deck corpus](#the-deck-corpus)): each deck's
      commanders and cards. It takes the recently updated decks first, then takes turns
-     through every card that can lead a deck (a new set's too, before EDHREC ranks them): every day
-     each one with fewer than 50 decks, oldest printing first (new commanders' decks keep coming, and
-     a search that finds nothing new is quick), then the rest, least recently crawled first.
+     through every card that can lead a deck (a new set's too, before EDHREC ranks them): each one with
+     fewer than 50 decks, oldest printing first, every day while its card is under 120 days old, weekly
+     until it's two years old and monthly after that (new commanders' decks keep coming, and an old card
+     with few decks seldom gets a new one: on 2026-12-22, 555 of the daily crawl's 638 searches of
+     Archidekt found nothing), then the rest, least recently crawled first. Searches go out at most one
+     every 6 seconds on Archidekt and 3 on Moxfield, as well as a second apart: both answer 429 (wait a
+     minute, on Archidekt) to a run of searches far sooner than to decks, 82 times that day on Archidekt,
+     which cost the crawl more than half its time there.
      `--site moxfield` does the same on Moxfield, whose search finds a commander
      by its own card id (looked up by name) and stops at 10,000 decks, and whose
      decks list printings (turned into oracle ids with Scryfall's
@@ -701,14 +706,16 @@ serve it, and fails if it doesn't.
 The deck corpus is too big for git, so it lives on the `deck-corpus` release.
 **Actions → Crawl decks** adds to it every day. It's scheduled for 22:17 UTC, but GitHub starts it
 hours late (3 to 12.5 hours so far). It adds the day's prices and deploys them first (live about 15
-minutes after it starts), then crawls the day's tournament results and about two and a half hours
-on each site, then redeploys so Trends stays current. To grow it faster, crawl locally:
+minutes after it starts), then crawls the day's tournament results, then both sites at once for 4.8
+hours (`--site both`: each at its own pace, so each gets the whole time), then redeploys so Trends
+stays current. To grow it faster, crawl locally:
 
 ```
 gh release download deck-corpus --dir data --pattern 'decks-[0-9]*' --pattern decks-cards.json --pattern crawl_state.json --pattern results.jsonl.gz
 python scripts/build_decks.py crawl --hours 24      # stop with Ctrl+C and resume any time
 python scripts/build_index.py                       # Moxfield needs default_cards.jsonl.gz first
 python scripts/build_decks.py crawl --site moxfield --hours 24
+python scripts/build_decks.py crawl --site both --hours 24      # or the two at once
 ```
 
 When a crawl stops (Ctrl+C, or its hours run out) it uploads the corpus, crawl
@@ -721,7 +728,7 @@ ran: replacing the release's files outright would lose what arrived meanwhile.
 
 To fill in commanders the corpus barely has, top up the most played ones (by
 EDHREC rank) to a number of decks each, several at a time. Run one crawl at a
-time: they share `decks-new.jsonl.gz`, and Archidekt answers 429 (everything pauses)
+time (`--site both` is one): they share `decks-new.jsonl.gz` and the crawl state, and Archidekt answers 429 (everything pauses)
 past about 3 requests a second. Moxfield sometimes lets 8 a second through, but often
 answers 429 at that rate too, so 2 or 3 gets more decks over a long run. For a long local
 crawl, pause the daily one so they don't crawl (and fetch tournaments) side by side:
