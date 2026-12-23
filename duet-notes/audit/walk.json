@@ -1,0 +1,680 @@
+[
+ {
+  "name": "landing",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": [
+   "button ☀ Light",
+   "a I.Find cards\n          Describ",
+   "a II.Deck recommendations\n      ",
+   "a III.Commanders\n          Every",
+   "a IV.Trends\n          What decks",
+   "a V.Prices\n          Every print",
+   "a VI.Tournaments\n          cEDH ",
+   "button ↑ To top"
+  ]
+ },
+ {
+  "name": "search",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "examples": [
+     ".searchbar > .btn-primary[type=\"submit\"]"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "commander",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 9,
+    "examples": [
+     "#builds > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "#builds > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#brackets > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "commanders",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "trends",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "#trend-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "#trend-views > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "prices",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 8,
+    "examples": [
+     "#price-views > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "#price-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "#price-finishes > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "tournaments",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 19,
+    "examples": [
+     "#tour-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "button[title=\"\"][type=\"button\"]:nth-child(2) > small",
+     "#tour-views > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "pilot",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "card",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": [
+   "a Skip to results",
+   "select Currency for prices",
+   "button ☀ Light",
+   "a PlainSight",
+   "a Find cards",
+   "a Deck recommendations",
+   "a Commanders",
+   "a Trends"
+  ]
+ },
+ {
+  "name": "deck",
+  "device": "desktop",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 6,
+    "examples": [
+     ".deck-actions > .btn-primary[type=\"submit\"]",
+     "span[aria-label=\"Compare with\"] > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "span[aria-label=\"Compare with\"] > button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": [
+   "button Public decks3,644",
+   "button Tournament decks925",
+   "button Top cut232",
+   "button Cards to add",
+   "button Cards to cut",
+   "button Lands",
+   "button Combos",
+   "button Packages & combos"
+  ]
+ },
+ {
+  "name": "landing",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 6,
+    "examples": [
+     ".land-tile[href=\"?search\"] > h2 > .numeral",
+     ".land-tile[href=\"?deck\"] > h2 > .numeral",
+     ".land-tile[href=\"?commanders\"] > h2 > .numeral"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "search",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "commander",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 4,
+    "examples": [
+     "#builds > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#brackets > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#signature-types > button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "commanders",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "trends",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "prices",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "#price-rising-types > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#price-falling-types > button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "tournaments",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 17,
+    "examples": [
+     "button[title=\"\"][type=\"button\"]:nth-child(2) > small",
+     "#tour-rows > tr:nth-child(10) > .rank",
+     "#tour-rows > tr:nth-child(11) > .rank"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "pilot",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "card",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "examples": [
+     "button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "deck",
+  "device": "desktop",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "span[aria-label=\"Compare with\"] > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#add-types > button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "landing",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "search",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "examples": [
+     ".searchbar > .btn-primary[type=\"submit\"]"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "commander",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 9,
+    "examples": [
+     "#builds > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "#builds > button[title=\"\"][type=\"button\"]:nth-child(1) > small",
+     "#brackets > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "commanders",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "trends",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "#trend-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "#trend-views > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "prices",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 8,
+    "examples": [
+     "#price-views > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "#price-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "#price-finishes > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "tournaments",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 3,
+    "examples": [
+     "#tour-windows > button[title=\"\"][type=\"button\"]:nth-child(2)",
+     "button[title=\"\"][type=\"button\"]:nth-child(2) > small",
+     "#tour-views > button[title=\"\"][type=\"button\"]:nth-child(1)"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "pilot",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "card",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 2,
+    "examples": [
+     "button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "deck",
+  "device": "phone",
+  "theme": "dark",
+  "errors": [],
+  "overflow": [],
+  "a11y": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 6,
+    "examples": [
+     ".deck-actions > .btn-primary[type=\"submit\"]",
+     "span[aria-label=\"Compare with\"] > button[title=\"\"][type=\"button\"]:nth-child(1)",
+     "span[aria-label=\"Compare with\"] > button[title=\"\"][type=\"button\"]:nth-child(1) > small"
+    ]
+   }
+  ],
+  "tabs": []
+ },
+ {
+  "name": "landing",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "search",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "commander",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "commanders",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "trends",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "prices",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "tournaments",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "pilot",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "card",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ },
+ {
+  "name": "deck",
+  "device": "phone",
+  "theme": "light",
+  "errors": [],
+  "overflow": [],
+  "a11y": [],
+  "tabs": []
+ }
+]
