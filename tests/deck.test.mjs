@@ -676,3 +676,28 @@ test("links name cards, which stay put, and still read the numbers of older link
   assert.equal(keyFromParam("1-6", slugs), "1-6");
   assert.equal(keyFromParam("krenko-mob-boss_nobody", slugs), null);
 });
+
+test("bracketCheck: the lowest bracket a deck's cards allow, rule by rule", async () => {
+  const { bracketCheck, givenBrackets } = await import("../site/deck.js");
+  const none = new Set();
+  const facts = { gameChangers: new Set([10, 11, 12, 13, 14, 15, 16, 17]), fastMana: new Set([15, 16, 17, 18]), landDenial: none,
+    extraTurns: new Set([30, 31]), tutors: new Set([40]), combos: [{ cards: [1, 2], needs: [] }, { cards: [1, 3], needs: ["Mana Dork"] },
+      { cards: [1, 2, 4], needs: [] }] };
+  const check = cards => bracketCheck(cards, facts);
+  const rule = (r, key) => r.rules.find(x => x.key === key);
+  assert.equal(check([1, 5, 40]).least, 2); // nothing limited: 1 or 2
+  assert.deepEqual(rule(check([1, 5, 40]), "tutors").cards, [40]);
+  assert.equal(check([10, 11, 12]).least, 3); // 3 Game Changers, none fast mana
+  assert.equal(check([10, 11, 15]).least, 4); // one of them fast mana
+  assert.equal(check([10, 11, 12, 13]).least, 4); // 4 of them
+  assert.equal(check([10, 11, 12, 15, 16, 17]).least, 4); // 6, 3 fast mana
+  assert.equal(check([10, 11, 12, 13, 14, 15, 16]).least, 5); // 7
+  assert.deepEqual(rule(check([10, 15, 16, 17, 18]), "gameChangers").fast, [15, 16, 17]); // 18 is fast mana but no Game Changer here
+  assert.equal(check([1, 2]).least, 4); // a two-card combo
+  assert.equal(check([1, 3]).least, 2); // two cards, but it needs another piece
+  assert.equal(check([30]).least, 2); // one extra turn
+  assert.equal(check([30, 31]).least, 4); // more than one
+  assert.equal(bracketCheck([50], { ...facts, landDenial: new Set([50]) }).least, 5);
+  assert.deepEqual(givenBrackets([{ bracket: 0 }, { bracket: 3 }, { bracket: 3 }, { bracket: 5 }]),
+    { counts: [[1, 0], [2, 0], [3, 2], [4, 0], [5, 1]], given: 3 });
+});
