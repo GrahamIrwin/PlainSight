@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { getJson } from "./data.mjs";
 
-const oldSite = path.resolve(process.argv[2] ?? "/home/claude/main-site/site");
+const oldSite = path.resolve(process.argv[2]);
 const newSite = path.resolve(new URL("../../site", import.meta.url).pathname);
 const load = async (site, f) => import(pathToFileURL(path.join(site, f)).href);
 const [oldSearch, newSearch, oldDeck, newDeck] = await Promise.all([load(oldSite, "search.js"), load(newSite, "search.js"),
