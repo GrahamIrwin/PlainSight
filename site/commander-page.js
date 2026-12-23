@@ -590,9 +590,7 @@ const showWinsLess = typedGallery($("wins-less-types"), $("wins-less"), $("more-
 const showResultsNew = typedGallery($("results-new-types"), $("results-new"), $("more-results-new"));
 // onPeriod: called after another period is picked
 function showResults(key, results, names, onPeriod) {
-  const leads = key.split("-").map(c => names[c]);
-  const lead = leads.join(" & ");
-  $("results-source").href = "https://edhtop16.com/commander/" + encodeURIComponent([...leads].sort().join(" / "));
+  const lead = commanderNames(key, names);
   const usable = w => results.totals[w][0] >= 2 * MIN_RESULT_DECKS;
   const first = firstPeriod(results);
   let w = results.windows.indexOf(Number(params.get("results")));

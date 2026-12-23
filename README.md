@@ -449,8 +449,8 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      to credit with a visible link (the site's footer and tournament pages have one): in
      `data/topdeck_key.txt` or the `TOPDECK_API_KEY` environment variable locally, and as the
      `TOPDECK_API_KEY` repository secret for the daily crawl (`gh secret set TOPDECK_API_KEY`).
-   - The first two years came from [edhtop16](https://edhtop16.com), which gets them from TopDeck
-     too, until it stopped answering outside queries in October 2026. Pilots keep edhtop16's
+   - The first two years came through another site, which gets them from TopDeck
+     too, until it stopped answering outside queries in October 2026. Pilots keep that site's
      numbers (each entry also has the player's TopDeck profile); a player new since gets the next
      number, so tournaments should be fetched in one place at a time: the daily crawl.
    - Entries from before profiles were kept often got a number each, so one person could be several
@@ -901,7 +901,7 @@ both themes; the card beside it carries the artist's credit.
 
 Card data and images come from [Scryfall](https://scryfall.com), decklists from
 [Archidekt](https://archidekt.com) and [Moxfield](https://moxfield.com), tournament data provided by
-[TopDeck.gg](https://topdeck.gg) (its first two years through [edhtop16](https://edhtop16.com)). PlainSight is
+[TopDeck.gg](https://topdeck.gg). PlainSight is
 unofficial Fan Content permitted under the Fan Content Policy. Not
 approved/endorsed by Wizards. Portions of the materials used are property of
 Wizards of the Coast. ©Wizards of the Coast LLC.
