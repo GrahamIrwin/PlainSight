@@ -1774,8 +1774,9 @@ const getBracketTags = () => (bracketTags ??= Promise.all(BRACKET_TAGS.map(t => 
   .catch(err => { bracketTags = null; throw err; }));
 const bracketName = b => (b <= 2 ? "Bracket 1 or 2" : `Bracket ${b}`);
 const bracketNote = b => (b <= 2 ? `${BRACKET_NAMES[1]} or ${BRACKET_NAMES[2]}, by what the deck is for` : BRACKET_NAMES[b]);
-// The names builders picked from before the update of 2026-12-14
-const OLD_BRACKETS = ["", "Exhibition", "Core", "Upgraded", "Optimized", "cEDH"];
+// The brackets decks have are the ones their builders gave them, most before the update of 2026-12-14
+const OLD_BRACKETS = "Most builders chose before December 14, 2026, when 2 was called Core, 3 Upgraded, 4 Optimized and 5 cEDH. "
+  + "The old 4 and 5 are both 5 now, and the new 4 is the upper end of the old 3.";
 const MIN_GIVEN = 10; // decks like yours giving a bracket: fewer are too few to go on
 let bracketShown = null;
 async function showBracket({ cards, shard, own, lead, names, alike }) {
@@ -1845,11 +1846,10 @@ async function showBracket({ cards, shard, own, lead, names, alike }) {
     $("bracket-given-lede").textContent = given.given && given.given < MIN_GIVEN
       ? `Only ${n(given.given, "deck")} of the ${alike.length.toLocaleString()} most like yours ${given.given === 1 ? "was" : "were"} given a bracket by ${given.given === 1 ? "its builder" : "their builders"}: too few to go on.`
       : given.given
-      ? `The brackets their builders gave ${given.given.toLocaleString()} of the ${alike.length.toLocaleString()} decks most like yours (the rest gave none). `
-        + "Most chose before the update, under the old names; the old 4 (Optimized) is now 4 or 5, and the old 5 (cEDH) is 5."
+      ? `The brackets their builders gave ${given.given.toLocaleString()} of the ${alike.length.toLocaleString()} decks most like yours (the rest gave none). ${OLD_BRACKETS}`
       : `None of the ${alike.length.toLocaleString()} decks most like yours was given a bracket by its builder.`;
     $("bracket-given").replaceChildren(...(given.given >= MIN_GIVEN ? given.counts.map(([b, k]) => el("li", {},
-      el("span", { textContent: `${b} ${OLD_BRACKETS[b]}` }),
+      el("span", { textContent: `${b} ${BRACKET_NAMES[b]}` }),
       el("span", { className: "bar" }, el("span", { style: `width:${(k / given.given) * 100}%` })),
       el("small", { textContent: `${percent(k / given.given)} (${n(k, "deck")})` }))) : []));
   }
@@ -1995,7 +1995,7 @@ const SIGNATURE_SHOWN = 60;
 const PAGE_LISTS = 20;
 const MIN_AVERAGE_DECKS = 10; // tournament decks (or top cuts) for an average of them
 const ALIKE_DECKS = 50; // as build_decks.py: a commander with fewer has its alike commanders as a first guess
-const BRACKETS = ["Any", "1 Exhibition", "2 Core", "3 Upgraded", "4 Optimized", "5 cEDH"];
+const BRACKETS = ["Any", ...BRACKET_NAMES.slice(1).map((name, i) => `${i + 1} ${name}`)];
 const BASIC_OF = { W: "Plains", U: "Island", B: "Swamp", R: "Mountain", G: "Forest" };
 const commanderMessage = text => {
   $("commander-message").textContent = text;
@@ -2342,7 +2342,7 @@ async function showCommander(key) {
     $("commander-builds-how").textContent = (builds.length
       ? `Builds: ${lead} decks split into ${builds.length} by the cards they play (lands left out: they mostly show a budget), `
         + "each named for the kind of card (Scryfall Tagger tag) it plays more of than the rest. " : "")
-      + `Brackets are the ones each deck's builder gave it: ${percent(given / build.members.length)} of these decks have one.`
+      + `Brackets are the ones each deck's builder gave it: ${percent(given / build.members.length)} of these decks have one. ${OLD_BRACKETS}`
       + (bracket === 5 && tournament ? ` With bracket 5, cards also show how their decks did in tournaments in the last ${tournament.period}.` : "");
     chipRow($("brackets"), BRACKETS.map((label, b) => {
       const k = b ? ofBracket(build.members, b).length : build.members.length;
