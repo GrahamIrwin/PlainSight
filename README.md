@@ -105,7 +105,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
 
    Prices are shown in the visitor's currency: guessed from their time zone
    (then browser language), changeable in the top corner, and converted from
-   Scryfall's USD prices with [Frankfurter](https://frankfurter.dev).
+   Scryfall's USD prices with [Frankfurter](https://frankfurter.dev). The last rate is kept in the browser
+   (`usdRate()`): one from the last week is used at once, and today's is fetched behind it, so no page waits for it.
 
    **Sort by** reorders results by best match, popularity, release date (first
    printing), price or mana value. Sorted by anything but match, only cards at
@@ -261,7 +262,8 @@ each with a card's art (hard-coded Scryfall art crops, so the page needs no data
    decks, what it's worth). A section with nothing to show has no button. A hidden section's
    galleries look up and draw their cards when it's first shown (`whenShown()`), and the small card
    tiles in lists (combos, packages) once they're near the screen, so a page loads what it shows:
-   Trends' first view is 49 requests, not 157.
+   Trends' first view is 49 requests, not 157. The files only one section needs wait for it too: the pilots' ranking
+   (200 KB) for Pilots, and cards' release dates for a commander's or Tournaments' new cards (`whenNewShown()`).
    **Price tags read the same everywhere** (`priceTag()`): the price now, its change (green up, red
    down), and under it the printing (set, foil) and what it cost then, saying when ("$80.96 30 days
    ago", "before the reprint"); a change in how often a card is played names its period too.

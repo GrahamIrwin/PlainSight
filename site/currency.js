@@ -42,12 +42,25 @@ export function detectCurrency() {
   return "USD";
 }
 
-// Units of `currency` per US dollar (1 for USD); null if the rate can't be fetched
-export async function usdRate(currency) {
+// Units of `currency` per US dollar (1 for USD); null if the rate can't be fetched. The last rate is kept in
+// the browser: one of the last week is used at once (the ECB's move by a fraction of a percent a day), and
+// today's fetched behind it for the next page
+const RATE_DAYS = 7;
+export async function usdRate(currency, now = Date.now()) {
   if (currency === "USD") return 1;
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem("rate")); } catch {}
+  const days = kept?.currency === currency && kept.rate > 0 ? (now - kept.at) / 864e5 : Infinity;
+  if (days >= 0 && days < 1) return kept.rate;
+  const fresh = fetchRate(currency, now);
+  return days >= 0 && days < RATE_DAYS ? kept.rate : fresh;
+}
+async function fetchRate(currency, now) {
   try {
     const res = await fetch(`https://api.frankfurter.dev/v1/latest?base=USD&symbols=${currency}`);
-    return (await res.json()).rates[currency] ?? null;
+    const rate = (await res.json()).rates[currency] ?? null;
+    if (rate) try { localStorage.setItem("rate", JSON.stringify({ currency, rate, at: now })); } catch {}
+    return rate;
   } catch {
     return null;
   }
