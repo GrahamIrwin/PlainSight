@@ -33,8 +33,8 @@ its address back with names, so a link copied from it stays put. Two cards that 
 the more played, as decklists do.
 
 The site's own address is a landing page of its own (no header or search): the name, a line on what
-the site is, and a tile for each part (Find cards at `?search`, Deck recommendations, Commanders, Trends, Prices and Tournaments),
-each with a card's art (hard-coded Scryfall art crops, so the page needs no data of its own).
+the site is, and a mosaic with a tile for each part (Find cards at `?search`, Deck recommendations, Commanders, Trends, Prices and Tournaments),
+each its name and a line on it over a card's art (hard-coded Scryfall art crops, so the page needs no data of its own).
 
 Every page has its own title: a search's words, a commander's, card's or pilot's name, or the part of the site
 ("Trends · PlainSight"). A link shared in Discord and the like shows the same picture and description whichever page
@@ -375,7 +375,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
    lists or the graph opens it. The page's **Trends** section charts the decks
    made per month, over all of the commander's decks.
 
-   ![Swords to Plowshares in Derevi decks: its synergy graph, the card in the middle and the cards played with it around it; Esper Sentinel, Noble Hierarch and Bloom Tender linked as a package in green, dotted lines to Path to Exile, which those decks play instead](docs/images/screenshot-synergy.webp)
+   ![Swords to Plowshares in Derevi decks: its synergy graph, the card in the middle and the cards played with it around it; green lines between cards decks play together, dotted lines from Path to Exile to cards its decks rarely play](docs/images/screenshot-synergy.webp)
 
    ![Swords to Plowshares' play rate in Derevi decks month by month since December 2023, between about 55% and 80%](docs/images/screenshot-overtime.webp)
 
@@ -401,7 +401,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
 
    ![The Bloom Tender + Faeburrow Elder package's details: 41% of these decks run all of them, its two cards and their prices, both for their total at their cheapest printings, cheaper cards that do the same thing for Bloom Tender, and its cEDH tournament results with the difference's likely range](docs/images/screenshot-package-details.webp)
 
-   ![Derevi's package map: packages as nodes, each showing half of its two cards' art, linked when the same decks run them, the most linked in the middle; Bloom Tender + Faeburrow Elder pointed at, its name shown and 41% of these decks run all of them (1,323 decks)](docs/images/screenshot-packages.webp)
+   ![Derevi's package map: packages as nodes, each showing half of its two cards' art, linked when the same decks run them, the most linked in the middle; Bloom Tender + Faeburrow Elder pointed at, its name shown and 41% of these decks run all of them (1,493 decks)](docs/images/screenshot-packages.webp)
 
    ![The Bloom Tender + Faeburrow Elder package's graph: the package in the middle, its two cards beside it linked to each other, and around them the cards decks running it add most, such as Emiel the Blessed, Delney and Noble Hierarch](docs/images/screenshot-package.webp)
 
@@ -511,7 +511,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      a difference under two standard errors is faded. It reads `results/lists/` too, so it's
      only counting once that's loaded.
 
-   ![Made the cut for Derevi over 6 months: decks that made the cut play more Flare of Denial, Shifting Woodland and Worldly Tutor than those that missed it, and less Minamo, Swan Song and Mox Diamond](docs/images/screenshot-topcut.webp)
+   ![Made the cut for Derevi over 6 months: decks that made the cut play more Sink into Stupor, Rejuvenating Springs and Flare of Denial than those that missed it, and less Displacer Kitten, Mox Diamond and Drannith Magistrate](docs/images/screenshot-topcut.webp)
 
    - Picking **bracket 5** notes each card's tournament result on the page's
      card tiles. **Deck recommendations** gets a **tournament check** when the
@@ -531,7 +531,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
      commander's decks playing it, their games and wins, in each period,
      fetched when the card is opened).
 
-     ![Rhystic Study in tournament decks: in 61.8% of the last 3 months' 18,053 tournament decks, and the 293 commanders whose decks played it, by play rate: Tymna & Kraum, Tivit, Scion of the Ur-Dragon, Malcolm & Vial Smasher and Thrasios & Vial Smasher, each with 100% of its decks playing it and its win rate](docs/images/screenshot-card-tournaments.webp)
+     ![Rhystic Study in tournament decks: in 62.5% of the last 3 months' 20,156 tournament decks, and the 313 commanders whose decks played it, by play rate: Tivit, King T'Challa, Thrasios & Vial Smasher, Thrasios & Akiri, Malcolm & Tymna and Geist of Saint Thalia, each with 100% of its decks playing it and its win rate](docs/images/screenshot-card-tournaments.webp)
 
 5. **Trends** (`?trends`) shows rising and most popular commanders and cards,
    and new cards, over decks made in the last 7, 30 or 90 days or all time.
@@ -638,7 +638,7 @@ differ only in what's after the `?`. `docs/figures/screenshots.py` retakes the p
    shimmer like the foil in a card's details, which open on the foil price.
 
 
-   ![Smothering Tithe's details: its price, up 158% since 2023, and every day's price since its Commander Masters printing](docs/images/screenshot-prices.webp)
+   ![Smothering Tithe's details: its price, up 176% since 2023, and every day's price since its Commander Masters printing](docs/images/screenshot-prices.webp)
 
    - `build_prices.py site` writes `site/prices/`. A printing's price there is the median of its
      last 3 days within a week, so one odd day doesn't make it rise or fall. `movers-<days>.json`
