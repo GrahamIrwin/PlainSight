@@ -14,26 +14,25 @@ from playwright.sync_api import sync_playwright
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "images")
-WIDTH = 1280
+WIDTH, HEIGHT = 1280, 1500  # tall enough that what's pictured is in view: art loads as it's scrolled to
 
 # Derevi's and Rhystic Study's card numbers in the site's index (they change as Scryfall's list grows),
 # and a public Derevi deck from the site's own deck file, as a pasted decklist
 with urllib.request.urlopen(f"{SITE}/index/names.json") as res:
     names = json.load(res)
     DEREVI, RHYSTIC = names.index("Derevi, Empyrial Tactician"), names.index("Rhystic Study")
-DECK = """async key => {
+DECK = """async ([key, number]) => {
   const names = await (await fetch('index/names.json')).json();
   const shard = await (await fetch(`decks/${key}.json`)).json();
   let p = 0;
-  const cards = shard.decks[5][3].map(gap => shard.cards[p += gap]);
+  const cards = shard.decks[number][3].map(gap => shard.cards[p += gap]);
   return ['1 Derevi, Empyrial Tactician *CMDR*', ...cards.map(c => '1 ' + names[c])].join(String.fromCharCode(10));
 }"""
 
 PREVIEW = """.top-controls, .spindown, .colophon, .to-top-wrap, .land-tile p { display: none !important }
-.landing { padding-top: 0 !important; max-width: 1080px !important } .land-hero { padding: 26px 0 0 !important }
+.landing { padding-top: 0 !important } .land-hero { padding: 26px 0 0 !important }
 .land-hero h1 { font-size: 92px !important } .land-lede { display: none } .land-tagline { margin-top: 8px !important }
-.land-tiles { gap: 16px !important; margin-top: 24px !important } .land-tile img { aspect-ratio: 626 / 272 !important; object-position: 50% 20% }
-.land-tile h2 { margin: 8px 16px 10px !important } body { overflow: hidden }"""
+.land-tiles { grid-auto-rows: 122px !important; margin-top: 24px !important } body { overflow: hidden }"""
 
 
 def save(page, name, clip):
@@ -55,7 +54,7 @@ def at(locator):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    context = browser.new_context(viewport={"width": WIDTH, "height": 900}, color_scheme="dark")
+    context = browser.new_context(viewport={"width": WIDTH, "height": HEIGHT}, color_scheme="dark")
     context.add_init_script("try { localStorage.setItem('currency', 'USD'); localStorage.removeItem('decklist') } catch {}")
     page = context.new_page()
 
@@ -71,7 +70,7 @@ with sync_playwright() as p:
     page.add_style_tag(content=PREVIEW)
     settle(page)
     Image.open(io.BytesIO(page.screenshot())).convert("RGB").save(os.path.join(OUT, "..", "..", "site", "preview.jpg"), quality=86, optimize=True)
-    page.set_viewport_size({"width": WIDTH, "height": 900})
+    page.set_viewport_size({"width": WIDTH, "height": HEIGHT})
 
     # 1. Search: the query, what it matched, and the first two rows of cards
     page.goto(f"{SITE}/?q=cheap+green+elves+that+ramp")
@@ -82,7 +81,7 @@ with sync_playwright() as p:
 
     # 2. Deck recommendations for a Derevi deck, matched with top-cut tournament decks
     page.goto(f"{SITE}/?deck&decks=topcut")
-    page.fill("#decklist", page.evaluate(DECK, DEREVI))
+    page.fill("#decklist", page.evaluate(DECK, [DEREVI, 5]))
     page.click("#deck-form button[type=submit]")
     page.wait_for_selector("#deck-results:not([hidden]) #adds .card")
     settle(page)
@@ -91,8 +90,17 @@ with sync_playwright() as p:
     save(page, "screenshot-deck", {"x": 0, "y": top - 16, "width": WIDTH, "height": first["y"] + first["height"] + 16 - top + 16})
 
     # 2b. Its packages: the commander's packages it runs, some only partly (a badge)
-    page.click("#deck-views button:has-text('Packages')")
-    page.wait_for_selector("#deck-packages svg .node")
+    for number in range(5, 40):  # the first deck that runs enough of them to map
+        page.fill("#decklist", page.evaluate(DECK, [DEREVI, number]))
+        page.click("#deck-form button[type=submit]")
+        settle(page, 1000)
+        tab = page.locator("#deck-views button:has-text('Packages')")
+        if not tab.count():
+            continue
+        tab.click()
+        page.wait_for_timeout(800)
+        if page.locator("#deck-packages svg .node").count() > 3:
+            break
     settle(page, 3000)
     top, box = at(page.locator("#deck-packages-as")), at(page.locator("#deck-packages"))
     save(page, "screenshot-deck-packages", {"x": box["x"] - 12, "y": top["y"] - 12, "width": box["width"] + 24,
@@ -103,7 +111,7 @@ with sync_playwright() as p:
     page.wait_for_selector("#average .card")
     settle(page, 4000)
     first = at(page.locator("#average .card").first)
-    save(page, "screenshot-commander", {"x": 0, "y": 200, "width": WIDTH, "height": first["y"] + first["height"] + 16 - 200})
+    save(page, "screenshot-commander", {"x": 0, "y": 210, "width": WIDTH, "height": first["y"] + first["height"] + 16 - 210})
 
     # 3b. Its tournament results: the cards decks that made the cut play differently from those that missed it
     page.goto(f"{SITE}/?commander={DEREVI}&view=tournaments")
@@ -126,7 +134,7 @@ with sync_playwright() as p:
     modal = page.locator("#modal").bounding_box()
     shot = Image.open(io.BytesIO(page.screenshot()))  # the dialog sits over the viewport, not the page
     shot.crop((int(modal["x"]), int(modal["y"]), int(modal["x"] + modal["width"]), int(modal["y"] + modal["height"])))         .save(os.path.join(OUT, "screenshot-synergy.webp"), quality=82, method=6)
-    page.set_viewport_size({"width": WIDTH, "height": 900})
+    page.set_viewport_size({"width": WIDTH, "height": HEIGHT})
 
     # 3d. Its package map, a package pointed at; then that package's own graph
     page.goto(f"{SITE}/?commander={DEREVI}&view=combos")
@@ -155,7 +163,7 @@ with sync_playwright() as p:
     shot = Image.open(io.BytesIO(page.screenshot()))  # the dialog sits over the viewport, not the page
     shot.crop((int(dialog["x"]), int(dialog["y"]), int(dialog["x"] + dialog["width"]), int(dialog["y"] + dialog["height"])))         .save(os.path.join(OUT, "screenshot-package-details.webp"), quality=82, method=6)
     page.keyboard.press("Escape")
-    page.set_viewport_size({"width": WIDTH, "height": 900})
+    page.set_viewport_size({"width": WIDTH, "height": HEIGHT})
 
     # 4. Tournaments: the last 30 days' highlights, the period's numbers and the commanders' table
     page.goto(f"{SITE}/?tournaments")
