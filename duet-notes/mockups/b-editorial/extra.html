@@ -1,0 +1,7 @@
+<script>
+  // Mockup only: copy the commander's art crop into --hero, so the page opens on it.
+  new MutationObserver(() => {
+    const img = document.querySelector("#commander-art img"), head = document.querySelector("#commander-art")?.closest(".commander-head");
+    if (img && head) head.style.setProperty("--hero", `url("${img.src.replace(/\/(normal|large|png)\//, "/art_crop/").replace(/\.png/, ".jpg")}")`);
+  }).observe(document.body, { childList: true, subtree: true });
+</script>

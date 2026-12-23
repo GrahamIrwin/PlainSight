@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlainSight</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='17' y='3' width='66' height='94' rx='8' fill='%23111'/><rect x='22' y='8' width='56' height='84' rx='5' fill='%236b3f1d'/><ellipse cx='50' cy='50' rx='21' ry='32' fill='%23d9822b'/><ellipse cx='50' cy='50' rx='14' ry='24' fill='%23345f93'/></svg>">
+  <meta name="description" content="Search Magic: The Gathering cards by describing what they do, in plain English.">
+  <script>
+    // Dark by default; the toggle's choice is remembered
+    try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; }
+    catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Beleren Bold';
+      src: url('fonts/Beleren2016-Bold.woff') format('woff'); /* hinting removed (pyftsubset --no-hinting): 23 KB, not 137 */
+      font-display: swap;
+    }
+
+    /* ---------- Palette: aged paper by day, lamplit library by night ---------- */
+    :root {
+      --bg-top: #f6eedc; --bg: #eee3cb; --bg-edge: #e2d3b2;
+      --paper: #faf4e6; --paper-2: #f1e7d2; --paper-3: #e7dabe;
+      --ink: #2b1e14; --ink-soft: #6a5440; --ink-faint: #8f7a63;
+      --rule: #d5c19b; --brass: #a8834a;
+      --accent: #3f6b4c; --accent-hover: #345a40; --on-accent: #f7f1e3; --accent-soft: #dfe7d6;
+      --link: #3a6447; --focus: #a8642a;
+      --up: #3a6447; --down: #a3402a;
+      --tie-strong: #2c6b43; --tie-weak: #d2c9bb; /* the synergy graph's ranked lines, strongest to weakest */
+      --shadow-sm: 0 1px 2px rgb(60 40 20 / .12);
+      --shadow-md: 0 2px 4px rgb(60 40 20 / .10), 0 10px 24px -8px rgb(60 40 20 / .28);
+      --grain: .07;
+      --backdrop: rgb(30 20 10 / .55);
+      --vs-missed: #c07a12; --vs-made: #26804a; /* decks that missed the top cut, and made it (checked for color blindness) */
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-top: #221a14; --bg: #18120e; --bg-edge: #0f0b08;
+      --paper: #231b15; --paper-2: #2b2119; --paper-3: #36291f;
+      --ink: #ecdfc8; --ink-soft: #bba586; --ink-faint: #8c7860;
+      --rule: #4a3929; --brass: #c29a5c;
+      --accent: #4c8459; --accent-hover: #589767; --on-accent: #f6f0e2; --accent-soft: #2c3a2b;
+      --link: #8cc39b; --focus: #d9a35b;
+      --up: #8cc39b; --down: #e5937c;
+      --tie-strong: #7ed39b; --tie-weak: #554e46;
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / .4);
+      --shadow-md: 0 2px 4px rgb(0 0 0 / .35), 0 14px 30px -10px rgb(0 0 0 / .7);
+      --grain: .05;
+      --backdrop: rgb(5 3 2 / .7);
+      --vs-missed: #c4832a; --vs-made: #45a066;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(120% 70% at 50% 0%, var(--bg-top), var(--bg) 55%, var(--bg-edge)) fixed;
+      font: 17px/1.55 "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Paper grain, drawn in CSS (no image download) */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+    button, input, select { font: inherit; color: inherit; }
+    h1, h2, h3 { font-family: 'Beleren Bold', Georgia, serif; font-weight: normal; margin: 0; }
+    [hidden] { display: none !important; }
+    .label {
+      font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 17px; color: var(--ink-soft);
+    }
+    .muted { color: var(--ink-soft); }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--paper); padding: 8px 12px; border-radius: 8px; }
+    .skip:focus { left: 8px; z-index: 10; }
+
+    .page { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+    @media (max-width: 600px) { .page { padding: 0 16px; } body { font-size: 16px; } }
+
+    /* ---------- Masthead ---------- */
+    .masthead { text-align: center; padding: 44px 0 26px; }
+    .masthead h1 { font-size: clamp(34px, 6.2vw, 58px); line-height: 1.05; letter-spacing: .01em; }
+    .masthead h1 a { color: var(--ink); text-decoration: none; }
+    .tagline {
+      display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0 0;
+      font-variant-caps: all-small-caps; letter-spacing: .14em; font-size: 18px; color: var(--ink-soft);
+    }
+    .tagline::before, .tagline::after {
+      content: ""; height: 1px; width: min(90px, 14vw);
+      background: linear-gradient(90deg, transparent, var(--brass));
+    }
+    .tagline::after { transform: scaleX(-1); }
+
+    .top-controls { position: absolute; top: 14px; right: 16px; z-index: 2; display: flex; gap: 8px; }
+    html.spindowns .top-controls { right: 58px; } /* clear of the page's die */
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; cursor: pointer; min-height: 0;
+      background-color: var(--paper); border: 1px solid var(--rule); border-radius: 999px;
+      font-size: 14px; color: var(--ink-soft); box-shadow: var(--shadow-sm);
+    }
+    .pill:hover { color: var(--ink); border-color: var(--brass); }
+    select.pill { padding-right: 28px !important; background-position: right 14px center, right 9px center; }
+    @media (max-width: 600px) {
+      .top-controls { top: 10px; right: 12px; }
+      .pill { padding: 4px 10px; font-size: 13px; }
+      .masthead { padding-top: 52px; }
+      .tagline { font-size: 15px; letter-spacing: .1em; gap: 10px; white-space: nowrap; }
+      .tagline::before, .tagline::after { width: 28px; }
+    }
+
+    /* ---------- Search ---------- */
+    #search { max-width: 820px; margin: 0 auto; }
+    .searchbar {
+      display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
+      box-shadow: var(--shadow-md); transition: border-color .2s, box-shadow .2s;
+    }
+    .searchbar:focus-within { border-color: var(--brass); box-shadow: 0 0 0 3px rgb(168 131 74 / .25), var(--shadow-md); }
+    .searchbar svg { flex: none; color: var(--ink-faint); }
+    .searchbar input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+      padding: 10px 4px; font-size: 19px;
+    }
+    .searchbar input::placeholder { color: var(--ink-faint); font-style: italic; }
+    .searchbar input::-webkit-search-cancel-button { cursor: pointer; }
+    .kbd {
+      flex: none; font: 13px/1 Georgia, serif; color: var(--ink-faint); padding: 4px 7px;
+      border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 6px;
+    }
+    .searchbar:focus-within .kbd { display: none; }
+    @media (max-width: 600px) { .kbd { display: none; } .searchbar input { font-size: 17px; } }
+
+    .btn-primary {
+      flex: none; cursor: pointer; padding: 10px 22px; border-radius: 10px;
+      background: var(--accent); color: var(--on-accent); border: 1px solid rgb(0 0 0 / .15);
+      font-family: 'Beleren Bold', Georgia, serif; font-size: 18px; letter-spacing: .02em;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), var(--shadow-sm);
+      transition: background .15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-quiet {
+      cursor: pointer; padding: 9px 20px; border-radius: 10px; background: var(--paper);
+      border: 1px solid var(--rule); color: var(--ink); box-shadow: var(--shadow-sm);
+    }
+    .btn-quiet:hover { border-color: var(--brass); }
+    .link-button {
+      background: none; border: 0; padding: 0; cursor: pointer; color: var(--link);
+      text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+    }
+
+    .examples { margin: 14px 4px 0; font-size: 15.5px; color: var(--ink-soft); text-align: center; }
+    .examples .sep { color: var(--ink-faint); margin: 0 10px; }
+    #random span, #random-commander span { display: inline-block; font-size: 1.15em; line-height: 1; text-decoration: none; transition: transform .3s; }
+    #random:hover span, #random-commander:hover span { transform: rotate(90deg); }
+
+    /* ---------- Filters ---------- */
+    .filters {
+      margin-top: 18px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px;
+    }
+    .filters > summary {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer;
+      list-style: none; user-select: none; border-radius: 12px;
+    }
+    .filters > summary::-webkit-details-marker { display: none; }
+    .filters > summary::after {
+      content: ""; margin-left: auto; width: 8px; height: 8px; transform: rotate(45deg) translateY(-3px);
+      border-right: 2px solid var(--ink-faint); border-bottom: 2px solid var(--ink-faint); transition: transform .2s;
+    }
+    .filters[open] > summary::after { transform: rotate(225deg) translateY(-1px); }
+    .filters > summary:hover .label { color: var(--ink); }
+    .badge {
+      min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+      background: var(--accent); color: var(--on-accent); font-size: 13px; font-variant-numeric: tabular-nums;
+    }
+    .filter-body { display: grid; gap: 18px; padding: 16px; border-top: 1px solid var(--rule); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 8px; }
+    .legend-note { font-variant-caps: normal; letter-spacing: 0; font-style: italic; font-size: 14px; color: var(--ink-faint); }
+
+    /* Mana pips, in the colors printed on cards */
+    .pips { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pip { position: relative; cursor: pointer; }
+    .pip input, .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .pip span {
+      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+      font: 17px/1 'Beleren Bold', Georgia, serif; color: var(--ink-soft);
+      background: color-mix(in srgb, var(--pip) 12%, transparent); box-shadow: inset 0 0 0 2px var(--pip);
+      transition: background .15s, color .15s, transform .15s, box-shadow .15s;
+    }
+    .pip:hover span { background: color-mix(in srgb, var(--pip) 30%, transparent); color: var(--ink); }
+    .pip input:checked + span {
+      background: var(--pip); color: #1b1712; transform: translateY(-1px);
+      box-shadow: inset 0 -2px 0 rgb(0 0 0 / .18), 0 0 0 2px var(--paper-2), 0 0 0 4px var(--brass);
+    }
+    .pip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 4px; }
+    .pip:has(input:disabled) { opacity: .35; pointer-events: none; }
+    .pip-w { --pip: #f8f2d6; } .pip-u { --pip: #a9d7f2; } .pip-b { --pip: #c6bcb7; }
+    .pip-r { --pip: #f3a68c; } .pip-g { --pip: #9cd0ad; } .pip-c { --pip: #d4cfca; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip span {
+      display: inline-block; cursor: pointer; padding: 5px 14px; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--paper); font-size: 15.5px; transition: background .15s, border-color .15s;
+    }
+    .chip:hover span { border-color: var(--brass); }
+    .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .field-row { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: end; }
+    .field { display: grid; gap: 6px; }
+    .field input, .field select, .sort select {
+      padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper);
+      font-size: 16px; min-height: 38px;
+    }
+    .field input:focus, .field select:focus, .sort select:focus { border-color: var(--brass); outline: none; box-shadow: 0 0 0 3px rgb(168 131 74 / .22); }
+    .range { display: flex; align-items: center; gap: 8px; color: var(--ink-faint); }
+    .range input { width: 74px; }
+    #set { width: 240px; max-width: 100%; }
+    .money { position: relative; }
+    .money::before { content: attr(data-symbol); position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); }
+    .money input { width: 110px; padding-left: 22px; }
+    select { appearance: none; padding-right: 32px !important; cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%);
+      background-position: right 16px center, right 11px center; background-size: 5px 5px; background-repeat: no-repeat; }
+    .filter-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+
+    /* ---------- Landing page: a tile into each part, its art over its name ---------- */
+    .landing { max-width: 1040px; margin: 0 auto; padding-top: 56px; }
+    /* Its own page: no masthead, search or currency */
+    .landing-page :is(.masthead, #search, #currency, .skip) { display: none; }
+    .land-hero { text-align: center; padding: 30px 0 8px; }
+    .land-hero h1 { font-size: clamp(52px, 10vw, 104px); line-height: 1; letter-spacing: .01em; color: var(--ink); }
+    .land-tagline { margin-top: 16px; font-size: 19px; letter-spacing: .2em; }
+    .land-lede { max-width: 600px; margin: 22px auto 0; font-size: 19px; line-height: 1.55; color: var(--ink-soft); }
+    .land-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 40px; }
+    .land-tile {
+      display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none;
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 14px;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      animation: rise .4s ease both; animation-delay: calc(var(--i, 0) * 50ms);
+    }
+    .land-tile:nth-child(2) { --i: 1; } .land-tile:nth-child(3) { --i: 2; } .land-tile:nth-child(4) { --i: 3; }
+    .land-tile:nth-child(5) { --i: 4; } .land-tile:nth-child(6) { --i: 5; }
+    .land-tile img { display: block; width: 100%; aspect-ratio: 626 / 380; object-fit: cover; background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .land-tile h2 { font-size: 21px; margin: 14px 18px 4px; }
+    .land-tile .numeral { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: normal; color: var(--brass); margin-right: 10px; letter-spacing: .04em; }
+    .land-tile p { margin: 0 18px 18px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.5; }
+    .land-tile:hover, .land-tile:focus-visible { transform: translateY(-4px); border-color: var(--brass); box-shadow: 0 18px 28px -14px rgb(0 0 0 / .55); outline: none; }
+    @media (max-width: 900px) { .land-tiles { grid-template-columns: repeat(2, 1fr); } }
+    /* A phone: each tile a row, its art beside its name */
+    @media (max-width: 560px) {
+      .landing { padding-top: 48px; }
+      .land-hero { padding-top: 16px; }
+      .land-tagline { font-size: 15px; letter-spacing: .12em; }
+      .land-tiles { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
+      .land-lede { font-size: 16px; }
+      .land-tile { display: grid; grid-template-columns: 108px 1fr; }
+      .land-tile img { grid-row: span 2; height: 100%; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--rule); }
+      .land-tile h2 { font-size: 18px; margin: 12px 14px 2px; }
+      .land-tile p { margin: 0 14px 12px; font-size: 14.5px; }
+    }
+
+    /* ---------- Intro (before the first search) ---------- */
+    .intro { max-width: 980px; margin: 48px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .intro section { padding-top: 14px; border-top: 1px solid var(--rule); }
+    .intro .numeral {
+      font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: normal;
+      color: var(--brass); margin-right: 10px; letter-spacing: .04em;
+    }
+    .intro h2 { font-size: 21px; margin-bottom: 6px; }
+    .intro p { margin: 0; color: var(--ink-soft); }
+    @media (max-width: 760px) { .intro { grid-template-columns: 1fr; gap: 18px; margin-top: 32px; } }
+
+    /* ---------- Results ---------- */
+    .results { margin-top: 34px; }
+    .results-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+    }
+    .recognized { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .term-chip {
+      padding: 2px 11px; border-radius: 999px; font-size: 15px;
+      background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink);
+    }
+    .toolbar { display: flex; align-items: center; gap: 18px; margin-left: auto; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .toolbar { width: 100%; justify-content: space-between; gap: 12px; }
+      .sort select { max-width: 200px; }
+    }
+    .count { color: var(--ink-soft); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+    .sort { display: flex; align-items: center; gap: 10px; }
+    .message { text-align: center; color: var(--ink-soft); font-style: italic; margin: 42px 0; }
+
+    .gallery {
+      display: grid; gap: 26px 20px; margin-top: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(min(176px, 42vw), 1fr));
+    }
+    .card {
+      display: flex; flex-direction: column; gap: 7px; padding: 0; margin: 0; text-align: left;
+      background: none; border: 0; cursor: pointer; border-radius: 12px;
+      animation: rise .45s ease both; animation-delay: calc(var(--i, 0) * 25ms);
+    }
+    .card-art {
+      position: relative; aspect-ratio: 488 / 680; overflow: hidden; border-radius: 4.75% / 3.4%;
+      background: linear-gradient(110deg, var(--paper-2) 30%, var(--paper-3) 50%, var(--paper-2) 70%) 0 0 / 300% 100%;
+      box-shadow: 0 1px 1px rgb(0 0 0 / .25), 0 8px 16px -8px rgb(0 0 0 / .5);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card-art img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
+    .card-art img.loaded { opacity: 1; }
+    .card-art.near { animation: shimmer 1.6s linear infinite; } /* on screen (cardImg in app.js) */
+    .card-art:has(img.loaded) { animation: none; }
+    .card:hover .card-art, .card:focus-visible .card-art {
+      transform: translateY(-4px); box-shadow: 0 2px 3px rgb(0 0 0 / .25), 0 18px 28px -12px rgb(0 0 0 / .6);
+    }
+    .card:focus-visible { outline: none; }
+    /* A double-faced card's flip button, over the top right of its art */
+    .flip-wrap { position: relative; }
+    .flip-wrap > .card, .card-sheet-art { perspective: 1000px; } /* depth for a card turning over */
+    .flip {
+      position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center;
+      width: 34px; height: 34px; padding: 0; border-radius: 50%; cursor: pointer;
+      background: rgb(20 14 10 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .5);
+      font-size: 19px; line-height: 1; backdrop-filter: blur(2px); opacity: .85;
+      transition: opacity .15s, background .15s, transform .25s ease;
+    }
+    .flip:hover, .flip:focus-visible { opacity: 1; background: rgb(20 14 10 / .8); }
+    /* Partners' swap button: bottom right of the art, off the name and cost of the one behind (a margin's %
+       is of the width, so this finds the art's foot, its height a card's to its width, in a tile or not) */
+    .flip.swap { top: 0; margin-top: calc(100% * 680 / 488 - 42px); font-size: 18px; }
+    .flip-wrap:hover .flip { transform: translateY(-4px); }
+    .flip-wrap:hover .card-art { transform: translateY(-4px); box-shadow: 0 2px 3px rgb(0 0 0 / .25), 0 18px 28px -12px rgb(0 0 0 / .6); }
+    .card:focus-visible .card-art { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .card-name { font-family: 'Beleren Bold', Georgia, serif; font-size: 15px; line-height: 1.25; color: var(--ink); }
+    .card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .match-bar { height: 3px; border-radius: 2px; background: var(--paper-3); overflow: hidden; }
+    .match-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--brass)); }
+    #sentinel { height: 1px; }
+    .more-wrap { display: flex; justify-content: center; margin: 28px 0 0; }
+    @keyframes rise { from { opacity: 0; translate: 0 10px; } }
+    @keyframes shimmer { to { background-position: -300% 0; } }
+
+    /* ---------- Dialogs ---------- */
+    dialog {
+      max-height: min(88vh, 900px); width: min(920px, calc(100% - 32px)); padding: 28px;
+      background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 16px;
+      box-shadow: 0 24px 60px -12px rgb(0 0 0 / .55); overflow: auto;
+    }
+    dialog[open] { animation: rise .25s ease both; }
+    dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(2px); }
+    dialog form { display: contents; }
+    .close {
+      position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer; font-size: 24px; line-height: 1;
+      background: transparent; border: 1px solid transparent; color: var(--ink-soft);
+    }
+    .close:hover { background: var(--paper-2); border-color: var(--rule); color: var(--ink); }
+
+    #modal[open] { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 30px; }
+    @media (max-width: 700px) { #modal[open] { grid-template-columns: 1fr; } .card-sheet-art, #modal.wide .card-sheet-art { position: relative; max-width: 300px; margin: 0 auto; } .card-sheet-info { padding-right: 0; } }
+    .card-sheet-art { position: relative; }
+    .foil-wrapper { position: relative; overflow: hidden; border-radius: 4.75% / 3.4%; box-shadow: var(--shadow-md); background: var(--paper-2); }
+    .foil-wrapper img { display: block; width: 100%; aspect-ratio: 488 / 680; }
+    .card-sheet-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-right: 30px; }
+    .card-sheet-info h2 { font-size: 28px; line-height: 1.15; }
+    .price-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 10px 0 16px; }
+    .price-line { font-size: 22px; font-variant-numeric: tabular-nums; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; color: var(--ink-soft); }
+    .switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .printings { list-style: none; margin: 6px 0 14px; padding: 0; max-height: 300px; overflow: auto;
+      border: 1px solid var(--rule); border-radius: 10px; background: var(--paper-2); }
+    .printings button {
+      display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; padding: 9px 14px; text-align: left;
+      background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer;
+    }
+    .printings li:last-child button { border-bottom: 0; }
+    .printings button:hover { background: var(--paper-3); }
+    .printings button[aria-current] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+    .printings .set { font-size: 15.5px; }
+    .printings .detail { grid-column: 1; font-size: 13.5px; color: var(--ink-faint); }
+    .printings .cost { grid-row: span 2; align-self: center; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+    .foil-shimmer::after {
+      content: ""; position: absolute; inset: -50%; pointer-events: none;
+      background: linear-gradient(120deg, transparent 40%, rgb(255 255 255 / .35) 50%, transparent 60%);
+      animation: foil 2.4s infinite linear;
+    }
+    @keyframes foil { from { transform: translate(-60%, -60%); } to { transform: translate(60%, 60%); } }
+    @media (prefers-reduced-motion: reduce) { .foil-shimmer::after { animation: none; } }
+
+    #terms { width: min(1040px, calc(100% - 32px)); }
+    #terms h2 { font-size: 26px; text-align: center; }
+    #terms .lede { text-align: center; margin: 6px 0 16px; }
+    #term-filter {
+      display: block; width: 100%; padding: 10px 14px; margin-bottom: 8px; font-size: 17px;
+      border: 1px solid var(--rule); border-radius: 10px; background: var(--paper-2);
+    }
+    #term-filter:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgb(168 131 74 / .22); }
+    #term-list details { border-bottom: 1px solid var(--rule); padding: 4px 0; }
+    #term-list summary { cursor: pointer; padding: 8px 2px; font-family: 'Beleren Bold', Georgia, serif; font-size: 18px; }
+    #term-list summary small { font-family: Georgia, serif; color: var(--ink-faint); font-size: 14px; margin-left: 6px; }
+    .term-items { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px; }
+    .term {
+      padding: 3px 11px; border-radius: 999px; font-size: 15px; text-decoration: none;
+      background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink) !important;
+    }
+    .term:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .term small { color: var(--ink-faint); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Find cards / Find similar decks ---------- */
+    .modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+    .modes a {
+      padding: 5px 16px; border-radius: 999px; text-decoration: none; color: var(--ink-soft);
+      border: 1px solid transparent; font-size: 16px;
+    }
+    .modes a:hover { color: var(--ink); border-color: var(--rule); }
+    .modes a[aria-current] { color: var(--ink); background: var(--paper); border-color: var(--rule); box-shadow: var(--shadow-sm); }
+
+    /* ---------- Similar decks ---------- */
+    .deck-view { max-width: 1240px; margin: 0 auto; }
+    #deck-form { display: grid; gap: 8px; max-width: 820px; margin: 0 auto; }
+    #decklist {
+      width: 100%; padding: 12px 14px; resize: vertical; font: 15px/1.5 ui-monospace, Consolas, monospace;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow-md);
+    }
+    #decklist:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgb(168 131 74 / .25), var(--shadow-md); }
+    /* Your decks: a menu of the decks you've had recommendations for, each with its commander's art */
+    .deck-label-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .deck-picker { position: relative; }
+    .deck-picker summary { list-style: none; padding: 6px 14px; font-size: 15px; user-select: none; }
+    .deck-picker summary::-webkit-details-marker { display: none; }
+    .deck-picker summary::after { content: "▾"; margin-left: 6px; color: var(--ink-soft); }
+    .deck-picker[open] summary::after { content: "▴"; }
+    .deck-picker small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .deck-picker-list {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 4; /* under spindowns (5) */
+      width: max-content; min-width: 280px; max-width: calc(100vw - 32px);
+      max-height: min(432px, 60vh); overflow: hidden auto; padding: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; /* 8 decks scroll */
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow-md);
+    }
+    .saved-deck { display: flex; align-items: center; border-radius: 8px; }
+    .saved-deck:hover, .saved-deck[aria-current="true"] { background: var(--paper-2); }
+    .saved-deck .pick {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; text-align: left;
+      cursor: pointer; background: none; border: 0; color: var(--ink); font: inherit;
+    }
+    .saved-deck img, .saved-deck .no-art { width: 58px; height: 42px; flex: none; object-fit: cover; border-radius: 6px; background: var(--paper-3); }
+    .saved-deck .pick > span { min-width: 0; }
+    .saved-deck b, .saved-deck small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-deck b { font-weight: 600; font-size: 15px; }
+    .saved-deck small { color: var(--ink-soft); font-size: 13px; }
+    .saved-deck .forget {
+      flex: none; width: 32px; height: 32px; margin-right: 4px; border-radius: 50%; cursor: pointer;
+      background: none; border: 0; color: var(--ink-soft); font-size: 18px;
+    }
+    .saved-deck .forget:hover { background: var(--paper-3); color: var(--ink); }
+    .deck-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 15.5px; }
+    #deck-results { margin-top: 34px; }
+    .deck-heading { font-size: 24px; margin: 34px 0 4px; }
+    .deck-lede { margin: 0 0 12px; font-size: 15.5px; }
+    /* Each section of results is a card of its own, headed by the footer's brass diamond */
+    /* Opening or closing one is the visitor's choice; the heading is the toggle */
+    .panel {
+      margin-top: 22px; padding: 0 24px;
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-sm);
+    }
+    .panel[open] { padding-bottom: 26px; }
+    .panel[hidden] { display: none; }
+    .panel > summary {
+      display: flex; align-items: center; gap: 12px; padding: 20px 0; margin: 0;
+      cursor: pointer; list-style: none; user-select: none;
+    }
+    .panel[open] > summary { padding-bottom: 8px; }
+    .panel > summary::-webkit-details-marker { display: none; }
+    .panel > summary .deck-heading { margin: 0; }
+    .panel > summary:hover .deck-heading { color: var(--brass); }
+    .panel .deck-heading::before {
+      content: "◆"; color: var(--brass); font-size: .5em; vertical-align: .35em; margin-right: 10px;
+    }
+    .panel > summary::after {
+      content: ""; margin-left: auto; width: 9px; height: 9px; transform: rotate(45deg) translateY(-3px);
+      border-right: 2px solid var(--ink-faint); border-bottom: 2px solid var(--ink-faint); transition: transform .2s;
+    }
+    .panel[open] > summary::after { transform: rotate(225deg) translateY(-1px); }
+    .panel .more-wrap { margin-top: 22px; }
+    .panel .type-filter button:not([aria-pressed="true"]) { background: var(--paper); }
+    @media (max-width: 600px) { .panel { padding: 0 14px; border-radius: 12px; } .panel[open] { padding-bottom: 20px; } .panel > summary { padding: 16px 0; } }
+    .deck-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; align-items: start; }
+    @media (min-width: 900px) { .deck-list { grid-template-columns: 1fr 1fr; } }
+    .deck-list details { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+    .deck-list summary {
+      display: grid; grid-template-columns: 4.2em 1fr auto; align-items: center; gap: 4px 14px;
+      padding: 10px 14px; cursor: pointer; list-style: none;
+    }
+    .deck-list summary::-webkit-details-marker { display: none; }
+    .deck-list .sim { font: 20px/1 'Beleren Bold', Georgia, serif; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .deck-list .deck-name { min-width: 0; overflow-wrap: anywhere; }
+    .deck-list .deck-meta { grid-column: 2 / -1; font-size: 14px; color: var(--ink-soft); }
+    .deck-list .deck-body { padding: 0 14px 12px; border-top: 1px solid var(--rule); }
+    .deck-list .deck-body p { margin: 10px 0 6px; font-size: 15px; color: var(--ink-soft); }
+    @media (max-width: 600px) { .deck-list summary { grid-template-columns: 3.4em 1fr; } .deck-list summary > a.open { grid-column: 2; } }
+    /* A deck's mana curve: a column per mana value, its cards over it */
+    .mana-curve { display: flex; align-items: flex-end; gap: 8px; height: 140px; max-width: 520px; margin: 6px 0 18px; }
+    .mana-curve .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
+      font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .mana-curve .bar { width: 100%; min-height: 2px; margin: 3px 0 5px; background: var(--accent); border-radius: 4px 4px 0 0; }
+    .mana-curve .mv { font: 15px/1 'Beleren Bold', Georgia, serif; color: var(--ink); }
+    .combo-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+    .combo-list > li { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .combo-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .combo-cards .card.mini { width: min(112px, 24vw); animation: none; }
+    /* A package's details: its cards, what they cost, how it does */
+    .package-cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 6px; }
+    .package-cards .card.mini { width: min(132px, 28vw); animation: none; }
+    .package-cards .card.mini .card-meta { justify-content: center; font-size: 14px; }
+    .package-price { font-size: 18px; margin: 8px 0 18px; }
+    .package-part { margin: 0 0 22px; }
+    .combo-cards .card.mini .card-meta { justify-content: center; font-size: 13px; }
+    .combo-list .plus { color: var(--ink-faint); font-size: 15px; }
+    .combo-list .need { font-style: italic; }
+    .combo-list .choices { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px; border: 1px dashed var(--rule); border-radius: 10px; }
+    .combo-cards .card.missing .card-art { outline: 2px dashed var(--accent); outline-offset: 3px; }
+    .combo-cards .card.missing .card-meta { color: var(--accent); }
+    .combo-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 15px; }
+    .combo-box .result-stats { margin-top: 0; }
+    .combo-box h4 { margin: 6px 0 4px; font: 13px/1.4 'Beleren Bold', Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    .combo-box :is(ul, ol) { margin: 0 0 8px; padding-left: 22px; }
+    .combo-box li { padding: 2px 0; }
+    .combo-box p { margin: 6px 0; }
+    .combo-box img.mana { width: 1.05em; height: 1.05em; vertical-align: -0.15em; margin: 0 1px; }
+    .combo-list .combo-meta { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
+    .combo-list .combo-meta .link-button { font: inherit; }
+    .combo-list .combo-actions { margin-top: 4px; }
+    button.term { cursor: pointer; font: inherit; font-size: 15px; }
+    .type-filter { margin: 4px 0 2px; }
+    .type-filter button {
+      cursor: pointer; padding: 5px 14px; border-radius: 999px; font-size: 15.5px;
+      border: 1px solid var(--rule); background: var(--paper); transition: background .15s, border-color .15s;
+    }
+    .type-filter button:hover { border-color: var(--brass); }
+    .type-filter button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .type-filter small { margin-left: 5px; opacity: .75; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Commanders ---------- */
+    .filter-box {
+      flex: 1; max-width: 420px; padding: 9px 14px; font-size: 17px;
+      border: 1px solid var(--rule); border-radius: 10px; background: var(--paper);
+    }
+    .filter-box:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgb(168 131 74 / .22); }
+    a.card { text-decoration: none; }
+    .commander-head { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+    .commander-head h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 8px 0 4px; }
+    .commander-head .btn-quiet { display: inline-block; margin-top: 10px; text-decoration: none; }
+    .commander-art { display: flex; gap: 12px; }
+    .commander-art img { width: min(200px, 36vw); border-radius: 4.75% / 3.4%; box-shadow: var(--shadow-md); }
+    /* Partners: two cards at 90%, the one behind up and left so its name and cost show */
+    .pair { position: relative; display: block; aspect-ratio: 488 / 680; }
+    .commander-art .pair { width: min(230px, 40vw); }
+    .card .card-art.pair { overflow: visible; background: none; animation: none; box-shadow: none; }
+    .pair > :is(img, button) {
+      position: absolute; top: 0; left: 0; width: 90%; height: 90%; z-index: 1;
+      translate: 11.11% 11.11%;
+    }
+    .pair > .back { translate: 0 0; z-index: 0; }
+    /* Swapping: they slide apart, trade places on top halfway, and settle (not on first showing) */
+    .pair.shuffled > * { animation: to-front .45s ease-in-out; }
+    .pair.shuffled > .back { animation: to-back .45s ease-in-out; }
+    @keyframes to-front { from { translate: 0 0; z-index: 0; } 50% { translate: -22% 3%; z-index: 0; } 50.1% { z-index: 2; } to { z-index: 2; } }
+    @keyframes to-back { from { translate: 11.11% 11.11%; z-index: 1; } 50% { translate: 33% 8%; } to { z-index: 1; } }
+    .card-art.pair img { border-radius: 4.75% / 3.4%; box-shadow: 0 1px 1px rgb(0 0 0 / .25), 0 8px 16px -8px rgb(0 0 0 / .5); }
+    .commander-art .pair img { width: 100%; }
+    .theme-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
+    .sub-heading { font-size: 19px; margin: 26px 0 4px; }
+    /* Decks that missed the top cut against those that made it: a row per card, a dot for each on a 0-100% track */
+    .vs-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 4px; font-size: 15px; color: var(--ink-soft); }
+    .vs-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .vs-legend .missed::before { border: 2px solid var(--vs-missed); background: var(--paper); }
+    .vs-legend .made::before { background: var(--vs-made); border: 2px solid var(--vs-made); }
+    .vs-rows { list-style: none; margin: 6px 0 0; padding: 0; }
+    .vs-rows li { display: grid; grid-template-columns: minmax(0, 13em) 1fr 7em; align-items: center; gap: 12px; padding: 3px 0; }
+    .vs-rows .term { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vs-rows .group { display: block; margin: 10px 0 2px; font-size: 14px; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; }
+    .vs-track { position: relative; height: 20px; margin: 0 7px; background: linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 25% 100%; }
+    .vs-track .span { position: absolute; top: 9px; height: 2px; background: var(--ink-faint); }
+    /* its arrowhead, just short of the made-the-cut dot */
+    .vs-track .span::after { content: ""; position: absolute; top: -4px; border: 5px solid transparent; border-width: 5px 7px; }
+    .vs-track .span.up::after { right: 4px; border-left-color: var(--ink-faint); border-right-width: 0; }
+    .vs-track .span.down::after { left: 4px; border-right-color: var(--ink-faint); border-left-width: 0; }
+    .vs-legend .vs-how { flex-basis: 100%; margin: 0; }
+    .vs-track .dot { position: absolute; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+    .vs-track .missed { border: 2px solid var(--vs-missed); background: var(--paper); }
+    .vs-track .made { background: var(--vs-made); }
+    .vs-rows li.faint > :not(.vs-track), .vs-rows li.faint .span { opacity: .5; } /* could well be chance */
+    .vs-rows li.faint .dot:not(:hover):not(:focus) { opacity: .5; }
+    /* A dot's share pops up over it when pointed at, tapped or tabbed to; a wider target than the dot */
+    .vs-track .dot { cursor: default; z-index: 1; }
+    .vs-track .dot::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+    .vs-track .dot:hover, .vs-track .dot:focus-visible { z-index: 3; outline: none; box-shadow: 0 0 0 3px var(--focus); }
+    .vs-track .dot[data-tip]:hover::after, .vs-track .dot[data-tip]:focus::after {
+      content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      white-space: pre; padding: 3px 9px; /* a line per dot */ border-radius: 6px; font-size: 14px; line-height: 1.4;
+      background: var(--ink); color: var(--paper); box-shadow: var(--shadow-sm); pointer-events: none;
+    }
+    .vs-track .dot.tip-start[data-tip]::after { left: -4px; transform: none; }
+    .vs-track .dot.tip-end[data-tip]::after { left: auto; right: -4px; transform: none; }
+    .vs-rows .shares { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; text-align: right; display: flex; flex-direction: column; line-height: 1.25; }
+    .vs-rows .shares .gap { color: var(--ink); }
+    .vs-rows .shares .made { color: var(--vs-made); font-weight: bold; }
+    .vs-rows .shares .missed { color: var(--vs-missed); }
+    .vs-rows .scale { padding: 0; }
+    .vs-rows .more { display: flex; justify-content: center; margin: 8px 0 4px; }
+    .vs-rows .scale .vs-track { height: auto; background: none; display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-faint); }
+    /* A phone: the card and its shares on one line, its track under them */
+    @media (max-width: 560px) {
+      .vs-rows li { grid-template-columns: 1fr auto; gap: 2px 8px; }
+      .vs-rows .vs-track { grid-column: 1 / -1; grid-row: 2; }
+      .vs-rows .scale .vs-track { grid-row: 1; }
+    }
+    /* Tournament results */
+    .result-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; margin: 16px 0 4px; }
+    .stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; }
+    .stat .label { overflow-wrap: anywhere; } /* a long commander's name */
+    /* Lands' tiles: their text one block, centred, as much room above it as below */
+    #lands-stats .stat { justify-content: center; align-items: center; text-align: center; }
+    #lands-stats .label { line-height: 1.3; }
+    .stat-value { font: 30px/1.15 'Beleren Bold', Georgia, serif; color: var(--ink); }
+    .stat-note { font-size: 14px; color: var(--ink-soft); }
+    /* A difference's likely range: 0 in the middle, the range a bar, the difference a dot */
+    .stat-value .unsure { color: var(--ink-soft); } /* a difference too unsure to go on */
+    .gap-range { display: block; margin-top: 10px; font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+    .gap-range .axis { display: flex; justify-content: space-between; line-height: 1.3; }
+    .gap-range .track { position: relative; display: block; height: 16px; }
+    .gap-range .track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--rule); }
+    .gap-range .zero { position: absolute; left: 50%; top: 0; width: 2px; height: 16px; margin-left: -1px; background: var(--ink-faint); }
+    .gap-range .range { position: absolute; top: 3px; height: 10px; border-radius: 5px; background: var(--ink-faint); opacity: .55; }
+    .gap-range .dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+    .gap-range .ends { position: relative; display: block; height: 16px; color: var(--ink-soft); }
+    .gap-range .end { position: absolute; top: 1px; transform: translateX(-50%); white-space: nowrap; }
+    .gap-range .end.start { transform: none; }
+    .gap-range .end.stop { transform: translateX(-100%); }
+    .gap-range.up .range, .gap-range.up .dot { background: var(--up); opacity: 1; }
+    .gap-range.down .range, .gap-range.down .dot { background: var(--down); opacity: 1; }
+    .gap-range.up .range, .gap-range.down .range { opacity: .45; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .card-meta .up, .card-meta .down { font-weight: bold; }
+    .card-meta .faint { opacity: .6; font-weight: normal; }
+    .card-note { font-size: 13px; line-height: 1.35; color: var(--ink-soft); margin-top: -3px; }
+    .finish-list .finish {
+      display: grid; grid-template-columns: 3.4em 1fr auto; gap: 2px 12px; align-items: baseline;
+      padding: 10px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
+    }
+    .finish .place { grid-row: span 2; font: 20px/1 'Beleren Bold', Georgia, serif; color: var(--accent); }
+    .finish .deck-meta { grid-column: 2 / -1; }
+    .finish-links { display: flex; gap: 12px; justify-self: end; }
+    .deck-list.with-finishes { grid-template-columns: 1fr; }
+    .deck-body .added { color: var(--up); }
+    .deck-body .cut { color: var(--down); }
+    .source-note { font-size: 14px; margin: 26px 0 0; }
+    .highlights { margin-bottom: 22px; }
+    .pilot-search { display: grid; justify-items: center; gap: 6px; margin: 0 0 22px; }
+    .pilot-search .filter-box { width: 100%; max-width: 560px; }
+    .search-results { width: 100%; max-width: 760px; padding: 4px 22px 18px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 14px; }
+    .search-results .sub-heading { margin-top: 16px; }
+    .found-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+    .found-list small { color: var(--ink-soft); }
+    .pilot-kicker { margin: 14px 0 0; }
+    .commander-head .pilot-kicker + h2 { margin-top: 2px; }
+    .package-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0 4px; }
+    .package-pick .filter-box { flex: 1 1 280px; }
+    .package-pick .term-items { margin: 0; }
+    .package-pick .term span { margin-left: 6px; color: var(--ink-soft); }
+    .card-results { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper-2); }
+    .card-results p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+    .tour-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin: 14px 0 6px; }
+    .inline-field { grid-auto-flow: column; align-items: center; gap: 10px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .leaderboard { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .leaderboard th {
+      text-align: left; font-weight: normal; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap;
+      font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 17px; color: var(--ink-soft);
+    }
+    .leaderboard td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .leaderboard .num { text-align: right; }
+    .leaderboard .rank { width: 2.5em; color: var(--ink-faint); }
+    .leaderboard th button {
+      background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-soft);
+      font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 17px;
+    }
+    .leaderboard th[aria-sort] button { color: var(--ink); }
+    .leaderboard th[aria-sort="descending"] button::after { content: " \25BE"; }
+    .leaderboard td small { display: block; font-size: 13px; color: var(--ink-soft); }
+    .leaderboard .who { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+    .leaderboard .thumbs { display: flex; flex: none; }
+    .leaderboard .thumbs img { width: 46px; height: 34px; object-fit: cover; border-radius: 5px; box-shadow: var(--shadow-sm); }
+    .leaderboard .thumbs img + img { margin-left: -18px; }
+    .leaderboard tbody tr:hover { background: var(--paper-2); }
+    @media (max-width: 600px) {
+      .leaderboard .thumbs, .leaderboard .rank, .leaderboard .share { display: none; }
+      .leaderboard th, .leaderboard td { padding: 8px 5px; }
+      .leaderboard th, .leaderboard th button { font-size: 15px; white-space: normal; }
+      .leaderboard .who { min-width: 0; }
+    }
+    .type-filter button:disabled { opacity: .45; cursor: default; }
+    .trend-windows { justify-content: center; margin-bottom: 14px; }
+    .trend-summary { text-align: center; margin: 14px 0 0; }
+    .price-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+    /* A page's sections, one at a time (showSections in app.js), and how they're worked out */
+    .section-views { justify-content: center; margin: 20px 0 18px; }
+    .section-views button { font-size: 16px; }
+    .section-views.sub { justify-content: flex-start; margin: 18px 0 4px; }
+    .section-views.sub button { font-size: 15px; }
+    .section-how { max-width: 760px; margin: 30px auto 0; font-size: 15px; color: var(--ink-soft); }
+    .section-how summary { cursor: pointer; text-align: center; }
+    .section-how p { margin: 10px 0 0; }
+    .section-how p:empty { display: none; }
+    .section-how math[display="block"] { margin: 14px 0; font-size: 1.25em; color: var(--ink); }
+    /* A formula's letters, one a line: the letter, then what it is */
+    .formula-terms { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 14px; width: fit-content; margin: 0 auto 14px; }
+    .formula-terms math { font-size: 1.15em; color: var(--ink); justify-self: end; }
+    /* What a page's sections are narrowed to: a label, then its choices */
+    .scope-rows { display: grid; gap: 8px; margin: 18px 0 16px; }
+    .scope-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+    .scope-row .chips { justify-content: center; }
+    .scope-note { margin: 0; font-size: 15px; text-align: center; }
+    /* Back to the top, at the bottom of every page */
+    .to-top-wrap { text-align: center; margin: 36px 0 0; }
+    #reserved-sorts { margin: 18px 0 10px; }
+    #reserved-printings { justify-content: center; margin: 12px 0 0; }
+    .watch-button { font-size: 15px; padding: 3px 12px; }
+    .watch-button[aria-pressed="true"] { color: var(--brass); border-color: var(--brass); }
+    .watch-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .card-alts { margin: 0 0 18px; }
+    .card-alts .found-list { margin-top: 6px; }
+    /* Price charts: a line over time, with a crosshair and the day's price under the pointer */
+    .price-history { margin: -4px 0 18px; }
+    .price-history .chips button { font-size: 14px; padding: 2px 10px; }
+    #history-note { margin: 4px 0 0; font-size: 14px; }
+    .history-change { margin: 0 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+    .history-change .up, .history-change .down { font-weight: bold; }
+    .price-chart { position: relative; margin-top: 8px; touch-action: pan-y; }
+    .price-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .price-chart.wide { max-width: 900px; margin: 12px auto 4px; }
+    .price-chart .grid { stroke: var(--rule); stroke-width: 1; }
+    .price-chart .tick { fill: var(--ink-faint); font-size: 12px; font-family: inherit; font-variant-numeric: tabular-nums; }
+    .price-chart .line { fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .price-chart .est { fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: .45; }
+    .price-chart .gap { fill: none; stroke: var(--link); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .7; }
+    .price-chart .cross { stroke: var(--ink-faint); stroke-width: 1; }
+    .price-chart .dot { fill: var(--link); stroke: var(--paper); stroke-width: 2; }
+    .price-chart .tip {
+      position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px;
+      font-size: 14px; font-variant-numeric: tabular-nums; box-shadow: var(--shadow-sm);
+    }
+    /* Month charts (monthChart in app.js): the price chart's look, bars or lines; faded months have few decks */
+    .price-chart .faint { opacity: .4; }
+    .price-chart .bar { fill: var(--link); }
+    .price-chart .other { fill: none; stroke: var(--ink-faint); stroke-width: 1.5; stroke-linejoin: round; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+    .chart-legend span::before {
+      content: ""; display: inline-block; width: 14px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--link);
+    }
+    .chart-legend .other::before { background: var(--ink-faint); }
+    #commander-months { max-width: 900px; }
+    .months-heading { margin-top: 10px; }
+    #commander-months-box { margin-bottom: 18px; }
+    /* A card with a commander, in its details: over time, what it's played and wins more with, and a graph of those */
+    /* Opened from a commander page: wider, the card staying in view, its details and the rest in tabs */
+    #modal.wide { width: min(1180px, calc(100% - 32px)); }
+    @media (min-width: 701px) { #modal.wide .card-sheet-art { position: sticky; top: 0; align-self: start; } }
+    .card-details { display: flex; flex-direction: column; gap: 6px; }
+    .with-tabs { margin: 12px 0 6px; }
+    .with-panel { min-width: 0; }
+    .with-note { margin: 0 0 10px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+    /* A table: names in a column as wide as the longest, numbers beside them */
+    .with-list { display: grid; grid-template-columns: max-content 1fr; align-items: baseline; gap: 8px 18px; }
+    .with-list li { display: contents; }
+    .with-list li > button { justify-self: start; font-size: 16px; max-width: 18em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .with-list small { font-size: 16px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) { .with-list { grid-template-columns: 1fr; gap: 2px; } .with-list small { margin-bottom: 8px; } }
+    .gallery .card.faint > * { opacity: .55; } /* too few decks to go on */
+    .with-panel .link-button { margin-top: 8px; font-size: 16px; }
+    #with-kinds { margin-bottom: 4px; }
+    .with-panel .price-chart text { font-size: 14px; }
+    .synergy-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--ink-soft); }
+    .synergy-legend li { display: flex; align-items: center; gap: 8px; }
+    .synergy-legend svg { height: 10px; flex: none; overflow: visible; }
+    .synergy svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    :is(.synergy, .synergy-legend) :is(line, path) { stroke-width: 3; stroke-linecap: round; }
+    :is(.synergy, .synergy-legend) .pos { stroke: var(--up); }
+    :is(.synergy, .synergy-legend) .neg { stroke: var(--down); }
+    /* Win rate view: lines green or red by how the decks with both do; grey dots, too few to tell */
+    :is(.synergy, .synergy-legend) .tie.few { stroke: var(--ink-faint); stroke-dasharray: 0.1 7; stroke-width: 3.5; opacity: .7; }
+    .graph-views { margin: 0 0 8px; }
+    :is(.synergy, .synergy-legend) .tie.apart { stroke: var(--ink-soft); stroke-dasharray: 0.1 7; stroke-width: 4; }
+    .synergy .node { cursor: pointer; outline: none; }
+    .synergy .node .back { fill: var(--paper-3); }
+    .synergy .node .ring { fill: none; stroke: var(--paper); stroke-width: 2; }
+    .synergy .node line.split { stroke: var(--paper); stroke-width: 2; stroke-opacity: 1; } /* between a package's two cards */
+    .synergy .node.center .ring { stroke: var(--brass); stroke-width: 3; }
+    .synergy .node.missing .ring { stroke: var(--ink-faint); stroke-dasharray: 5 4; }
+    .synergy .node.wins .ring { stroke: var(--up); stroke-width: 2.5; }
+    .synergy .node.loses .ring { stroke: var(--down); stroke-width: 2.5; }
+    .synergy .node:hover .ring, .synergy .node:focus-visible .ring { stroke: var(--focus); stroke-width: 3; }
+    .synergy .hub { cursor: default; }
+    .synergy .node.missing image { opacity: .35; }
+    .synergy .node.partial image { opacity: .55; }
+    .synergy .node.partial .ring { stroke: var(--ink-soft); stroke-width: 2; }
+    /* how many of a package's cards a deck has, when only some */
+    .synergy rect.held { fill: var(--ink); }
+    .synergy .node text.held { fill: var(--paper); stroke: none; font-size: 12px; font-weight: bold; font-variant-numeric: tabular-nums; opacity: 1; }
+    .synergy-legend .held-sample { padding: 0 6px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: bold; }
+    .synergy .node.missing text { opacity: .7; }
+    .graph-crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+    .graph-crumbs .sep { color: var(--ink-faint); }
+    .graph-crumbs .link-button { font: inherit; }
+    .synergy text { font-family: inherit; font-size: 15px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+    .synergy.narrow text { font-size: 13px; }
+    .synergy .dim { opacity: .15; }
+    .synergy .edge-hit { stroke: transparent; stroke-width: 14; fill: none; cursor: help; }
+    .synergy .lit { stroke-width: 5; }
+    /* On a computer every scrollbar is a spindown (spindown.js): a d20 on a rail, the page's and each
+       scrolling box's, in place of their own, which are hidden */
+    html.spindowns, html.spindowns :is(dialog, .printings, .deck-picker-list) { scrollbar-width: none; }
+    html.spindowns::-webkit-scrollbar, html.spindowns :is(dialog, .printings, .deck-picker-list)::-webkit-scrollbar { display: none; }
+    html.spindowns :is(.printings, .deck-picker-list) { padding-right: 34px; } /* room for its die */
+    .spindown { position: fixed; z-index: 5; touch-action: none; user-select: none; }
+    details > .spindown { position: absolute; } /* moves with its menu; placed as fixed would be, put right by where it lands */
+    .spindown svg { display: block; overflow: visible; }
+    .spindown .track { fill: transparent; cursor: pointer; }
+    .spindown .rail { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+    .spindown .read { stroke: var(--brass); stroke-width: 3; stroke-linecap: round; pointer-events: none; transition: y2 .3s; }
+    .spindown .holder { cursor: grab; }
+    .spindown.held .holder { cursor: grabbing; }
+    .spindown .grip { fill: transparent; }
+    .spindown .die { transition: none; }
+    .spindown .die.settling { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+    .spindown .die .body { fill: var(--paper-2); stroke: var(--brass); stroke-width: 2; stroke-linejoin: round; }
+    .spindown .die .face { fill: var(--paper-3); stroke: var(--brass); stroke-width: 1.2; stroke-linejoin: round; }
+    .spindown .die .edge { stroke: var(--brass); stroke-width: 1; opacity: .7; }
+    .spindown .die .number { fill: var(--ink); font-weight: bold; font-family: inherit; font-variant-numeric: tabular-nums; }
+    .spindown .counter { cursor: pointer; }
+    .spindown .counter .hit { fill: transparent; }
+    .spindown .counter .token { fill: var(--paper); stroke: var(--brass); stroke-width: 1.5; transition: fill .3s; }
+    .spindown .counter .plus { stroke: var(--brass); stroke-width: 1.6; stroke-linecap: round; }
+    .spindown .counter.reached .token { fill: var(--brass); }
+    .spindown .counter.reached .plus { stroke: var(--paper); }
+    .spindown .counter:hover .token { fill: var(--focus); stroke: var(--focus); }
+    .spindown .counter:hover .plus { stroke: var(--paper); }
+    @media (prefers-reduced-motion: reduce) { .spindown .read, .spindown .counter .token, .spindown .die.settling { transition: none; } }
+    .synergy .hover-name { font-weight: bold; pointer-events: none; }
+    .field input.short { width: 90px; }
+    #trend-theme { width: 220px; max-width: 100%; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+    .card-actions a { text-decoration: none; }
+    @media (max-width: 600px) {
+      .commander-head { grid-template-columns: 1fr; }
+      .commander-art { justify-content: center; }
+      .commander-art img { width: min(200px, 42vw); }
+    }
+    .deck-list.plain summary { grid-template-columns: 1fr auto; }
+    .deck-list.plain .deck-meta { grid-column: 1 / -1; }
+    .deck-list .deck-body.type-groups { padding-top: 12px; columns: 2 260px; }
+    #average h3 { font-size: 20px; margin: 26px 0 0; }
+    #average h3 small { font-family: Georgia, serif; color: var(--ink-faint); font-size: 15px; margin-left: 8px; }
+    #average .gallery { margin-top: 12px; }
+    .average-export { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+    .type-groups { columns: 3 280px; column-gap: 28px; }
+    .type-group { break-inside: avoid; margin-bottom: 14px; }
+    .type-group h3 { font-size: 17px; margin-bottom: 6px; }
+    .type-group h3 small { font-family: Georgia, serif; color: var(--ink-faint); font-size: 14px; margin-left: 6px; }
+    .type-group .term-items { padding: 0; }
+
+    /* ---------- Footer ---------- */
+    .colophon { max-width: 980px; margin: 84px auto 0; padding-bottom: 44px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+    .ornament {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 30px;
+      color: var(--brass); font-size: 11px;
+    }
+    .ornament::before, .ornament::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--rule)); }
+    .ornament::after { transform: scaleX(-1); }
+    .credits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px 32px; }
+    .credits h2 { font: 16px/1.2 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--brass); margin-bottom: 6px; }
+    .credits p { margin: 0; }
+    .fine-print {
+      max-width: 700px; margin: 36px auto 0; padding-top: 18px; border-top: 1px solid var(--rule);
+      text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-faint);
+    }
+    .fine-print a { color: inherit; }
+    @media (max-width: 900px) { .credits { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 700px) { .credits { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .credits { grid-template-columns: 1fr; gap: 20px; } .colophon { margin-top: 56px; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    /* ==================== Mockup B: editorial. The art leads; sections read like a magazine ==================== */
+    :root {
+      --bg-top: #f7f4ee; --bg: #f3efe7; --bg-edge: #ebe5d9; --paper: #fbf9f4; --paper-2: #f4f0e8; --paper-3: #e9e3d6;
+      --ink: #161310; --ink-soft: #4b443b; --ink-faint: #6e6457; --rule: #d9d1c2; --brass: #9a7438;
+      --accent: #2f5d3d; --accent-hover: #284f34; --on-accent: #fbf9f4; --grain: 0;
+    }
+    :root[data-theme="dark"] {
+      --bg-top: #121010; --bg: #0e0c0b; --bg-edge: #090807; --paper: #171413; --paper-2: #1c1816; --paper-3: #26201c;
+      --ink: #f2ebe0; --ink-soft: #c6baa8; --ink-faint: #a3967f; --rule: #3a322b; --brass: #c9a066;
+      --accent: #3c6e48; --accent-hover: #467d53; --on-accent: #fbf7ee; --grain: 0;
+    }
+    body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.6; }
+
+    /* No boxes: a section is a rule, a heading and its content */
+    .panel { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: 0; margin-top: 40px; }
+    .panel > summary { padding: 28px 0 10px; }
+    .panel > summary .deck-heading { font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -.005em; }
+    .panel > summary .deck-heading::before { display: none; }
+    .stat { background: none; border: 0; border-left: 1px solid var(--rule); border-radius: 0; padding: 4px 20px; }
+    .stat:first-child { border-left: 0; padding-left: 0; }
+    .label, .leaderboard th { letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--brass); }
+
+    /* Views as a contents line */
+    .section-views { gap: 0 22px; justify-content: flex-start; border-bottom: 1px solid var(--rule); }
+    .section-views button { background: none !important; border: 0 !important; border-radius: 0 !important; padding: 10px 0 !important;
+      color: var(--ink-soft) !important; border-bottom: 2px solid transparent !important; margin-bottom: -1px; }
+    .section-views button[aria-pressed="true"] { color: var(--ink) !important; border-bottom-color: var(--ink) !important; }
+
+    /* The commander page opens on its art, like a feature's first spread */
+    .commander-head { position: relative; isolation: isolate; grid-template-columns: auto 1fr; padding: 56px 40px 36px;
+      margin: 0 calc(50% - 50vw) 8px; min-height: 420px; align-items: end; color: #f7f1e6; }
+    .commander-head::before { content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, rgb(10 8 6 / .15) 0%, rgb(10 8 6 / .55) 45%, rgb(10 8 6 / .92) 100%), var(--hero, none) center 28% / cover no-repeat; }
+    .commander-head h2 { font-size: clamp(36px, 6vw, 64px); color: #fbf6ec; letter-spacing: -.01em; }
+    .commander-head :is(p, a, .term, .label) { color: #eadfcd !important; }
+    .commander-head .term { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .25); }
+    .commander-head .commander-art img { width: min(150px, 30vw); box-shadow: 0 10px 30px rgb(0 0 0 / .6); }
+    .commander-head > div:last-child { max-width: 760px; }
+
+    /* Galleries with more room */
+    .card-grid { gap: 28px 22px; }
+
+    /* The landing page as a cover: a mosaic of large art with the names over it */
+    .land-tiles { grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 220px; gap: 10px; }
+    .land-tile { position: relative; border: 0; border-radius: 4px; background: #000; }
+    .land-tile:first-child { grid-row: span 2; }
+    .land-tile img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border: 0; opacity: .8; }
+    .land-tile h2, .land-tile p { position: relative; color: #fbf6ec; text-shadow: 0 1px 8px rgb(0 0 0 / .9); }
+    .land-tile h2 { margin-top: auto; font-size: 26px; }
+    .land-tile:first-child h2 { font-size: 40px; }
+    .land-tile p { color: #e9dfcf; }
+    .land-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(0 0 0 / .8)); }
+    .land-tile > * { z-index: 1; }
+    .land-tile .numeral { color: #e3bf86; }
+    @media (max-width: 900px) { .land-tiles { grid-template-columns: 1fr 1fr; } .land-tile:first-child { grid-column: span 2; grid-row: auto; } }
+    @media (max-width: 560px) {
+      .land-tiles { grid-template-columns: 1fr; grid-auto-rows: 150px; }
+      .land-tile, .land-tile:first-child { display: flex; grid-column: auto; }
+      .land-tile img { grid-row: auto; border: 0; }
+      .land-tile:first-child h2 { font-size: 26px; }
+      .land-tile p { display: none; }
+      .commander-head { padding: 40px 16px 24px; min-height: 360px; grid-template-columns: 1fr; }
+      .commander-head .commander-art { justify-content: flex-start; }
+      .commander-head .commander-art img { width: 96px; }
+    }
+    /* A one-row header on phones, as in A */
+    @media (max-width: 600px) {
+      .masthead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .masthead .tagline { display: none; }
+      .modes { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; margin-top: 4px; scrollbar-width: none; }
+      .modes a { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <div class="top-controls">
+    <select id="currency" class="pill" aria-label="Currency for prices" title="Currency for prices"></select>
+    <button id="theme-toggle" class="pill" type="button"></button>
+  </div>
+
+  <div class="page">
+    <header class="masthead">
+      <h1><a href="./">PlainSight</a></h1>
+      <p class="tagline">A plain-English card catalogue</p>
+      <nav class="modes" aria-label="What to search">
+        <a href="?search" id="mode-cards">Find cards</a>
+        <a href="?deck" id="mode-deck">Deck recommendations</a>
+        <a href="?commanders" id="mode-commanders">Commanders</a>
+        <a href="?trends" id="mode-trends">Trends</a>
+        <a href="?prices" id="mode-prices">Prices</a>
+        <a href="?tournaments" id="mode-tournaments">Tournaments</a>
+      </nav>
+    </header>
+
+    <main>
+      <form id="search" role="search">
+        <div class="searchbar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" name="q" id="q" autocomplete="off" spellcheck="false"
+                 placeholder="Describe a card, e.g. makes flying white creatures" aria-label="Describe the card you want">
+          <kbd class="kbd" title="Press / to search">/</kbd>
+          <button type="submit" class="btn-primary">Search</button>
+        </div>
+        <p class="examples">
+          <button type="button" id="random" class="link-button"><span aria-hidden="true">⚄</span> Random search</button>
+          <span class="sep" aria-hidden="true">·</span>
+          <button type="button" id="browse-terms" class="link-button">Browse all search terms</button>
+        </p>
+
+        <details class="filters" id="filters">
+          <summary><span class="label">Filters</span><span class="badge" id="filter-count" hidden></span></summary>
+          <div class="filter-body">
+            <fieldset>
+              <legend class="label">Color identity <span class="legend-note">— cards of exactly these colors</span></legend>
+              <div class="pips">
+                <label class="pip pip-w" title="White"><input type="checkbox" name="c" value="W" aria-label="White"><span aria-hidden="true">W</span></label>
+                <label class="pip pip-u" title="Blue"><input type="checkbox" name="c" value="U" aria-label="Blue"><span aria-hidden="true">U</span></label>
+                <label class="pip pip-b" title="Black"><input type="checkbox" name="c" value="B" aria-label="Black"><span aria-hidden="true">B</span></label>
+                <label class="pip pip-r" title="Red"><input type="checkbox" name="c" value="R" aria-label="Red"><span aria-hidden="true">R</span></label>
+                <label class="pip pip-g" title="Green"><input type="checkbox" name="c" value="G" aria-label="Green"><span aria-hidden="true">G</span></label>
+                <label class="pip pip-c" title="Colorless"><input type="checkbox" name="c" value="C" aria-label="Colorless"><span aria-hidden="true">C</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="label">Card type</legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="t" value="Creature"><span>Creature</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Instant"><span>Instant</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Sorcery"><span>Sorcery</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Artifact"><span>Artifact</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Enchantment"><span>Enchantment</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Planeswalker"><span>Planeswalker</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Land"><span>Land</span></label>
+                <label class="chip"><input type="checkbox" name="t" value="Battle"><span>Battle</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field-row">
+              <div class="field">
+                <span class="label" id="mv-label">Mana value</span>
+                <span class="range" role="group" aria-labelledby="mv-label">
+                  <input type="number" name="min" min="0" max="20" inputmode="numeric" placeholder="min" aria-label="Minimum mana value">
+                  to
+                  <input type="number" name="max" min="0" max="20" inputmode="numeric" placeholder="max" aria-label="Maximum mana value">
+                </span>
+              </div>
+              <label class="field">
+                <span class="label" id="price-label">Max price</span>
+                <span class="money" id="money" data-symbol="$"><input type="number" name="price" min="0" step="any" inputmode="decimal" placeholder="any"></span>
+              </label>
+              <label class="field">
+                <span class="label">Format</span>
+                <select name="f" id="format"><option value="">Any format</option></select>
+              </label>
+              <label class="field">
+                <span class="label">Set</span>
+                <input id="set" list="sets" placeholder="Any set" autocomplete="off">
+                <input type="hidden" name="s" id="set-code">
+                <datalist id="sets"></datalist>
+              </label>
+            </div>
+
+            <div class="filter-actions">
+              <a href="./" id="clear-filters">Clear filters</a>
+              <button type="submit" class="btn-primary">Apply</button>
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <!-- The landing page (no address but the site's): a page of its own, no header or search; its name,
+           a line on what it is, and a way into each part -->
+      <div class="landing" id="landing" hidden>
+        <header class="land-hero">
+          <div class="land-hero-text">
+            <h1>PlainSight</h1>
+            <p class="tagline land-tagline">A plain-English card catalogue</p>
+            <p class="land-lede">Search every Magic card in plain English, and see what Commander decks really
+              play, from public decklists and cEDH tournament results.</p>
+          </div>
+        </header>
+        <nav class="land-tiles" aria-label="Parts of the site">
+        <a class="land-tile" href="?search">
+          <img src="https://cards.scryfall.io/art_crop/front/7/1/711d4d54-5520-4de8-9b93-79902ed8e562.jpg" alt="" loading="lazy" decoding="async" title="Demonic Tutor (Alpha, Douglas Shuler)">
+          <h2><span class="numeral">I.</span>Find cards</h2>
+          <p>Describe a card the way you would at the table, then narrow it by color, type, format and price.</p>
+        </a>
+        <a class="land-tile" href="?deck">
+          <img src="https://cards.scryfall.io/art_crop/front/1/2/1224718a-e1a7-473d-ac9d-497e624376cd.jpg" alt="" loading="lazy" decoding="async" title="Counsel of the Soratami">
+          <h2><span class="numeral">II.</span>Deck recommendations</h2>
+          <p>Paste a Moxfield or Archidekt link or a decklist: the cards decks like yours play, what to cut, how many lands it wants, and what it’s worth.</p>
+        </a>
+        <a class="land-tile" href="?commanders">
+          <img src="https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg" alt="" loading="lazy" decoding="async" title="Atraxa, Praetors&#39; Voice">
+          <h2><span class="numeral">III.</span>Commanders</h2>
+          <p>Every commander’s decks: signature cards, an average deck, packages and combos, and how its cards do in tournaments.</p>
+        </a>
+        <a class="land-tile" href="?trends">
+          <img src="https://cards.scryfall.io/art_crop/front/a/d/ad88e5ee-0eee-47af-a7b4-9bac044e1c8c.jpg" alt="" loading="lazy" decoding="async" title="Accumulated Knowledge">
+          <h2><span class="numeral">IV.</span>Trends</h2>
+          <p>What decks have started playing lately: rising cards, commanders and combos.</p>
+        </a>
+        <a class="land-tile" href="?prices">
+          <img src="https://cards.scryfall.io/art_crop/front/8/6/861b5889-0183-4bee-afeb-a4b2aa700a8e.jpg" alt="" loading="lazy" decoding="async" title="Smothering Tithe">
+          <h2><span class="numeral">V.</span>Prices</h2>
+          <p>Every printing’s price since 2020, what’s rising and falling, spec buys, reprints and a watchlist.</p>
+        </a>
+        <a class="land-tile" href="?tournaments">
+          <img src="https://cards.scryfall.io/art_crop/front/7/2/726e8b29-13e9-4138-b6a9-d2a0d8188d1c.jpg" alt="" loading="lazy" decoding="async" title="Thassa&#39;s Oracle">
+          <h2><span class="numeral">VI.</span>Tournaments</h2>
+          <p>cEDH results: the commanders that win, the cards in their decks, top finishes and the pilots behind them.</p>
+        </a>
+        </nav>
+      </div>
+
+      <div class="intro" id="intro" hidden>
+        <section>
+          <h2><span class="numeral">I.</span>Describe it</h2>
+          <p>Say what the card does, the way you would at the table:
+            <a href="?q=punish+opponents+for+drawing+cards">punish opponents for drawing cards</a>,
+            <a href="?q=double+the+number+of+tokens">double the number of tokens</a>.</p>
+        </section>
+        <section>
+          <h2><span class="numeral">II.</span>Narrow it</h2>
+          <p>Filter by color identity, type, mana value, format and price, or just write
+            “budget” or “under $5” in your search.</p>
+        </section>
+        <section>
+          <h2><span class="numeral">III.</span>Sort it</h2>
+          <p>Order results by best match, popularity, release date, price or mana value.
+            Pick any card to see every printing and its price.</p>
+        </section>
+      </div>
+
+      <section class="results" id="results" hidden>
+        <div class="results-head">
+          <div class="recognized" id="recognized"></div>
+          <div class="toolbar">
+            <span class="count" id="count" role="status"></span>
+            <label class="sort"><span class="label">Sort by</span><select id="sort"></select></label>
+          </div>
+        </div>
+        <p class="message" id="message" hidden></p>
+        <div class="gallery" id="gallery"></div>
+        <div id="sentinel"></div>
+        <div class="more-wrap"><button id="more" class="btn-quiet" type="button" hidden>Show more</button></div>
+      </section>
+
+      <section class="deck-view" id="deck-view" hidden>
+        <form id="deck-form">
+          <div class="card-results" id="compare-target" hidden>
+            <span class="label">Comparing your deck with</span>
+            <p id="compare-target-text"></p>
+            <button type="button" class="btn-quiet" id="compare-instead">Get recommendations for this list instead</button>
+          </div>
+          <div class="deck-label-row">
+            <label class="label" for="decklist">Your Commander deck</label>
+            <details class="deck-picker" id="deck-picker" hidden>
+              <summary class="btn-quiet">Your decks <small id="deck-count"></small></summary>
+              <div class="deck-picker-list" id="saved-decks"></div>
+            </details>
+          </div>
+          <textarea id="decklist" rows="10" spellcheck="false" required
+                    placeholder="Paste a Moxfield or Archidekt link, or a decklist&#10;https://moxfield.com/decks/…&#10;&#10;1 Atraxa, Praetors' Voice *CMDR*&#10;1 Sol Ring"></textarea>
+          <div class="deck-actions">
+            <span class="muted" id="deck-note">Compared with public Commander decks on <a href="https://moxfield.com">Moxfield</a> and <a href="https://archidekt.com">Archidekt</a>.</span>
+            <button type="submit" class="btn-primary">Get recommendations</button>
+          </div>
+        </form>
+        <p class="message" id="deck-message" hidden></p>
+        <div id="deck-results" hidden>
+          <div class="results-head"><div class="recognized" id="deck-summary"></div></div>
+          <div class="chips type-filter section-views" id="deck-views" role="group" aria-label="Show"></div>
+          <div data-view="against">
+          <details class="panel" open id="against-panel" hidden>
+            <summary><h2 class="deck-heading" id="against-heading">Against their list</h2></summary>
+            <p class="muted deck-lede" id="against-lede"></p>
+            <h3 class="sub-heading" id="against-adds-heading">In their list, not yours: what to add</h3>
+            <p class="muted deck-lede" id="against-adds-lede"></p>
+            <div class="chips type-filter" id="against-adds-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="against-adds"></div>
+            <div class="more-wrap"><button id="more-against-adds" class="btn-quiet" type="button" hidden>Show more</button></div>
+            <h3 class="sub-heading" id="against-cuts-heading">In yours, not their list: what to cut</h3>
+            <p class="muted deck-lede" id="against-cuts-lede"></p>
+            <div class="chips type-filter" id="against-cuts-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="against-cuts"></div>
+            <div class="more-wrap"><button id="more-against-cuts" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="adds">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Cards to add</h2></summary>
+            <p class="muted deck-lede" id="adds-lede"></p>
+            <div class="chips type-filter" id="add-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="adds"></div>
+            <div class="more-wrap"><button id="more-adds" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="cuts">
+          <details class="panel" open id="cuts-section">
+            <summary><h2 class="deck-heading">Cards to cut</h2></summary>
+            <p class="muted deck-lede" id="cuts-lede"></p>
+            <div class="chips type-filter" id="cut-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="cuts"></div>
+            <div class="more-wrap"><button id="more-cuts" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="lands">
+          <details class="panel" open id="deck-lands-panel" hidden>
+            <summary><h2 class="deck-heading">Lands</h2></summary>
+            <p class="muted deck-lede" id="lands-lede"></p>
+            <div class="result-stats" id="lands-stats"></div>
+            <div id="land-picks-box">
+              <h3 class="sub-heading" id="land-picks-heading"></h3>
+              <p class="muted deck-lede" id="land-picks-lede"></p>
+              <div class="chips type-filter" id="land-picks-types" hidden></div>
+              <div class="gallery" id="land-picks"></div>
+              <div class="more-wrap"><button id="more-land-picks" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </div>
+            <h3 class="sub-heading" id="lands-why-heading"></h3>
+            <p class="muted deck-lede" id="lands-curve-lede"></p>
+            <div class="mana-curve" id="mana-curve" role="img"></div>
+            <p class="muted deck-lede" id="lands-why-lede"></p>
+            <div class="chips type-filter" id="lands-why-as" role="group" aria-label="Show"></div>
+            <p class="muted deck-lede" id="lands-group-lede"></p>
+            <div class="chips type-filter" id="lands-why-types" hidden></div>
+            <div class="gallery" id="lands-why"></div>
+            <div class="more-wrap"><button id="more-lands-why" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="combos">
+          <details class="panel" open id="deck-combos-panel" hidden>
+            <summary><h2 class="deck-heading">Combos</h2></summary>
+            <h3 class="sub-heading">In your deck</h3>
+            <p class="muted deck-lede" id="deck-combos-lede"></p>
+            <ol class="combo-list" id="deck-combos"></ol>
+            <div class="more-wrap"><button id="more-deck-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+            <div class="average-export" id="combos-export" hidden>
+              <button id="copy-combos" class="btn-quiet" type="button">Copy for a primer</button>
+              <span class="muted">Every combo above with its cards, what comes first, its steps and result, in Markdown;
+                Moxfield's primers show each [[card]] as the card.</span>
+            </div>
+            <h3 class="sub-heading">One card away</h3>
+            <p class="muted deck-lede" id="near-combos-lede"></p>
+            <ol class="combo-list" id="near-combos"></ol>
+            <div class="more-wrap"><button id="more-near-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="packages">
+          <details class="panel" open id="deck-packages-panel" hidden>
+            <summary><h2 class="deck-heading">Packages &amp; combos</h2></summary>
+            <div class="chips type-filter" id="deck-packages-as" role="group" aria-label="Show"></div>
+            <div id="deck-packages"></div>
+          </details>
+          </div>
+          <div data-view="tournament">
+          <details class="panel" open id="deck-tournament" hidden>
+            <summary><h2 class="deck-heading">Tournament check</h2></summary>
+            <p class="muted deck-lede" id="deck-tournament-lede"></p>
+            <h3 class="sub-heading">Your cards that win less</h3>
+            <p class="muted deck-lede" id="mine-less-lede"></p>
+            <div class="chips type-filter" id="mine-less-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="mine-less"></div>
+            <div class="more-wrap"><button id="more-mine-less" class="btn-quiet" type="button" hidden>Show more</button></div>
+            <h3 class="sub-heading">Cards that win more that you don't play</h3>
+            <p class="muted deck-lede" id="missing-more-lede"></p>
+            <div class="chips type-filter" id="missing-more-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="missing-more"></div>
+            <div class="more-wrap"><button id="more-missing-more" class="btn-quiet" type="button" hidden>Show more</button></div>
+            <div id="deck-cut" hidden>
+              <h3 class="sub-heading">Made the cut, or missed it</h3>
+              <p class="muted deck-lede" id="deck-cut-lede"></p>
+              <div class="vs-legend" id="deck-cut-legend"></div>
+              <ul class="vs-rows" id="deck-cut-rows"></ul>
+            </div>
+          </details>
+          </div>
+          <div data-view="similar">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">The decks behind these picks</h2></summary>
+            <p class="muted deck-lede">The decks most like yours. Open one to see what it plays that yours doesn't.</p>
+            <ol class="deck-list" id="similar"></ol>
+            <div class="more-wrap"><button id="more-decks" class="btn-quiet" type="button" hidden>Show more decks</button></div>
+          </details>
+          <details class="panel" open id="others-section">
+              <summary><h2 class="deck-heading">Decks like yours with other commanders</h2></summary>
+              <p class="muted deck-lede">Commanders whose decks play the most of your cards. Pick one to compare with their decks.</p>
+              <div class="term-items" id="others"></div>
+          </details>
+          </div>
+          <div data-view="worth">
+          <details class="panel" open id="deck-value-panel" hidden>
+            <summary><h2 class="deck-heading">What it's worth</h2></summary>
+            <div class="chips type-filter" id="deck-value-windows" role="group" aria-label="Period"></div>
+            <p class="muted deck-lede" id="deck-value-lede"></p>
+            <div class="chips type-filter" id="deck-value-order" role="group" aria-label="Order"></div>
+            <div class="chips type-filter" id="deck-movers-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="deck-movers"></div>
+            <div class="more-wrap"><button id="more-deck-movers" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <details class="section-how">
+            <summary>How these are worked out</summary>
+            <p id="deck-how"></p>
+          </details>
+        </div>
+      </section>
+
+      <section class="deck-view" id="commander-view" hidden>
+        <p class="message" id="commander-message" hidden></p>
+        <div id="commander-list" hidden>
+          <div class="results-head">
+            <input type="search" id="commander-filter" class="filter-box" placeholder="Search commanders, e.g. Derevi" aria-label="Search commanders">
+            <span class="count" id="commander-count" role="status"></span>
+          </div>
+          <p class="examples"><button type="button" id="random-commander" class="link-button"><span aria-hidden="true">⚄</span> Random commander</button></p>
+          <div class="gallery" id="commanders"></div>
+          <div class="more-wrap"><button id="more-commanders" class="btn-quiet" type="button" hidden>Show more</button></div>
+        </div>
+
+        <div id="card-page" hidden>
+          <div class="commander-head">
+            <div class="commander-art" id="card-art"></div>
+            <div>
+              <a href="?commanders">← All commanders</a>
+              <h2 id="card-name"></h2>
+              <p class="muted" id="card-meta"></p>
+              <a id="card-switch"></a>
+            </div>
+          </div>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading" id="card-heading">Commanders that play it</h2></summary>
+            <p class="muted deck-lede" id="card-lede"></p>
+            <div class="chips type-filter" id="card-themes" role="group" aria-label="Strategy"></div>
+            <div class="gallery" id="card-commanders"></div>
+            <div class="more-wrap"><button id="more-card-commanders" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+        </div>
+
+        <div id="commander-page" hidden>
+          <div class="commander-head">
+            <div class="commander-art" id="commander-art"></div>
+            <div>
+              <a href="?commanders">← All commanders</a>
+              <h2 id="commander-name"></h2>
+              <p class="muted" id="commander-meta"></p>
+              <p class="muted" id="commander-events" hidden></p>
+              <p class="theme-line" id="commander-themes" hidden></p>
+            </div>
+          </div>
+          <div class="scope-rows">
+            <div class="scope-row" id="builds-row">
+              <span class="label">Build</span>
+              <div class="chips type-filter" id="builds" role="group" aria-label="Build"></div>
+            </div>
+            <div class="scope-row" id="bracket-filter" hidden>
+              <span class="label">Bracket</span>
+              <div class="chips type-filter" id="brackets" role="group" aria-label="Bracket"></div>
+            </div>
+            <p class="muted scope-note" id="builds-lede"></p>
+          </div>
+          <div class="chips type-filter section-views" id="commander-views" role="group" aria-label="Show"></div>
+
+          <div data-view="cards">
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Signature cards</h2></summary>
+              <p class="muted deck-lede" id="signature-lede"></p>
+              <div class="chips type-filter" id="signature-types" role="group" aria-label="Card type"></div>
+              <div class="gallery" id="signature"></div>
+              <div class="more-wrap"><button id="more-signature" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </details>
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Most played</h2></summary>
+              <p class="muted deck-lede">Every card these decks play, most played first.</p>
+              <div class="chips type-filter" id="played-types" role="group" aria-label="Card type"></div>
+              <div class="gallery" id="played"></div>
+              <div class="more-wrap"><button id="more-played" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </details>
+          </div>
+
+          <div data-view="trends">
+            <details class="panel" open id="commander-trends">
+              <summary><h2 class="deck-heading">Trends</h2></summary>
+              <div id="commander-months-box" hidden>
+                <h3 class="sub-heading months-heading">Decks made per month</h3>
+                <div class="price-chart" id="commander-months"></div>
+                <p class="muted deck-lede" id="commander-months-note"></p>
+              </div>
+              <p class="muted deck-lede" id="commander-trends-lede"></p>
+              <div class="chips type-filter" id="commander-windows" role="group" aria-label="Period"></div>
+              <h3 class="sub-heading">Rising</h3>
+              <p class="muted deck-lede">Played more by the newer decks.</p>
+              <div class="chips type-filter" id="rising-types" role="group" aria-label="Card type"></div>
+              <div class="gallery" id="rising"></div>
+              <div class="more-wrap"><button id="more-rising" class="btn-quiet" type="button" hidden>Show more</button></div>
+              <h3 class="sub-heading">New cards</h3>
+              <p class="muted deck-lede">Cards from the last few months these decks picked up.</p>
+              <div class="chips type-filter" id="new-types" role="group" aria-label="Card type"></div>
+              <div class="gallery" id="new-cards"></div>
+              <div class="more-wrap"><button id="more-new" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </details>
+          </div>
+
+          <div data-view="tournaments">
+            <details class="panel" open id="results-panel" hidden>
+              <summary><h2 class="deck-heading">Tournament results</h2></summary>
+              <p class="muted deck-lede" id="results-lede"></p>
+              <div class="chips type-filter" id="results-windows" role="group" aria-label="Period"></div>
+              <div class="result-stats" id="results-stats"></div>
+              <div class="chips type-filter section-views sub" id="results-parts" role="group" aria-label="Show"></div>
+              <div data-part="cards">
+                <h3 class="sub-heading">Cards that win more</h3>
+                <p class="muted deck-lede" id="wins-more-lede"></p>
+                <div class="chips type-filter" id="wins-more-types" role="group" aria-label="Card type"></div>
+                <div class="gallery" id="wins-more"></div>
+                <div class="more-wrap"><button id="more-wins-more" class="btn-quiet" type="button" hidden>Show more</button></div>
+                <h3 class="sub-heading">New cards in tournaments</h3>
+                <p class="muted deck-lede" id="results-new-lede"></p>
+                <div class="chips type-filter" id="results-new-types" role="group" aria-label="Card type"></div>
+                <div class="gallery" id="results-new"></div>
+                <div class="more-wrap"><button id="more-results-new" class="btn-quiet" type="button" hidden>Show more</button></div>
+                <h3 class="sub-heading">Cards that win less</h3>
+                <p class="muted deck-lede" id="wins-less-lede"></p>
+                <div class="chips type-filter" id="wins-less-types" role="group" aria-label="Card type"></div>
+                <div class="gallery" id="wins-less"></div>
+                <div class="more-wrap"><button id="more-wins-less" class="btn-quiet" type="button" hidden>Show more</button></div>
+              </div>
+              <div data-part="topcut">
+                <p class="muted deck-lede" id="topcut-lede"></p>
+                <div class="vs-legend" id="topcut-legend"></div>
+                <ul class="vs-rows" id="topcut-rows"></ul>
+              </div>
+              <div data-part="finishes">
+                <p class="muted deck-lede" id="finishes-lede"></p>
+                <ol class="deck-list finish-list" id="finishes"></ol>
+                <div class="more-wrap"><button id="more-finishes" class="btn-quiet" type="button" hidden>Show more</button></div>
+              </div>
+              <div data-part="pilots">
+                <div id="pilots-section" hidden>
+                  <p class="muted deck-lede" id="pilots-lede"></p>
+                  <div class="term-items" id="pilots"></div>
+                </div>
+              </div>
+              <div data-part="test">
+                <p class="muted deck-lede">Add a card, or several that go together: the decks that play all of them
+                  against the decks that play none, over the period above.</p>
+                <div class="package-pick">
+                  <input type="search" id="package-input" class="filter-box" list="package-cards" autocomplete="off"
+                         placeholder="Add a card" aria-label="Add a card to test">
+                  <datalist id="package-cards"></datalist>
+                  <div class="term-items" id="package-chips"></div>
+                </div>
+                <div class="result-stats" id="package-result" hidden></div>
+                <p class="muted deck-lede" id="package-note"></p>
+              </div>
+            </details>
+          </div>
+
+          <div data-view="combos">
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Combos &amp; packages</h2></summary>
+              <div class="chips type-filter" id="combo-tabs" role="group" aria-label="Show"></div>
+              <div id="combos-tab">
+                <p class="muted deck-lede" id="combos-lede"></p>
+                <div class="chips type-filter" id="combos-as" role="group" aria-label="Show as"></div>
+                <div id="combos-graph" hidden></div>
+                <div id="combos-list">
+                  <ol class="combo-list" id="combos"></ol>
+                  <div class="more-wrap"><button id="more-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+                </div>
+              </div>
+              <div id="packages-tab" hidden>
+                <p class="muted deck-lede" id="packages-lede"></p>
+                <div class="chips type-filter" id="packages-as" role="group" aria-label="Show as"></div>
+                <div id="packages-graph" hidden></div>
+                <div id="packages-list">
+                  <ol class="combo-list" id="packages"></ol>
+                  <div class="more-wrap"><button id="more-packages" class="btn-quiet" type="button" hidden>Show more</button></div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div data-view="alike">
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Alike commanders</h2></summary>
+              <p class="muted deck-lede" id="alike-lede">The commanders whose decks play the most of the same cards, and the cards that make them alike.</p>
+              <div class="gallery" id="alike"></div>
+              <div class="more-wrap"><button id="more-alike" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </details>
+          </div>
+
+          <div data-view="average">
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Average deck</h2></summary>
+              <div class="chips type-filter" id="average-from" role="group" aria-label="Average of" hidden></div>
+              <p class="muted deck-lede" id="average-lede"></p>
+              <div class="average-export">
+                <button id="copy-average" class="btn-quiet" type="button">Copy list</button>
+                <button id="download-average" class="btn-quiet" type="button">Download .txt</button>
+                <a id="compare-average" class="btn-quiet" href="?deck">Compare your deck with it</a>
+                <span class="muted">Ready to paste into Moxfield, Archidekt or Deck recommendations.</span>
+              </div>
+              <div id="average"></div>
+            </details>
+          </div>
+
+          <div data-view="decklists">
+            <details class="panel" open>
+              <summary><h2 class="deck-heading">Decklists</h2></summary>
+              <p class="muted deck-lede">Newest first. Open one to see its cards.</p>
+              <ol class="deck-list plain" id="lists"></ol>
+              <div class="more-wrap"><button id="more-lists" class="btn-quiet" type="button" hidden>Show more decks</button></div>
+            </details>
+          </div>
+
+          <details class="section-how">
+            <summary>How these are worked out</summary>
+            <p id="commander-how"></p>
+            <p id="commander-builds-how"></p>
+            <p id="commander-source" hidden>Tournament data provided by <a href="https://topdeck.gg" target="_blank" rel="noopener">TopDeck.gg</a>.
+              <a id="results-source" target="_blank" rel="noopener">See this commander on edhtop16 ↗</a></p>
+          </details>
+        </div>
+      </section>
+      <section class="deck-view" id="trends-view" hidden>
+        <p class="message" id="trends-message" hidden></p>
+        <div id="trends-page" hidden>
+          <div class="chips type-filter trend-windows" id="trend-windows" role="group" aria-label="Period"></div>
+          <form class="filters-form" id="trend-form">
+            <details class="filters" id="trend-filters">
+              <summary><span class="label">Filters</span><span class="badge" id="trend-filter-count" hidden></span></summary>
+              <div class="filter-body">
+                <fieldset>
+                  <legend class="label">Color identity <span class="legend-note">— commanders of exactly these colors</span></legend>
+                  <div class="pips">
+                    <label class="pip pip-w" title="White"><input type="checkbox" name="c" value="W" aria-label="White"><span aria-hidden="true">W</span></label>
+                    <label class="pip pip-u" title="Blue"><input type="checkbox" name="c" value="U" aria-label="Blue"><span aria-hidden="true">U</span></label>
+                    <label class="pip pip-b" title="Black"><input type="checkbox" name="c" value="B" aria-label="Black"><span aria-hidden="true">B</span></label>
+                    <label class="pip pip-r" title="Red"><input type="checkbox" name="c" value="R" aria-label="Red"><span aria-hidden="true">R</span></label>
+                    <label class="pip pip-g" title="Green"><input type="checkbox" name="c" value="G" aria-label="Green"><span aria-hidden="true">G</span></label>
+                    <label class="pip pip-c" title="Colorless"><input type="checkbox" name="c" value="C" aria-label="Colorless"><span aria-hidden="true">C</span></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend class="label">Bracket <span class="legend-note">— what their decks typically are</span></legend>
+                  <div class="chips">
+                    <label class="chip"><input type="checkbox" name="b" value="1"><span>1 Exhibition</span></label>
+                    <label class="chip"><input type="checkbox" name="b" value="2"><span>2 Core</span></label>
+                    <label class="chip"><input type="checkbox" name="b" value="3"><span>3 Upgraded</span></label>
+                    <label class="chip"><input type="checkbox" name="b" value="4"><span>4 Optimized</span></label>
+                    <label class="chip"><input type="checkbox" name="b" value="5"><span>5 cEDH</span></label>
+                  </div>
+                </fieldset>
+                <div class="field-row">
+                  <label class="field">
+                    <span class="label">Strategy</span>
+                    <input type="search" name="theme" id="trend-theme" list="trend-themes" placeholder="e.g. tokens, sacrifice" autocomplete="off">
+                    <datalist id="trend-themes"></datalist>
+                  </label>
+                  <label class="field">
+                    <span class="label" id="budget-label">Max deck price</span>
+                    <span class="money" id="budget-money" data-symbol="$"><input type="number" name="budget" min="0" step="any" inputmode="decimal" placeholder="any"></span>
+                  </label>
+                  <label class="field">
+                    <span class="label">Commanders</span>
+                    <select name="kind"><option value="">Any</option><option value="single">One commander</option><option value="partners">Partners</option></select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Min. decks</span>
+                    <input type="number" name="min" min="0" inputmode="numeric" placeholder="any" class="short">
+                  </label>
+                </div>
+                <div class="filter-actions">
+                  <a href="?trends" id="clear-trend-filters">Clear filters</a>
+                </div>
+              </div>
+            </details>
+          </form>
+          <p class="muted trend-summary" id="trend-summary" role="status"></p>
+          <div class="chips type-filter section-views" id="trend-views" role="group" aria-label="Show"></div>
+
+          <div data-view="commanders">
+          <details class="panel" open id="rising-commanders-panel">
+            <summary><h2 class="deck-heading">Rising commanders</h2></summary>
+            <p class="muted deck-lede">Commanders with more new decks than their share of all decks would give them.</p>
+            <div class="gallery" id="rising-commanders"></div>
+            <div class="more-wrap"><button id="more-rising-commanders" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Most popular commanders</h2></summary>
+            <p class="muted deck-lede" id="popular-commanders-lede"></p>
+            <div class="gallery" id="popular-commanders"></div>
+            <div class="more-wrap"><button id="more-popular-commanders" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="cards">
+          <details class="panel" open id="rising-cards-panel">
+            <summary><h2 class="deck-heading">Rising cards</h2></summary>
+            <p class="muted deck-lede">Cards new decks play more often than these commanders' decks do overall.</p>
+            <div class="chips type-filter" id="trend-rising-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="trend-rising"></div>
+            <div class="more-wrap"><button id="more-trend-rising" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Most played cards</h2></summary>
+            <p class="muted deck-lede" id="trend-played-lede"></p>
+            <div class="chips type-filter" id="trend-played-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="trend-played"></div>
+            <div class="more-wrap"><button id="more-trend-played" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">New cards</h2></summary>
+            <p class="muted deck-lede">Cards from the last few months, by how many of these decks play them.</p>
+            <div class="chips type-filter" id="trend-new-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="trend-new"></div>
+            <div class="more-wrap"><button id="more-trend-new" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="combos">
+          <p class="muted deck-lede" id="trend-combos-note" hidden></p>
+          <details class="panel" open id="rising-combos-panel">
+            <summary><h2 class="deck-heading">Rising combos</h2></summary>
+            <p class="muted deck-lede" id="trend-rising-combos-lede"></p>
+            <ol class="combo-list" id="trend-rising-combos"></ol>
+            <div class="more-wrap"><button id="more-trend-rising-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Most played combos</h2></summary>
+            <p class="muted deck-lede" id="trend-played-combos-lede"></p>
+            <ol class="combo-list" id="trend-played-combos"></ol>
+            <div class="more-wrap"><button id="more-trend-played-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">New combos</h2></summary>
+            <p class="muted deck-lede" id="trend-new-combos-lede"></p>
+            <ol class="combo-list" id="trend-new-combos"></ol>
+            <div class="more-wrap"><button id="more-trend-new-combos" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <details class="section-how">
+            <summary>How these are worked out</summary>
+            <p id="trends-how"></p>
+          </details>
+        </div>
+      </section>
+      <section class="deck-view" id="prices-view" hidden>
+        <p class="message" id="prices-message" hidden></p>
+        <div id="prices-page" hidden>
+          <div class="pilot-search">
+            <input type="search" id="price-lookup" class="filter-box" autocomplete="off"
+                   placeholder="Look up a card: its price over time, every printing" aria-label="Look up a card's prices">
+            <p class="muted deck-lede" id="price-lookup-note"></p>
+            <div class="search-results" id="price-lookup-results" hidden></div>
+          </div>
+          <div class="chips type-filter section-views" id="price-views" role="group" aria-label="Show"></div>
+          <div class="price-view" data-view="watch">
+          <p class="message" id="watch-empty" hidden>Nothing here yet: open a card and press ☆ Watch its price.</p>
+          <details class="panel" open id="watch-panel" hidden>
+            <summary><h2 class="deck-heading" id="watch-heading">Your watchlist</h2></summary>
+            <p class="muted deck-lede" id="watch-lede"></p>
+            <div class="watch-actions">
+              <button type="button" class="btn-quiet" id="watch-share">Copy a link to this list</button>
+              <button type="button" class="btn-quiet" id="watch-keep" hidden>Add these to my watchlist</button>
+            </div>
+            <div class="chips type-filter" id="watch-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="watch"></div>
+            <div class="more-wrap"><button id="more-watch" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-filters">
+            <div class="chips type-filter" id="price-windows" role="group" aria-label="Period" data-views="movers reserve"></div>
+            <div class="chips type-filter" id="price-finishes" role="group" aria-label="Finish" data-views="movers reserve"></div>
+            <div class="chips type-filter" id="price-bands" role="group" aria-label="Price" data-views="movers spec buyouts spikes reprints"></div>
+          </div>
+          <form class="filters-form" id="price-form" data-views="movers spec buyouts spikes reprints reserve">
+            <details class="filters" id="price-filters">
+              <summary><span class="label">Filters</span><span class="badge" id="price-filter-count" hidden></span></summary>
+              <div class="filter-body">
+                <fieldset>
+                  <legend class="label">Color identity <span class="legend-note">— cards of exactly these colors</span></legend>
+                  <div class="pips">
+                    <label class="pip pip-w" title="White"><input type="checkbox" name="c" value="W" aria-label="White"><span aria-hidden="true">W</span></label>
+                    <label class="pip pip-u" title="Blue"><input type="checkbox" name="c" value="U" aria-label="Blue"><span aria-hidden="true">U</span></label>
+                    <label class="pip pip-b" title="Black"><input type="checkbox" name="c" value="B" aria-label="Black"><span aria-hidden="true">B</span></label>
+                    <label class="pip pip-r" title="Red"><input type="checkbox" name="c" value="R" aria-label="Red"><span aria-hidden="true">R</span></label>
+                    <label class="pip pip-g" title="Green"><input type="checkbox" name="c" value="G" aria-label="Green"><span aria-hidden="true">G</span></label>
+                    <label class="pip pip-c" title="Colorless"><input type="checkbox" name="c" value="C" aria-label="Colorless"><span aria-hidden="true">C</span></label>
+                  </div>
+                </fieldset>
+                <div class="field-row">
+                  <div class="field">
+                    <span class="label" id="price-mv-label">Mana value</span>
+                    <span class="range" role="group" aria-labelledby="price-mv-label">
+                      <input type="number" name="min" min="0" max="20" inputmode="numeric" placeholder="min" aria-label="Minimum mana value">
+                      to
+                      <input type="number" name="max" min="0" max="20" inputmode="numeric" placeholder="max" aria-label="Maximum mana value">
+                    </span>
+                  </div>
+                  <label class="field">
+                    <span class="label">Format</span>
+                    <select name="f" id="price-format"><option value="">Any format</option></select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Set <span class="legend-note">— the printing's</span></span>
+                    <input id="price-set" list="sets" placeholder="Any set" autocomplete="off">
+                  </label>
+                </div>
+                <div class="filter-actions">
+                  <a href="?prices" id="clear-price-filters">Clear filters</a>
+                </div>
+              </div>
+            </details>
+          </form>
+          <div class="price-view" data-view="movers">
+          <p class="muted trend-summary" id="price-summary" role="status"></p>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Rising prices</h2></summary>
+            <p class="muted deck-lede" id="price-rising-lede"></p>
+            <div class="chips type-filter" id="price-rising-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="price-rising"></div>
+            <div class="more-wrap"><button id="more-price-rising" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Falling prices</h2></summary>
+            <p class="muted deck-lede" id="price-falling-lede"></p>
+            <div class="chips type-filter" id="price-falling-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="price-falling"></div>
+            <div class="more-wrap"><button id="more-price-falling" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-view" data-view="spec">
+          <details class="panel" open id="spec-panel" hidden>
+            <summary><h2 class="deck-heading">Spec buys</h2></summary>
+            <p class="muted deck-lede" id="spec-buys-lede"></p>
+            <div class="chips type-filter" id="spec-buys-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="spec-buys"></div>
+            <div class="more-wrap"><button id="more-spec-buys" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-view" data-view="buyouts">
+          <details class="panel" open id="buyouts-panel" hidden>
+            <summary><h2 class="deck-heading">Buyouts</h2></summary>
+            <p class="muted deck-lede" id="buyouts-lede"></p>
+            <div class="chips type-filter" id="buyouts-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="buyouts"></div>
+            <div class="more-wrap"><button id="more-buyouts" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-view" data-view="spikes">
+          <details class="panel" open id="spikes-panel" hidden>
+            <summary><h2 class="deck-heading">Tournament spikes</h2></summary>
+            <p class="muted deck-lede" id="spikes-lede"></p>
+            <div class="chips type-filter" id="spikes-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="spikes"></div>
+            <div class="more-wrap"><button id="more-spikes" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-view" data-view="reprints">
+          <details class="panel" open id="reprints-panel" hidden>
+            <summary><h2 class="deck-heading">Reprinted lately</h2></summary>
+            <p class="muted deck-lede" id="reprints-lede"></p>
+            <div class="chips type-filter" id="reprints-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="reprints"></div>
+            <div class="more-wrap"><button id="more-reprints" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div class="price-view" data-view="reserve">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Reserve list</h2></summary>
+            <p class="muted deck-lede" id="reserved-lede"></p>
+            <div class="chips type-filter" id="reserved-printings" role="group" aria-label="Printings"></div>
+            <div class="price-chart wide" id="reserved-chart"></div>
+            <div class="chips type-filter" id="reserved-sorts" role="group" aria-label="Order"></div>
+            <div class="chips type-filter" id="reserved-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="reserved"></div>
+            <div class="more-wrap"><button id="more-reserved" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <details class="section-how">
+            <summary>How these are worked out</summary>
+            <p id="price-how"></p>
+            <p>Prices are TCGplayer's, through <a href="https://scryfall.com">Scryfall</a> and <a href="https://mtgjson.com">MTGJSON</a>,
+              in US dollars converted to yours. Each is the median of its last 3 days, so one odd sale doesn't make a card
+              rise or fall. Prices aren't split by condition, so a card that rarely sells can swing with which copies sold.</p>
+          </details>
+        </div>
+      </section>
+      <section class="deck-view" id="tournaments-view" hidden>
+        <p class="message" id="tournaments-message" hidden></p>
+        <div id="tournaments-page" hidden>
+          <div class="pilot-search">
+            <input type="search" id="pilot-input" class="filter-box" autocomplete="off"
+                   placeholder="Search pilots: every deck, favorite card and finish of theirs" aria-label="Search pilots">
+            <p class="muted deck-lede" id="pilot-note"></p>
+            <div class="search-results" id="pilot-results" hidden></div>
+          </div>
+          <section id="highlights-section" class="highlights" hidden>
+            <h2 class="sub-heading" id="highlights-heading"></h2>
+            <div class="result-stats" id="highlights"></div>
+          </section>
+          <div class="chips type-filter trend-windows" id="tour-windows" role="group" aria-label="Period"></div>
+          <div class="result-stats" id="tour-stats"></div>
+          <div class="chips type-filter section-views" id="tour-views" role="group" aria-label="Show"></div>
+          <div data-view="commanders">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Commanders</h2></summary>
+            <p class="muted deck-lede" id="tour-commanders-lede"></p>
+            <div id="tour-filters"></div>
+            <div class="tour-controls">
+              <input type="search" id="tour-filter" class="filter-box" placeholder="Search commanders" aria-label="Search commanders">
+              <label class="field inline-field"><span class="label">Min. decks</span>
+                <input type="number" id="tour-min" min="1" inputmode="numeric" class="short"></label>
+            </div>
+            <div class="table-wrap">
+              <table class="leaderboard" id="tour-table">
+                <thead><tr>
+                  <th scope="col" class="rank">#</th>
+                  <th scope="col">Commander</th>
+                  <th scope="col" class="num"><button type="button" data-sort="decks">Decks</button></th>
+                  <th scope="col" class="num"><button type="button" data-sort="ppg">Points/game</button></th>
+                  <th scope="col" class="num"><button type="button" data-sort="wins">Win rate</button></th>
+                  <th scope="col" class="num"><button type="button" data-sort="cut">Top cut</button></th>
+                </tr></thead>
+                <tbody id="tour-rows"></tbody>
+              </table>
+            </div>
+            <div class="more-wrap"><button id="more-tour" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <div data-view="pilots">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Pilots</h2></summary>
+            <div id="ranking" hidden>
+              <p class="muted deck-lede" id="ranking-lede"></p>
+              <label class="field inline-field tour-controls"><span class="label">Min. decks</span>
+                <input type="number" id="ranking-min" min="1" value="5" inputmode="numeric" class="short"></label>
+              <div class="table-wrap">
+                <table class="leaderboard" id="ranking-table">
+                  <thead><tr>
+                    <th scope="col" class="rank">#</th>
+                    <th scope="col">Pilot</th>
+                    <th scope="col" class="num"><button type="button" data-sort="decks">Decks</button></th>
+                    <th scope="col" class="num"><button type="button" data-sort="points">Points</button></th>
+                    <th scope="col" class="num"><button type="button" data-sort="ppg">Points/game</button></th>
+                    <th scope="col" class="num"><button type="button" data-sort="wins">Win rate</button></th>
+                    <th scope="col" class="num"><button type="button" data-sort="cut">Top cut</button></th>
+                  </tr></thead>
+                  <tbody id="ranking-rows"></tbody>
+                </table>
+              </div>
+              <div class="more-wrap"><button id="more-ranking" class="btn-quiet" type="button" hidden>Show more</button></div>
+            </div>
+          </details>
+          </div>
+          <div data-view="cards">
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Cards that win more</h2></summary>
+            <p class="muted deck-lede" id="tour-more-lede"></p>
+            <div class="chips type-filter" id="tour-more-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="tour-more"></div>
+            <div class="more-wrap"><button id="more-tour-more" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">New cards</h2></summary>
+            <p class="muted deck-lede" id="tour-new-lede"></p>
+            <div class="chips type-filter" id="tour-new-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="tour-new"></div>
+            <div class="more-wrap"><button id="more-tour-new" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Cards that win less</h2></summary>
+            <p class="muted deck-lede" id="tour-less-lede"></p>
+            <div class="chips type-filter" id="tour-less-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="tour-less"></div>
+            <div class="more-wrap"><button id="more-tour-less" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          </div>
+          <details class="section-how">
+            <summary>How these are worked out</summary>
+            <p id="tour-how"></p>
+            <p>Tournament data provided by <a href="https://topdeck.gg" target="_blank" rel="noopener">TopDeck.gg</a>:
+            cEDH tournaments of 16 players or more.</p>
+          </details>
+
+        </div>
+        <div id="pilot-page" hidden>
+          <div class="commander-head">
+            <div class="commander-art" id="pilot-art"></div>
+            <div>
+              <a href="?tournaments">← All tournaments</a>
+              <p class="label pilot-kicker">cEDH pilot</p>
+              <h2 id="pilot-name"></h2>
+              <p class="muted" id="pilot-meta"></p>
+              <p class="theme-line" id="pilot-best" hidden></p>
+              <p class="theme-line" id="pilot-commanders"></p>
+            </div>
+          </div>
+          <div class="result-stats" id="pilot-stats"></div>
+          <details class="panel" open id="pilot-cards-panel">
+            <summary><h2 class="deck-heading">Favorite cards</h2></summary>
+            <p class="muted deck-lede" id="pilot-cards-lede"></p>
+            <div class="chips type-filter" id="pilot-cards-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="pilot-cards"></div>
+            <div class="more-wrap"><button id="more-pilot-cards" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open id="pilot-lists-panel" hidden>
+            <summary><h2 class="deck-heading">List over time</h2></summary>
+            <p class="muted deck-lede" id="pilot-lists-lede"></p>
+            <div class="chips type-filter" id="pilot-lists-commanders" role="group" aria-label="Commander"></div>
+            <h3 class="sub-heading">Cards they changed</h3>
+            <p class="muted deck-lede" id="pilot-changed-lede"></p>
+            <div class="chips type-filter" id="pilot-changed-types" role="group" aria-label="Card type"></div>
+            <div class="gallery" id="pilot-changed"></div>
+            <div class="more-wrap"><button id="more-pilot-changed" class="btn-quiet" type="button" hidden>Show more</button></div>
+            <h3 class="sub-heading">Event by event</h3>
+            <p class="muted deck-lede">Newest first: their win rate at each event, and what changed from the list before. Open one for the cards.</p>
+            <ol class="deck-list" id="pilot-versions"></ol>
+            <div class="more-wrap"><button id="more-pilot-versions" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <details class="panel" open id="pilot-rivals-panel" hidden>
+            <summary><h2 class="deck-heading">Often at the same events</h2></summary>
+            <p class="muted deck-lede">The pilots they've played the most events with, and at how many of those they placed higher.</p>
+            <div class="term-items" id="pilot-rivals"></div>
+          </details>
+          <details class="panel" open>
+            <summary><h2 class="deck-heading">Tournaments</h2></summary>
+            <p class="muted deck-lede">Newest first, each with its decklist. Records are won–lost–drawn.</p>
+            <ol class="deck-list finish-list" id="pilot-events"></ol>
+            <div class="more-wrap"><button id="more-pilot-events" class="btn-quiet" type="button" hidden>Show more</button></div>
+          </details>
+          <p class="muted source-note">Tournament data provided by <a href="https://topdeck.gg" target="_blank" rel="noopener">TopDeck.gg</a>:
+            cEDH tournaments of 16 players or more. A pilot is who TopDeck.gg says played the deck.</p>
+        </div>
+      </section>
+      <div class="to-top-wrap"><button type="button" class="btn-quiet" id="to-top">↑ To top</button></div>
+    </main>
+
+    <footer class="colophon">
+      <div class="ornament" aria-hidden="true">◆</div>
+      <div class="credits">
+        <section>
+          <h2 class="label">Card data</h2>
+          <p>Cards and images from <a href="https://scryfall.com">Scryfall</a>,
+            <span id="updated">updated weekly</span>.</p>
+        </section>
+        <section>
+          <h2 class="label">What cards do</h2>
+          <p>Function tags from the community <a href="https://tagger.scryfall.com">Scryfall Tagger</a> project.</p>
+        </section>
+        <section>
+          <h2 class="label">Decklists</h2>
+          <p>Deck recommendations from public decklists on <a href="https://moxfield.com">Moxfield</a> and
+            <a href="https://archidekt.com">Archidekt</a>, and deck links from both.</p>
+        </section>
+        <section>
+          <h2 class="label">Tournaments</h2>
+          <p>Tournament data provided by <a href="https://topdeck.gg" target="_blank" rel="noopener">TopDeck.gg</a>.</p>
+        </section>
+        <section>
+          <h2 class="label">Prices</h2>
+          <p>Scryfall's US prices (on tiles, each card's cheapest printing), converted with
+            <a href="https://frankfurter.dev">Frankfurter</a> at European Central Bank rates.</p>
+        </section>
+      </div>
+      <p class="fine-print">PlainSight is free, with nothing to install. The source is on
+        <a href="https://github.com/GrahamIrwin/PlainSight">GitHub</a>.<br>
+        PlainSight is unofficial Fan Content permitted under the
+        <a href="https://company.wizards.com/en/legal/fancontentpolicy">Fan Content Policy</a>.
+        Not approved/endorsed by Wizards. Portions of the materials used are property of
+        Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+    </footer>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modal-name">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <div class="card-sheet-art">
+      <div class="foil-wrapper" id="foil-wrapper"><img id="modal-img" alt=""></div>
+      <button type="button" class="flip" id="modal-flip" aria-label="Flip card" title="Flip card" hidden>↻</button>
+    </div>
+    <div class="card-sheet-info">
+      <h2 id="modal-name"></h2>
+      <p class="muted" id="modal-type" style="margin:0"></p>
+      <p class="muted" id="modal-set" style="margin:0;font-size:15px"></p>
+      <div class="chips type-filter with-tabs" id="with-tabs" role="group" aria-label="Show" hidden></div>
+      <div data-with="details" class="card-details">
+      <div class="price-row">
+        <span class="price-line" id="price"></span>
+        <label class="switch" id="foil-label" hidden><input type="checkbox" id="foil"> Foil</label>
+        <button type="button" class="btn-quiet watch-button" id="watch-button" hidden></button>
+      </div>
+      <div class="price-history" id="price-history" hidden>
+        <p class="history-change" id="history-change"></p>
+        <div class="chips type-filter" id="history-ranges" role="group" aria-label="Period"></div>
+        <div class="price-chart" id="history-chart"></div>
+        <p class="muted" id="history-note"></p>
+      </div>
+      <div class="card-alts" id="card-alts" hidden>
+        <span class="label">Cheaper cards that do the same thing</span>
+        <ul class="found-list" id="alts"></ul>
+      </div>
+      <span class="label">Printings</span>
+      <ul class="printings" id="printings"></ul>
+      <div class="card-results" id="card-results" hidden></div>
+      <div class="card-actions" id="card-actions" hidden>
+        <a id="as-commander" class="btn-quiet" hidden>View as commander</a>
+        <a id="in-decks" class="btn-quiet">View in commander decks</a>
+        <a id="in-tournaments" class="btn-quiet" hidden>View in tournament decks</a>
+      </div>
+      <a id="scryfall-link" target="_blank" rel="noopener">View on Scryfall ↗</a>
+      </div>
+      <div class="with-panel" hidden data-with="synergy">
+        <div id="synergy"></div>
+      </div>
+      <div class="with-panel" hidden data-with="played">
+        <p class="with-note" id="played-with-lede"></p>
+        <ul class="found-list with-list" id="played-with"></ul>
+        <button type="button" class="link-button" id="more-played-with" hidden>Show more</button>
+      </div>
+      <div class="with-panel" hidden data-with="wins">
+        <p class="with-note" id="wins-with-lede"></p>
+        <ul class="found-list with-list" id="wins-with"></ul>
+        <button type="button" class="link-button" id="more-wins-with" hidden>Show more</button>
+      </div>
+      <div class="with-panel" hidden data-with="finishes">
+        <p class="with-note" id="finishes-with-lede"></p>
+        <ol class="deck-list finish-list with-finishes" id="finishes-with"></ol>
+        <button type="button" class="link-button" id="more-finishes-with" hidden>Show more</button>
+      </div>
+      <div class="with-panel" hidden data-with="time">
+        <div class="chips type-filter" id="with-kinds" role="group" aria-label="Over time"></div>
+        <p class="chart-legend" id="with-legend" hidden></p>
+        <div class="price-chart" id="with-chart"></div>
+        <p class="with-note" id="with-chart-note"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="package-modal" aria-labelledby="package-name">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="package-name"></h2>
+    <p class="muted" id="package-what"></p>
+    <div class="package-cards" id="package-tiles"></div>
+    <p class="package-price" id="package-price"></p>
+    <div class="card-alts" id="package-alts" hidden>
+      <span class="label">Cheaper cards that do the same thing</span>
+      <ul class="found-list" id="package-alts-list"></ul>
+    </div>
+    <div class="package-part" id="package-tournaments" hidden>
+      <span class="label">In cEDH tournaments</span>
+      <div class="result-stats" id="package-stats"></div>
+      <p class="muted with-note" id="package-stats-note"></p>
+    </div>
+    <div class="package-part" id="package-time" hidden>
+      <span class="label">Over time</span>
+      <div class="chips type-filter" id="package-kinds" role="group" aria-label="Over time"></div>
+      <p class="chart-legend" id="package-legend" hidden></p>
+      <div class="price-chart" id="package-chart"></div>
+      <p class="with-note" id="package-chart-note"></p>
+    </div>
+  </dialog>
+
+  <dialog id="terms" aria-labelledby="terms-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="terms-title">All search terms</h2>
+    <p class="muted lede">Everything a card can be matched on, with how many cards have it. Pick one to search for it.</p>
+    <input type="search" id="term-filter" placeholder="Filter terms, e.g. tutor" aria-label="Filter terms">
+    <div id="term-list"></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="spindown.js"></script>
+  <script data-goatcounter="https://plainsight.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // Mockup only: copy the commander's art crop into --hero, so the page opens on it.
+  new MutationObserver(() => {
+    const img = document.querySelector("#commander-art img"), head = document.querySelector("#commander-art")?.closest(".commander-head");
+    if (img && head) head.style.setProperty("--hero", `url("${img.src.replace(/\/(normal|large|png)\//, "/art_crop/").replace(/\.png/, ".jpg")}")`);
+  }).observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+</html>

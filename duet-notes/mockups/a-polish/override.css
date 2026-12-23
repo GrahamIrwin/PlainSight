@@ -1,0 +1,59 @@
+    /* ==================== Mockup A: polish. Everything below overrides the site's own rules ==================== */
+    :root {
+      --fs-xs: 13px; --fs-s: 15px; --fs-m: 17px; --fs-l: 20px; --fs-xl: 24px; --fs-2xl: 32px; --fs-3xl: 48px;
+      --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+      --ink-faint: #75624d; /* 4.6:1 on paper */ --brass-text: #8a6a36; --glow: rgb(168 131 74 / .25);
+    }
+    :root[data-theme="dark"] {
+      --ink-faint: #a08b72; /* 5.1:1 on paper */ --accent: #3c6e48; --accent-hover: #467d53; --on-accent: #fbf7ee;
+      --brass-text: var(--brass); --glow: rgb(194 154 92 / .3);
+    }
+    /* Focus glows: one token, the theme's own brass */
+    .searchbar:focus-within { box-shadow: 0 0 0 3px var(--glow), var(--shadow-md); }
+    :is(.field input, .field select, .sort select, .filter-box, #term-filter):focus { box-shadow: 0 0 0 3px var(--glow); }
+    .land-tile .numeral, .intro .numeral, .watch-button[aria-pressed="true"], .credits h2 { color: var(--brass-text); }
+
+    /* The type scale: headings by level, small text at 13 or 15 */
+    .deck-heading { font-size: var(--fs-xl); }
+    .sub-heading, #average h3, .land-tile h2, .intro h2 { font-size: var(--fs-l); }
+    .type-group h3, .bracket-rules h3 { font-size: var(--fs-m); }
+    .card-sheet-info h2, #terms h2 { font-size: var(--fs-2xl); }
+    :is(.chip span, .type-filter button, .term, .term-chip, .modes a, .count, .examples, .deck-lede, .card-results p,
+      .vs-legend, .combo-box, .source-note, .section-how, .card-name, .card-meta, .finish-list, .leaderboard td small) { font-size: var(--fs-s); }
+    :is(.pill, .badge, .card-note, .printings .detail, .stat-note, .deck-list .deck-meta, .combo-list .combo-meta,
+      .price-chart .tick, .chart-legend, .gap-range) { font-size: var(--fs-xs); }
+    .label, .leaderboard th, .leaderboard th button { font-size: var(--fs-s); }
+
+    /* One pill for a choice, one for a tag */
+    :is(.chip span, .type-filter button) { padding: 5px 14px; border-radius: 999px; }
+    :is(.term, .term-chip) { padding: 3px 11px; border-radius: 999px; }
+
+    /* Views are tabs: what's shown, apart from the chips that narrow it */
+    .section-views { gap: 0 4px; border-bottom: 1px solid var(--rule); justify-content: center; padding: 0 4px; }
+    .section-views button {
+      background: none !important; border: 0 !important; border-radius: 0 !important; color: var(--ink-soft) !important;
+      padding: 10px 14px 9px !important; border-bottom: 3px solid transparent !important; margin-bottom: -1px;
+      font-family: 'Beleren Bold', Georgia, serif;
+    }
+    .section-views button:hover { color: var(--ink) !important; }
+    .section-views button[aria-pressed="true"] { color: var(--ink) !important; border-bottom-color: var(--brass) !important; }
+    .section-views button small { opacity: .7; }
+
+    /* Flatter: the outer panel has no frame, sections part with a rule */
+    .panel { background: none; border: 0; box-shadow: none; border-top: 1px solid var(--rule); border-radius: 0; padding: 0 2px; }
+    .panel[open] { padding-bottom: var(--sp-5); }
+    .scope-rows { gap: var(--sp-2); }
+
+    /* Phones: a one-row header, the parts in a row that scrolls */
+    @media (max-width: 600px) {
+      .masthead { padding: 14px 0 6px; text-align: left; }
+      .masthead h1 { font-size: 30px; }
+      .masthead .tagline { display: none; }
+      .modes { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 0 16px 4px; }
+      .modes::-webkit-scrollbar { display: none; }
+      .modes a { flex: none; font-size: var(--fs-s); padding: 4px 12px; }
+      .top-controls { top: 16px; }
+      .section-views { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+      .section-views button { flex: none; }
+      .landing { padding-top: 40px; }
+    }
